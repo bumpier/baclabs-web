@@ -57,7 +57,7 @@ export const PRESERVATIVE_RULES: Rule[] = [
   },
 ];
 
-/** Rule 3 - price superlatives belong only on the home page, beside terms. */
+/** Rule 3 - no price superlatives. The home page's was withdrawn on 30 Nov 2026 (config/funnel.ts PRICE_MATCH_BADGE). */
 export const PRICE_SUPERLATIVE_RULES: Rule[] = [
   { re: /\bcheapest\b/i, why: "price superlative" },
   { re: /\blowest price\b/i, why: "price superlative" },

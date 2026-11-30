@@ -174,8 +174,9 @@ export default async function PackPage({ params }: { params: Promise<{ slug: str
       <JsonLd data={webPageSchema} />
 
       {/* The provider opens on THIS pack's tier, so the buy panel, the
-          analytics `view_item` and the page all agree about what is selected. */}
-      <FunnelStateProvider initialBundleId={bundle.id}>
+          analytics `view_item` and the page all agree about what is selected.
+          No Lab Kit here: these pages are the Google feed's landing pages. */}
+      <FunnelStateProvider initialBundleId={bundle.id} offerKits={false}>
         <PackHero pack={pack} m={m} cryptoEnabled={cryptoEnabled} />
         <PackBody pack={pack} m={m} />
 

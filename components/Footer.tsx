@@ -15,6 +15,7 @@ import { FooterSignup } from "@/components/mailing-list/FooterSignup";
 export const LEGAL_LINKS = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: "/delivery", label: "Delivery" },
   { href: "/returns", label: "Returns & refunds" },
   { href: "/disclaimer", label: "Product disclaimer" },
   { href: "/contact", label: "Contact" },
@@ -151,6 +152,17 @@ export function Footer() {
                 .
               </p>
             )}
+            {/* Renders only when config/brand.ts holds a number. */}
+            {contact.phone ? (
+              <p className="mt-2 text-sm">
+                <a
+                  href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}
+                  className="tabular text-white/65 underline decoration-white/25 underline-offset-4 transition-colors duration-150 hover:text-white"
+                >
+                  {contact.phone}
+                </a>
+              </p>
+            ) : null}
             <p className="mt-4 text-sm text-white/50">Payments processed securely by Stripe.</p>
             {/* The logo links to the profile. The score widget joins it only
                 once there are reviews worth showing, so a 0.0 TrustScore
@@ -186,6 +198,13 @@ export function Footer() {
           <p>
             © {year} {company.legalName || brand.name}. All rights reserved.
           </p>
+          {/* Who the shop is, for a buyer and for Google's advertiser checks:
+              the trading name tied to the registered one. */}
+          {company.legalName && company.legalName !== brand.name ? (
+            <p className="mt-1">
+              {brand.name} is a trading name of {company.legalName}.
+            </p>
+          ) : null}
           {company.companyNumber ? (
             <p className="mt-1">Registered in England &amp; Wales no. {company.companyNumber}</p>
           ) : null}

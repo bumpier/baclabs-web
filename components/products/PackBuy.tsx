@@ -47,8 +47,8 @@ export function PackBuy({
   const offer = upsellFor(bundle, quantity, extraVials, kits);
   const offerPage = offer && offer.kind !== "top-up" ? packByBundleId(offer.to.bundle.id) : undefined;
 
-  // No "Cheapest in the UK" here: that claim lives only on the home page,
-  // beside the guarantee that substantiates it.
+  // No price claim here: the price match lives on the home page, beside
+  // its terms.
   // From 3pm Friday until Monday, when the order ships (useDispatchNotice).
   const dispatchNotice = useDispatchNotice();
   const checks = [

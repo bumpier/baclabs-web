@@ -23,6 +23,7 @@
     "test:consent": "tsx scripts/test-consent.ts",
     "test:sale": "tsx scripts/test-sale.ts",
     "test:upsell": "tsx scripts/test-upsell.ts",
+    "test:feed": "tsx scripts/test-merchant-feed.ts",
     "test:pricing": "tsx scripts/test-order-pricing.ts",
     "test:reorder": "tsx scripts/test-reorder.ts",
     "test:recovery": "tsx scripts/test-recovery.ts",

@@ -97,6 +97,7 @@ const organizationSchema = {
       }
     : {}),
   ...(brand.sameAs.length > 0 ? { sameAs: brand.sameAs } : {}),
+  ...(brand.contact.phone ? { telephone: brand.contact.phone } : {}),
   logo: `${SITE}/logo.svg`,
   // Omit contactPoint entirely rather than publish a placeholder. The previous
   // build shipped "+971 XX XXX XXXX" into structured data.

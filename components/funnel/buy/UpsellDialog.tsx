@@ -109,7 +109,7 @@ function kitOfferEvent(o: KitOffer) {
  * onClick; render `dialog` anywhere, it goes to <body>.
  */
 export function useUpsellCheckout() {
-  const { bundle, quantity, extraVials, kits } = useFunnel();
+  const { bundle, quantity, extraVials, kits, kitsOffered } = useFunnel();
   const { checkout, checkoutPack, pending, error } = useCheckout();
   const [offer, setOffer] = useState<Upsell | null>(null);
   const [kitOffer, setKitOffer] = useState<KitOffer | null>(null);
@@ -123,7 +123,8 @@ export function useUpsellCheckout() {
   );
 
   function start() {
-    const k = UPSELL.popup ? kitOfferFor(bundle, quantity, extraVials, kits) : null;
+    // No kit offer on a page that keeps the kit off it (kitsOffered).
+    const k = UPSELL.popup && kitsOffered ? kitOfferFor(bundle, quantity, extraVials, kits) : null;
     if (k && !wasSeen(seenKey(k))) {
       markSeen(seenKey(k));
       setKitOffer(k);

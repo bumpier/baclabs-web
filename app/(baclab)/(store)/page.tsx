@@ -4,7 +4,7 @@ import { brand } from "@/config/brand";
 import {
   BUNDLES,
   DELIVERY,
-  LOWEST_PRICE_BADGE,
+  PRICE_MATCH_BADGE,
   PRICES_UPDATED,
   PRODUCT,
   PRODUCT_IMAGES,
@@ -384,10 +384,10 @@ export default function FunnelPage() {
                 actually made. Both price and delivery lines come from config,
                 so this row can never outlive the policy behind it. */}
             <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-soft">
-              {LOWEST_PRICE_BADGE ? (
+              {PRICE_MATCH_BADGE ? (
                 <li>
                   <a href="#guarantee" className="link">
-                    {LOWEST_PRICE_BADGE}
+                    {PRICE_MATCH_BADGE}
                   </a>
                 </li>
               ) : null}

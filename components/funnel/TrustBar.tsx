@@ -12,8 +12,7 @@ import { trustBadges, type TrustIcon } from "@/config/funnel";
  * into a component: withdraw a badge in config/funnel.ts and it leaves this
  * bar, the hero, the sticky bar and the announcement bar together. Each card
  * carries its own substantiation line rather than the label alone, which is
- * what keeps a superlative like "cheapest in the UK" attached to the
- * undertaking that backs it.
+ * what keeps the price match attached to the undertaking that backs it.
  *
  * The price card is also the `#guarantee` target that the hero, sticky bar,
  * comparison table, footer and final CTA link to: the full price-match

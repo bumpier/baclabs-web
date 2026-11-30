@@ -138,8 +138,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const legal: MetadataRoute.Sitemap = LEGAL_LINKS.map((l) => ({
     url: `${site}${l.href}`,
     changeFrequency: "monthly",
-    // Contact and returns are commercial trust pages; the rest is boilerplate.
-    priority: l.href === "/contact" || l.href === "/returns" ? 0.4 : 0.3,
+    // Contact, delivery and returns are commercial trust pages; the rest is boilerplate.
+    priority: l.href === "/contact" || l.href === "/returns" || l.href === "/delivery" ? 0.4 : 0.3,
   }));
 
   return [...home, ...live.map((e) => ({ ...e, url: `${site}${e.url}` })), ...legal];

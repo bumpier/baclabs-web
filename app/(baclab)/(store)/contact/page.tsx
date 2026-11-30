@@ -30,7 +30,7 @@ const MAX_ORDER_VIALS = Math.max(...BUNDLES.map((b) => b.vials)) * MAX_QUANTITY;
  * time is already published in the terms (COMPLAINT_ACK_DAYS).
  */
 export default function ContactPage() {
-  const { company } = brand;
+  const { company, contact } = brand;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
@@ -52,8 +52,19 @@ export default function ContactPage() {
         <ContactForm complaintAckDays={COMPLAINT_ACK_DAYS} />
       </section>
 
-      {company.registeredAddress || company.legalName ? (
+      {company.registeredAddress || company.legalName || contact.phone ? (
         <dl className="mt-14 divide-y divide-line border-y border-line">
+          {contact.phone ? (
+            <div className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-4">
+              <dt className="text-sm font-medium text-ink-soft">Telephone</dt>
+              <dd className="text-base text-ink">
+                <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`} className="link tabular">
+                  {contact.phone}
+                </a>
+              </dd>
+            </div>
+          ) : null}
+
           {company.registeredAddress ? (
             <div className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-4">
               <dt className="text-sm font-medium text-ink-soft">Registered address</dt>
@@ -65,8 +76,9 @@ export default function ContactPage() {
             <div className="grid gap-1 py-5 sm:grid-cols-[10rem_1fr] sm:gap-4">
               <dt className="text-sm font-medium text-ink-soft">Company details</dt>
               <dd className="text-base text-ink">
+                {company.legalName !== brand.name ? `${brand.name} is a trading name of ` : ""}
                 {company.legalName}
-                {company.companyNumber ? `, no. ${company.companyNumber}` : ""}
+                {company.companyNumber ? `, company no. ${company.companyNumber}` : ""}
                 {company.vatNumber ? `, VAT ${company.vatNumber}` : ""}
               </dd>
             </div>

@@ -51,6 +51,7 @@ const PAGE_NOTES: Record<string, string> = {
   "/safety-data-sheet": "sixteen-section safety data sheet",
   "/privacy": "privacy policy",
   "/terms": "terms and conditions of sale",
+  "/delivery": "where we deliver, delivery charges, dispatch and delivery times",
   "/returns": "returns and refunds",
   "/disclaimer": "what the product is sold as, and what it is not",
   "/contact": "how to get in touch",

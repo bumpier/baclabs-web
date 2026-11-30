@@ -90,7 +90,10 @@ export const brand = {
      * structured data: this one is meant for those two pages only.
      */
     published: "contact@baclab.co.uk",
-    // Leave "" to omit the phone from JSON-LD.
+    // A customer service number, as you want it printed ("020 7946 0000").
+    // Shown in the footer, on /contact and in the structured data. Leave ""
+    // to omit it everywhere. Google's advertiser and Merchant Center checks
+    // look for a way to reach the business beyond a form.
     phone: "",
   },
   // Company details for the footer and legal pages. Each renders only when
@@ -98,8 +101,15 @@ export const brand = {
   // Nothing here is ever rendered as a stand-in: an unsupplied fact is left
   // out of the sentence entirely, including on /terms and /privacy.
   company: {
-    legalName: "",
-    companyNumber: "",
+    // From the Companies House record, 30 Nov 2026 (registered in England
+    // and Wales, incorporated 8 Feb 2022).
+    legalName: "AM Wellness Ltd",
+    companyNumber: "13901363",
+    // DELIBERATELY EMPTY. On 30 Nov 2026 the record showed the registered
+    // office as "PO Box 4385, Companies House Default Address, Cardiff":
+    // the Registrar's stand-in for a company with no valid address, not a
+    // place the business is. Fill this in, and postalAddress below, once a
+    // real registered office has been filed, and not before.
     registeredAddress: "",
     /**
      * The same address, structured, for Organization `address` in the

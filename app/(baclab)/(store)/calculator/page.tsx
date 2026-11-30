@@ -31,7 +31,7 @@ const FAQ: GuideFaq[] = [
   },
   {
     q: "What units does the calculator use?",
-    a: "Milligrams for mass, millilitres for volume, and mg/mL for concentration, with µg shown alongside. 1 mg is 1,000 µg. 1 mL is 100 units on a 100-unit 1 mL syringe scale, so 0.1 mL is 10 units.",
+    a: "Milligrams for mass, millilitres for volume, and mg/mL for concentration, with µg shown alongside. 1 mg is 1,000 µg and 1 mL is 1,000 µL.",
   },
   {
     q: "Does adding the diluent change the volume?",
@@ -113,7 +113,10 @@ export default function CalculatorPage() {
         </h2>
         <ul className="prose-guide mt-4 list-disc pl-5">
           <li>1 mg = 1,000 µg (micrograms). 1 g = 1,000 mg.</li>
-          <li>1 mL = 1 cc. On a 1 mL syringe graduated in 100 units, 0.1 mL is 10 units and 0.5 mL is 50 units.</li>
+          {/* Volumes stay in mL and µL. No syringe "units": that scale is an
+              insulin measure, and stating it reads as dosing (Google Ads
+              review, 30 Nov 2026). */}
+          <li>1 mL = 1 cc = 1,000 µL, so 0.1 mL is 100 µL.</li>
           <li>mg/mL × aliquot volume in mL = mg in the aliquot.</li>
           <li>
             A {VIAL_ML} mL vial of diluent yields {VIAL_ML} draws of 1 mL, {VIAL_ML * 2} of 0.5 mL, or{" "}

@@ -31,8 +31,8 @@ records it gives you), confirm a test message arrives, then set the variable.
 - The footer support column shows the address instead of pointing at the
   contact page.
 - The price-match guarantee regains its instruction: "Email us the listing
-  at … and we'll match the price". This is the undertaking that substantiates
-  the "Cheapest in the UK" badge, so it is currently a promise with no channel.
+  at … and we'll match the price". This is the undertaking behind the "UK
+  price match guarantee" badge, so it is currently a promise with no channel.
 - The wholesale section regains its "email a wholesale enquiry" button and the
   bulk page its trade-enquiry route.
 - `Organization` JSON-LD gains a `contactPoint`.
@@ -62,9 +62,17 @@ env vars, because they are identity rather than deployment configuration.
 | `foundingDate` | Year trading began, `"YYYY"` |
 | `icoRegistration` | ICO register entry, or leave empty if fee-exempt |
 
+A customer service phone number goes in the same file, under `contact.phone`.
+It shows in the footer, on /contact and in the structured data.
+
 Every one renders only when non-empty, so partial information is fine — fill
 in what is true and leave the rest blank. `postalAddress.streetAddress` is the
 one that gates the address appearing in structured data.
+
+Google checks these too: advertiser verification and Merchant Center both
+look for the legal name, a registered address and a way to reach the business
+on the site, and their absence is the likeliest reason for a rejection that
+has nothing to do with the product (Google Ads review, 30 Nov 2026).
 
 Sampled competitors all publish more identity than BacLab does. For a
 laboratory buyer choosing between suppliers this is the cheapest trust signal

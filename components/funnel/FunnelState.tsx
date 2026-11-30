@@ -52,6 +52,13 @@ interface FunnelState {
    * while the kit is switched off (labKitEnabled).
    */
   kits: number;
+  /**
+   * Whether this page offers the Lab Kit at all: the kit is on sale
+   * (labKitEnabled) and the page has not opted out. The kit row and the
+   * checkout's kit offer both read it, so a page that opts out never shows
+   * the kit anywhere.
+   */
+  kitsOffered: boolean;
   /** The kits' price in pence, and one kit's at this pack (kitPriceMinor). */
   kitsMinor: number;
   kitUnitMinor: number;
@@ -82,13 +89,21 @@ const Ctx = createContext<FunnelState | null>(null);
  * its own tier, because a page whose whole subject is the 100-vial pack must
  * not open with the 5-vial pack selected — the `view_item` event below would
  * report the wrong tier, and so would the buy bar.
+ *
+ * `offerKits={false}` keeps the Lab Kit off the page: no kit row, no kit
+ * offer at checkout, and never a kit on the order. The pack pages pass it,
+ * because they are where the Google product feed and the ads land
+ * (app/feeds/google.xml), and a kit of syringes and needles beside the vial
+ * is what an ad review reads as a medicine (30 Nov 2026).
  */
 export function FunnelStateProvider({
   children,
   initialBundleId = DEFAULT_BUNDLE_ID,
+  offerKits = true,
 }: {
   children: ReactNode;
   initialBundleId?: BundleId;
+  offerKits?: boolean;
 }) {
   const [bundleId, setBundleId] = useState<BundleId>(initialBundleId);
   const [quantity, setQuantityState] = useState(1);
@@ -147,11 +162,12 @@ export function FunnelStateProvider({
 
   // No loose vials on the single tier: more singles is a bigger quantity.
   const extras = bundle.id === SINGLE_BUNDLE.id ? 0 : extraVials;
+  const kitsOffered = offerKits && labKitEnabled();
   const priced = useMemo(() => {
     const vials = bundle.vials * quantity + extras;
-    const kits = !labKitEnabled() ? 0 : kitsWanted === "all" ? vials : Math.min(kitsWanted, vials);
+    const kits = !kitsOffered ? 0 : kitsWanted === "all" ? vials : Math.min(kitsWanted, vials);
     return priceOrder(bundle, quantity, extras, kits) ?? priceOrder(bundle, quantity)!;
-  }, [bundle, quantity, extras, kitsWanted]);
+  }, [bundle, quantity, extras, kitsWanted, kitsOffered]);
 
   const value = useMemo<FunnelState>(
     () => ({
@@ -160,6 +176,7 @@ export function FunnelStateProvider({
       extraVials: priced.extraVials,
       vials: priced.vials,
       kits: priced.kits,
+      kitsOffered,
       kitsMinor: priced.kitsMinor,
       kitUnitMinor: priced.kitUnitMinor,
       totalMinor: priced.goodsMinor,
@@ -170,7 +187,7 @@ export function FunnelStateProvider({
       mode,
       setMode,
     }),
-    [bundle, quantity, priced, select, setQuantity, setExtraVials, setKits, mode, setMode]
+    [bundle, quantity, priced, kitsOffered, select, setQuantity, setExtraVials, setKits, mode, setMode]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

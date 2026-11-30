@@ -6,7 +6,7 @@ import {
   BUNDLES,
   DEFAULT_BUNDLE_ID,
   DELIVERY,
-  LOWEST_PRICE_BADGE,
+  PRICE_MATCH_BADGE,
   PRODUCT,
   RETURNS,
   VIAL_ML,
@@ -71,10 +71,10 @@ export function BuyBoxPills({ cryptoEnabled }: { cryptoEnabled: boolean }) {
 
   // The three reasons to buy here and now, beside the button where the
   // decision is made. The price claim only ever appears with the link to
-  // the guarantee that substantiates it (LOWEST_PRICE_BADGE); empty claims
+  // the guarantee whose terms it names (PRICE_MATCH_BADGE); empty claims
   // drop out, so a withdrawn one disappears here too.
   const checks: { label: string; href?: string }[] = [
-    { label: LOWEST_PRICE_BADGE, href: "#guarantee" },
+    { label: PRICE_MATCH_BADGE, href: "#guarantee" },
     {
       label: !DELIVERY.dispatchLine
         ? ""

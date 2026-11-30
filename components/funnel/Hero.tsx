@@ -1,6 +1,6 @@
 import {
   BUNDLES,
-  LOWEST_PRICE_BADGE,
+  PRICE_MATCH_BADGE,
   PRODUCT,
   freeDeliveryBadge,
   nextDayBadge,
@@ -49,12 +49,12 @@ const SPEC_CHIPS = [
  *
  * The price and delivery lines are read from config rather than typed, and
  * the price claim links to the guarantee that substantiates it — see
- * LOWEST_PRICE_BADGE in config/funnel.ts for why that link is not optional.
+ * PRICE_MATCH_BADGE in config/funnel.ts for why that link is not optional.
  * `filter` drops any of them the moment config stops making the claim; the
  * next-day line, while next day cannot be bought.
  */
 const TRUST: { label: string; href?: string }[] = [
-  { label: LOWEST_PRICE_BADGE, href: "#guarantee" },
+  { label: PRICE_MATCH_BADGE, href: "#guarantee" },
   { label: freeDeliveryBadge() },
   { label: nextDayBadge() },
   { label: "Secure checkout by Stripe" },

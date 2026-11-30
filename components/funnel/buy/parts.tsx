@@ -17,7 +17,6 @@ import {
   isOneVial,
   kitPriceMinor,
   labKitContents,
-  labKitEnabled,
   otherDeliveryOptionsLine,
   perVialMinor,
   referencePriceMinor,
@@ -167,12 +166,13 @@ export function ExtraVialsLine({ className = "" }: { className?: string }) {
  * vial, what is in one, and once ticked how many and what they cost. With a
  * lone vial it is the Starter Kit: the kit for £4.00, £9.99 for both. Never
  * ticked to begin with: an extra charge is the customer's choice. Nothing at
- * all while the kit is switched off.
+ * all while the kit is switched off, or on a page that does not offer it
+ * (FunnelStateProvider offerKits).
  */
 export function KitRow({ className = "" }: { className?: string }) {
-  const { bundle, quantity, extraVials, kits, vials, kitUnitMinor, kitsMinor, setKits } = useFunnel();
+  const { bundle, quantity, extraVials, kits, kitsOffered, vials, kitUnitMinor, kitsMinor, setKits } = useFunnel();
   const id = useId();
-  if (!labKitEnabled()) return null;
+  if (!kitsOffered) return null;
   const on = kits > 0;
   const starter = isOneVial(bundle, quantity, extraVials);
   const separately = SINGLE_BUNDLE.priceMinor + kitPriceMinor(SINGLE_BUNDLE);

@@ -16,7 +16,7 @@ import { brandFor, DEFAULT_BRAND } from "@/brands/registry";
  * every one of them, and a policy with a stale "last updated" date is worse
  * than one with none: it asserts a review that did not happen.
  */
-export const LEGAL_LAST_UPDATED = "12 October 2026";
+export const LEGAL_LAST_UPDATED = "30 November 2026";
 
 /**
  * Still outstanding before these pages are launch-ready. NOTHING below is

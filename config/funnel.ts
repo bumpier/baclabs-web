@@ -872,49 +872,35 @@ export const WHY_BUY: readonly { title: string; body: string }[] = [];
  * section. Empty body drops the badge, and with it every link to it.
  */
 export const GUARANTEE: { title: string; body: string } = {
-  title: "The UK's lowest price — guaranteed",
+  title: "UK price match guarantee",
   // The instruction is route-aware. With no address configured this used to
   // read "Email us the listing and we'll match the price" — telling the
-  // reader to use a channel the site does not publish, on the one claim that
-  // substantiates LOWEST_PRICE_BADGE. The undertaking survives without the
-  // channel; the instruction does not, so only the instruction drops.
+  // reader to use a channel the site does not publish. The undertaking
+  // survives without the channel; the instruction does not, so only the
+  // instruction drops.
   body: brand.contact.email
     ? `Found this exact product cheaper, in stock, from another UK-based seller? Email us the listing at ${brand.contact.email} and we'll match the price.`
     : `Found this exact product cheaper, in stock, from another UK-based seller? We'll match the price.`,
 };
 
 /**
- * Short badge text for the hero, comparison table, footer and sticky bar.
- * The full terms live in GUARANTEE.body — every use of this string should
- * link to the trust-bar price card (id="guarantee" on the home page) rather
- * than restate the terms.
+ * THE price claim, on every surface that makes one: the hero strip, the
+ * trust bar, the buy box, the closing CTA, the comparison table, the footer
+ * and the sticky bar. The full terms live in GUARANTEE.body — every use of
+ * this string should link to the trust-bar price card (id="guarantee" on the
+ * home page) rather than restate the terms.
+ *
+ * NO SUPERLATIVE. The home page used to say "Cheapest in the UK" on the
+ * strength of this guarantee. It was withdrawn on 30 Nov 2026, before the
+ * Google Ads launch: other UK sellers were listing the single vial below our
+ * price, and a superlative is a claim that every price here is the lowest in
+ * the market, which a promise to match cannot make true. What the shop can
+ * stand behind is the undertaking itself, so that is what the badge says.
+ * Do not bring a "cheapest" or "lowest price" line back without checking it
+ * against real competitor listings first (lib/content-rules.ts bans both in
+ * articles for the same reason).
  */
 export const PRICE_MATCH_BADGE = "UK price match guarantee";
-
-/**
- * The headline price claim. Empty string renders nothing, everywhere.
- *
- * READ THIS BEFORE CHANGING IT. This is a bare SUPERLATIVE: the qualified
- * wording ("... or we match it") was considered and the bare form chosen
- * deliberately. Under the CPUTR and the DMCC Act the burden of substantiating
- * a superlative sits with the seller, and two things carry it here:
- *
- *  1. GUARANTEE.body, the undertaking to match any cheaper UK listing.
- *     `trustBadges()` will not emit this badge while that body is empty, so
- *     clearing the guarantee withdraws the claim automatically rather than
- *     leaving a superlative standing on nothing.
- *  2. Every use of it links to `#guarantee`, putting the terms one click from
- *     the claim on all three surfaces that state it: the hero strip, the trust
- *     bar and the closing CTA. (The purchase block deliberately does not
- *     repeat it — the hero and trust bar are on screen moments earlier.)
- *
- * Neither of those makes the claim TRUE. That depends on the prices in
- * BUNDLES really being the lowest in the UK -- a fact about the market, not
- * about this file, and one worth re-checking against real competitor listings
- * periodically. If it stops holding, change this string; do not leave the
- * price-match promise to absorb the difference.
- */
-export const LOWEST_PRICE_BADGE = "Cheapest in the UK";
 
 /**
  * "Free UK delivery over £40", DERIVED from DELIVERY rather than typed.
@@ -974,7 +960,7 @@ export interface TrustBadge {
  * withdrawn in exactly one place.
  *
  * Entries whose text resolves empty are dropped, keeping the "an unconfirmed
- * fact renders nothing" rule of this file: clear LOWEST_PRICE_BADGE or switch
+ * fact renders nothing" rule of this file: clear PRICE_MATCH_BADGE or switch
  * DELIVERY.mode and the badge disappears everywhere at once.
  */
 export function trustBadges(): TrustBadge[] {
@@ -985,9 +971,9 @@ export function trustBadges(): TrustBadge[] {
       : "";
 
   const all: (TrustBadge | null)[] = [
-    LOWEST_PRICE_BADGE && GUARANTEE.body
+    PRICE_MATCH_BADGE && GUARANTEE.body
       ? {
-          label: LOWEST_PRICE_BADGE,
+          label: PRICE_MATCH_BADGE,
           detail: GUARANTEE.body,
           icon: "price",
           href: "#guarantee",

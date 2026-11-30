@@ -25,9 +25,10 @@
 // this file, the figure belongs in funnel.ts instead.
 //
 // House rules apply as everywhere else: no therapeutic or medical framing,
-// the preservative is never named or quantified, and the "Cheapest in the UK"
-// superlative (LOWEST_PRICE_BADGE) stays on the home page beside its
-// #guarantee link — pack pages link to that anchor rather than restating it.
+// the preservative is never named or quantified, and no price superlative
+// ("cheapest", "lowest price") is made anywhere. The price match
+// (PRICE_MATCH_BADGE) sits on the home page beside its #guarantee terms —
+// pack pages link to that anchor rather than restating it.
 // ─────────────────────────────────────────────────────────────────
 
 import { BUNDLES, PRODUCT, VIAL_ML, type Bundle, type BundleId } from "@/config/funnel";
