@@ -2,7 +2,7 @@
  * Tracking consent — the pure half. No DOM, no React, so it can be tested
  * with a tsx script (scripts/test-consent.ts) like the rest of lib/.
  *
- * WHY THIS EXISTS. The Meta Pixel and GA4 both set their own cookies on the
+ * WHY THIS EXISTS. The Meta Pixel and Google's tags set their own cookies on the
  * visitor's device. PECR regulation 6 requires consent BEFORE a non-essential
  * cookie is set, and disclosure in the privacy policy is not consent. So
  * nothing that sets a tracking cookie may load until the visitor says yes,
@@ -12,8 +12,11 @@
  * refusal is strictly necessary to honour it, and it never leaves the device.
  */
 
-/** Bump the suffix to re-ask everyone, e.g. when a new KIND of tracking is added. */
-export const CONSENT_STORAGE_KEY = "tracking_consent_v1";
+/**
+ * Bump the suffix to re-ask everyone, e.g. when a new KIND of tracking is added.
+ * v2 (1 Dec 2026): Google Ads. The v1 banner named only Meta.
+ */
+export const CONSENT_STORAGE_KEY = "tracking_consent_v2";
 
 export type ConsentChoice = "granted" | "denied";
 
@@ -54,10 +57,10 @@ export function mayLoadTrackers(choice: ConsentChoice | null): boolean {
 /**
  * First-party cookies the trackers leave on our own domain, cleared when a
  * visitor withdraws consent. Meta's _fbp/_fbc and GA4's _ga, _ga_<id> and
- * _gid. Anything on facebook.com or google.com is out of our reach and is
+ * _gid, and Google Ads' _gcl_*. Anything on facebook.com or google.com is out of our reach and is
  * governed by those companies' own notices.
  */
-const TRACKING_COOKIE = /^(_fbp|_fbc|_ga|_ga_[A-Za-z0-9]+|_gid)$/;
+const TRACKING_COOKIE = /^(_fbp|_fbc|_ga|_ga_[A-Za-z0-9]+|_gid|_gcl_[a-z]+)$/;
 
 export function isTrackingCookieName(name: string): boolean {
   return TRACKING_COOKIE.test(name);

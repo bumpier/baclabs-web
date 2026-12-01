@@ -124,6 +124,7 @@ export function setConsent(choice: ConsentChoice): void {
 
 export interface ConfiguredTrackers {
   metaPixel: boolean;
+  /** Any Google tag: GA4, or BacLab's Google Ads tag. */
   ga4: boolean;
 }
 

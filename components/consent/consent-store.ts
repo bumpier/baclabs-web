@@ -27,8 +27,9 @@ export const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID;
 
 /**
  * Null until known. The Meta Pixel is a runtime setting, so it takes one
- * request to find out; GA4 is known immediately.
+ * request to find out. Google is always one of them: the Google Ads tag
+ * (lib/google-ads.ts) is on every BacLab page, with or without GA4.
  */
 export function useConfiguredTrackers(): ConfiguredTrackers | null {
-  return useTrackersFor(Boolean(GA4_ID));
+  return useTrackersFor(true);
 }

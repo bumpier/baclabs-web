@@ -7,6 +7,7 @@ import { bodyFont, displayFont } from "@/app/fonts";
 import { Analytics } from "@/components/Analytics";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { JsonLd } from "@/components/JsonLd";
+import { googleTagHeadScript } from "@/lib/google-ads";
 import "../globals.css";
 
 const SITE = canonicalOrigin();
@@ -121,6 +122,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${bodyFont.variable} ${displayFont.variable}`}
       style={brandCssVariables() as React.CSSProperties}
     >
+      <head>
+        {/* First thing in <head>. Loads Google only for a visitor who has
+            accepted cookies (lib/google-ads.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: googleTagHeadScript() }} />
+      </head>
       <body className="font-sans">
         <JsonLd data={organizationSchema} />
         {children}

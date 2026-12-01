@@ -65,7 +65,7 @@ check("denied never loads trackers", mayLoadTrackers("denied") === false);
 check("granted loads trackers", mayLoadTrackers("granted") === true);
 
 // ── isTrackingCookieName ───────────────────────────────────────────
-for (const name of ["_fbp", "_fbc", "_ga", "_ga_ABC123XYZ", "_gid"]) {
+for (const name of ["_fbp", "_fbc", "_ga", "_ga_ABC123XYZ", "_gid", "_gcl_au", "_gcl_aw"]) {
   check(`${name} is a tracking cookie`, isTrackingCookieName(name) === true);
 }
 for (const name of ["admin_session", "cart_v2", "_gat_other", "ga", "fbp", "_fbpx"]) {

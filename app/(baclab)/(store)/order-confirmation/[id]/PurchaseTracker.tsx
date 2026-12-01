@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { reportGoogleAdsPurchase } from "@/lib/google-ads";
 
 /**
  * Fires the `purchase` conversion event exactly once per order.
@@ -55,6 +56,7 @@ export function PurchaseTracker({
       contentIds,
       quantity: numItems,
     });
+    reportGoogleAdsPurchase({ orderId, valueMinor });
   }, [orderId, eventId, valueMinor, contentIds, numItems, items]);
 
   return null;

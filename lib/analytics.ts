@@ -79,7 +79,7 @@ const MAP: Record<EventName, { ga4: string; meta: string; metaStandard: boolean 
  * script arrives, so waiting for the global is all that is needed. Give up
  * after 10s — that is a pixel that is not configured or has been blocked.
  */
-function whenDefined(
+export function whenDefined(
   key: "fbq" | "gtag",
   fn: () => void,
   deadline: number = Date.now() + 10_000

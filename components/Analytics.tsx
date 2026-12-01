@@ -6,13 +6,14 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { trackPageView } from "@/lib/analytics";
 import { mayLoadTrackers } from "@/lib/consent";
 import { GA4_ID, useConsent } from "@/components/consent/consent-store";
+import "@/lib/google-ads";
 
 /**
  * Mounts whichever analytics providers are configured, and re-fires a page
  * view on client-side navigation — which the vendor snippets do not do on
  * their own under the App Router.
  *
- * The two providers are configured differently, on purpose:
+ * The providers are configured differently, on purpose:
  *
  *  - META PIXEL — runtime. Once the visitor consents the tag below renders,
  *    and /api/pixel returns either the bootstrap or an empty file depending
@@ -23,7 +24,11 @@ import { GA4_ID, useConsent } from "@/components/consent/consent-store";
  *    and only restarting the server will not take effect; you must rebuild.
  *    Move it to lib/settings.ts the same way if that ever becomes a chore.
  *
- * CONSENT GATE. Both set their own cookies, so NEITHER tag renders until the
+ *  - GOOGLE TAG (Google Ads) — a fixed id (lib/google-ads.ts), inlined in
+ *    <head> by the root layout. This component only starts it when a visitor
+ *    accepts mid-visit.
+ *
+ * CONSENT GATE. All set their own cookies, so NO tag loads until the
  * visitor accepts on the cookie banner (components/consent/CookieBanner.tsx).
  * Undecided is treated as a refusal. When a visitor accepts mid-visit the
  * tags mount there and then, and the bootstraps fire the PageView for the
@@ -32,6 +37,11 @@ import { GA4_ID, useConsent } from "@/components/consent/consent-store";
  */
 export function Analytics() {
   const consented = mayLoadTrackers(useConsent());
+
+  // A no-op when the <head> script already loaded it for this page.
+  useEffect(() => {
+    if (consented) window.loadGoogleTag?.();
+  }, [consented]);
 
   return (
     <>

@@ -30,7 +30,9 @@ export const metadata: Metadata = pageMetadata({
  *    claiming "we run no tracking" minutes after a pixel went live.
  *  - GA4 still loads only when NEXT_PUBLIC_GA4_ID is set at BUILD time
  *    (components/Analytics.tsx).
- *  - Neither loads until the visitor accepts on the cookie banner
+ *  - The Google Ads tag (lib/google-ads.ts) is on every page, and reports a
+ *    paid order as a conversion.
+ *  - None loads until the visitor accepts on the cookie banner
  *    (components/consent/CookieBanner.tsx). The consent decision itself is
  *    localStorage, not a cookie. "Cookie settings" reopens the banner.
  *  - Repurchase nudges (app/api/cron/nudges) are marketing, sent under the
@@ -57,6 +59,7 @@ export default async function PrivacyPage() {
 
   const metaPixel = await getMetaPixelStatus();
   const ANALYTICS_PROVIDERS = [
+    "Google Ads",
     process.env.NEXT_PUBLIC_GA4_ID ? "Google Analytics" : null,
     metaPixel.pixelId ? "the Meta Pixel" : null,
   ].filter((p): p is string => p !== null);
@@ -68,8 +71,8 @@ export default async function PrivacyPage() {
     metaPixel.pixelId && process.env.META_CAPI_ACCESS_TOKEN?.trim()
   );
 
-  /** "A and B", or just "A" — read into a sentence, so no Oxford list. */
-  const ANALYTICS_PROVIDER_LIST = ANALYTICS_PROVIDERS.join(" and ");
+  /** "A", "A and B" or "A, B and C", read into a sentence. */
+  const ANALYTICS_PROVIDER_LIST = new Intl.ListFormat("en-GB").format(ANALYTICS_PROVIDERS);
 
   const contactLine = email ? (
     <a href={`mailto:${email}`}>{email}</a>
@@ -326,6 +329,15 @@ export default async function PrivacyPage() {
                     is set. The banner remembers your choice in your browser&rsquo;s local storage,
                     which is not a cookie and is never sent to us.
                   </p>
+                  <p>
+                    If you have accepted cookies, Google Ads is told when you place an order: its
+                    value and its order number. Google&rsquo;s tag may also send Google the email
+                    address, phone number or address you enter on this site, in hashed form, to
+                    match the order to an advert you clicked.{" "}
+                    <strong>
+                      If you rejected cookies or made no choice, Google Ads is sent nothing.
+                    </strong>
+                  </p>
                   {META_SERVER_EVENTS ? (
                     <p>
                       If you have accepted cookies and then place an order, our server also tells
@@ -395,6 +407,10 @@ export default async function PrivacyPage() {
                 <li>
                   <strong>Our hosting provider</strong> &mdash; which stores the site and its
                   database on our behalf.
+                </li>
+                <li>
+                  <strong>Google</strong> &mdash; only if you accepted cookies: confirmation of your
+                  purchase, to measure our adverts. See clause 6.
                 </li>
                 {META_SERVER_EVENTS ? (
                   <li>

@@ -8,7 +8,19 @@
 // costs you every conversion, invisibly.
 const META = ["https://connect.facebook.net", "https://www.facebook.com"];
 const GA = ["https://www.googletagmanager.com", "https://www.google-analytics.com"];
-const ANALYTICS = [...META, ...GA].join(" ");
+// Google Ads: the conversion script and the hosts it reports to.
+const GOOGLE_ADS = [
+  "https://www.googleadservices.com",
+  "https://googleads.g.doubleclick.net",
+  "https://ad.doubleclick.net",
+  "https://pagead2.googlesyndication.com",
+  "https://www.google.com",
+  "https://google.com",
+  "https://www.google.co.uk",
+];
+const ANALYTICS = [...META, ...GA, ...GOOGLE_ADS].join(" ");
+// Frames Google's tag opens.
+const GOOGLE_FRAMES = "https://www.googletagmanager.com https://td.doubleclick.net";
 // Trustpilot TrustBox: the bootstrap script, then an iframe per widget.
 const TRUSTPILOT = "https://widget.trustpilot.com";
 
@@ -36,7 +48,7 @@ function contentSecurityPolicy() {
       process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
     } ${ANALYTICS} ${TRUSTPILOT}`,
     "style-src 'self' 'unsafe-inline'",
-    `frame-src ${TRUSTPILOT}`,
+    `frame-src ${TRUSTPILOT} ${GOOGLE_FRAMES}`,
     // next/font self-hosts, so no external font host is needed.
     "font-src 'self'",
     `img-src 'self' data: blob: ${ANALYTICS}`,
