@@ -19,7 +19,7 @@ import { brandFromHost, DEFAULT_BRAND } from "@/brands/registry";
  * ONE PIXEL PER BRAND. Every brand's pages load this same path, so the pixel
  * is chosen by the Host the request came to (getBrandMetaPixelId, the same
  * choice the server-side Purchase makes in lib/meta-capi.ts, so the two
- * reports still pair up). A brand never falls through to BacLab's pixel.
+ * reports still pair up). A brand serves only the id in its own profile or Setting.
  * BacLab's own resolves exactly as before. Cloudflare's cache key, and every
  * browser's cache, already include the host.
  */

@@ -2,6 +2,7 @@
  * Test suite for brands/registry.ts. Run with `npm run test:brands`.
  * Exits non-zero on any failure, like the other tsx test scripts.
  */
+import { META_DATASET_ID } from "@/brands/meta";
 import { __registerTestBrand, allBrands, brandFor, brandFromHost, BRAND_IDS, DEFAULT_BRAND, isBrandId } from "@/brands/registry";
 import { brand } from "@/config/brand";
 import { LITERAL } from "@/lib/theme";
@@ -93,6 +94,9 @@ for (const b of brands) {
   const sender = b.shipping?.senderCompany ?? "";
   check(`${b.id}: label sender fits SmartTrack`, sender.length <= LIMITS.senderCompany, sender);
   check(`${b.id}: pixel id, if set, is digits`, !b.analytics?.metaPixelId || /^[0-9]{8,20}$/.test(b.analytics.metaPixelId));
+  if (["beauty", "gym", "wholesale", "luxury"].includes(b.id)) {
+    check(`${b.id}: reports to the shared Meta dataset`, b.analytics?.metaPixelId === META_DATASET_ID);
+  }
   check(`${b.id}: from-address has a mailbox`, /<[^@\s>]+@[^@\s>]+>$|^[^@\s]+@[^@\s]+$/.test(b.email.from), b.email.from);
   // Every non-default brand must resolve from its own domains.
   if (b.id !== DEFAULT_BRAND) {

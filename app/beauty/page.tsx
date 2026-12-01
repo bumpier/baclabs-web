@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { SignupForm } from "@/components/commerce/SignupForm";
+import { ViewContentTracker } from "@/components/commerce/ViewContentTracker";
 import { Gallery } from "@/brands/beauty/components/Gallery";
 import { Photo } from "@/brands/beauty/components/Photo";
 import { Mark, SealedLine } from "@/brands/beauty/components/Wordmark";
@@ -28,6 +29,7 @@ export default function Home() {
 
   return (
     <main id="main">
+      <ViewContentTracker sku={(single ?? onSale[0])?.sku} />
       {/* ── The promise, on the still life ─────────────────────────── */}
       {/* Below 640px the 3:2 photograph fills a 4:5 frame by its height, so it is drawn 1.875 times the frame's width. */}
       <section aria-labelledby="hero-title" className="relative px-2.5 pt-1 md:px-5">

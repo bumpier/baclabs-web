@@ -42,6 +42,7 @@ export interface EventParams {
 
 type EventName =
   | "view_item"
+  | "add_to_cart"
   | "select_bundle"
   | "begin_checkout"
   | "purchase"
@@ -55,6 +56,7 @@ const MAP: Record<EventName, { ga4: string; meta: string; metaStandard: boolean 
   // Meta has no standard "chose a variant" event, so this goes out as a custom
   // event rather than being mislabelled as AddToCart.
   select_bundle: { ga4: "select_item", meta: "SelectBundle", metaStandard: false },
+  add_to_cart: { ga4: "add_to_cart", meta: "AddToCart", metaStandard: true },
   begin_checkout: { ga4: "begin_checkout", meta: "InitiateCheckout", metaStandard: true },
   purchase: { ga4: "purchase", meta: "Purchase", metaStandard: true },
   // The pack step-up shown before checkout (lib/upsell.ts). GA4's promotion

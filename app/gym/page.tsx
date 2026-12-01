@@ -1,3 +1,4 @@
+import { ViewContentTracker } from "@/components/commerce/ViewContentTracker";
 import { withStockLevel } from "@/lib/commerce/storefront";
 import { Hero } from "@/brands/gym/components/Hero";
 import { ShopGrid } from "@/brands/gym/components/ShopGrid";
@@ -33,6 +34,7 @@ export default async function Home() {
 
   return (
     <main id="main" tabIndex={-1} className="outline-none">
+      <ViewContentTracker sku={barPack?.sku} />
       <Hero packs={onSale} />
       <ShopGrid view={view} />
       <CostStrip view={view} />

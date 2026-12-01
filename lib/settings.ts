@@ -183,8 +183,9 @@ export function brandSettingKey(key: (typeof SETTING_KEYS)[keyof typeof SETTING_
  *  3. BacLab only: getMetaPixelId() above, unchanged, which is where BacLab's
  *     pixel has always come from.
  *
- * Another brand never falls through to step 3: its conversions would land in
- * BacLab's dataset, and one Meta account would see both shops as one.
+ * Another brand never falls through to step 3, so /admin/settings switches
+ * BacLab's pixel alone. The four brands name BacLab's dataset in their own
+ * profiles (brands/meta.ts), on purpose.
  */
 export async function getBrandMetaPixelId(b: {
   id: string;

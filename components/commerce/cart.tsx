@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { BUY_PARAM, parseBuyParam } from "@/lib/commerce/links";
 import { priceBasket, type BasketLine, type PricedBasket, type StorefrontView } from "@/lib/commerce/view";
 
@@ -79,6 +80,29 @@ function readStored(key: string, view: StorefrontView): BasketLine[] {
   }
 }
 
+/**
+ * add_to_cart (Meta's AddToCart) for what a buyer just put in the basket.
+ * Never for a stored basket, a reorder link or a swap to a cheaper mix.
+ */
+function trackAdd(view: StorefrontView, sku: string, qty: number): void {
+  const [item] = priceBasket(view, [{ sku, qty }]).items;
+  if (!item) return;
+  trackEvent("add_to_cart", {
+    currency: view.currency,
+    value: item.lineMinor / 100,
+    quantity: item.qty,
+    contentIds: [item.sku],
+    items: [
+      {
+        item_id: item.sku,
+        item_name: item.kind === "pack" ? `${item.pack.vials}-vial pack` : item.addOn.name,
+        price: item.lineMinor / item.qty / 100,
+        quantity: item.qty,
+      },
+    ],
+  });
+}
+
 export function CartProvider({
   storageKey,
   storefront,
@@ -140,16 +164,23 @@ export function CartProvider({
       count: lines.reduce((n, l) => n + l.qty, 0),
       priced: priceBasket(storefront, lines),
       storefront,
-      add: (sku, qty = 1) => update((prev) => [...prev, { sku, qty }]),
-      set: (sku, qty) =>
+      add: (sku, qty = 1) => {
+        trackAdd(storefront, sku, qty);
+        update((prev) => [...prev, { sku, qty }]);
+      },
+      set: (sku, qty) => {
+        const code = sku.trim().toUpperCase();
+        // A trade buyer adds by typing a quantity: the first one counts,
+        // a change to a line already there does not.
+        if (qty > 0 && !lines.some((l) => l.sku === code)) trackAdd(storefront, code, qty);
         update((prev) => {
-          const code = sku.trim().toUpperCase();
           const rest = prev.filter((l) => l.sku !== code);
           if (qty <= 0) return rest;
           const at = prev.findIndex((l) => l.sku === code);
           const line = { sku: code, qty };
           return at < 0 ? [...prev, line] : prev.map((l, i) => (i === at ? line : l));
-        }),
+        });
+      },
       remove: (sku) => update((prev) => prev.filter((l) => l.sku !== sku.trim().toUpperCase())),
       replace: (next) => update(() => next),
       clear,

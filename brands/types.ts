@@ -147,8 +147,9 @@ export interface BrandProfile {
     icoRegistration?: string;
   };
   /**
-   * The brand's own tracking ids. Each brand reports to its own Meta dataset
-   * and GA4 property, never another brand's. The Setting
+   * The brand's tracking ids. The four brands share BacLab's Meta dataset by
+   * the owner's decision (brands/meta.ts); a GA4 property is the brand's
+   * own. The Setting
    * `meta_pixel_id:<brand>` beats metaPixelId (lib/settings.ts); the
    * Conversions API token is env META_CAPI_ACCESS_TOKEN__<BRAND>, falling back
    * to META_CAPI_ACCESS_TOKEN (lib/meta-capi.ts). BacLab sets none here: its

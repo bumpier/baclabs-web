@@ -17,6 +17,7 @@ import {
   transitOnly,
   type Row,
 } from "@/brands/wholesale/copy/home";
+import { ViewContentTracker } from "@/components/commerce/ViewContentTracker";
 import { CARTON_OPEN, GALLERY, PALLET } from "@/brands/wholesale/copy/images";
 import { STOREFRONT } from "./site";
 import { Gallery } from "./Gallery";
@@ -45,6 +46,7 @@ export default function Home() {
 
   return (
     <main id="main">
+      <ViewContentTracker sku={STOREFRONT.packs.find((p) => p.available)?.sku} />
       <nav aria-label="Breadcrumb" className="bk-wrap bk-crumbs">
         <ol>
           <li>

@@ -22,8 +22,9 @@ import { buildPurchaseEvent, type PurchaseOrder } from "@/lib/meta-capi-event";
  *
  * Each order reports to its own brand's pixel (getBrandMetaPixelId in
  * lib/settings.ts), the one in force for that brand's browser pages, so the
- * two reports always land on the same dataset and no brand's sales show up
- * in another's.
+ * two reports always land on the same dataset. The four brands share
+ * BacLab's (brands/meta.ts), so the one token serves them all: set a
+ * __<BRAND> token only with that brand's own pixel id.
  */
 
 const DEFAULT_GRAPH_API_VERSION = "v26.0";

@@ -5,6 +5,7 @@
  */
 import hosts from "../hosts.json";
 import type { BrandProfile } from "../types";
+import { META_DATASET_ID } from "../meta";
 import { OPERATOR } from "../operator";
 import { STRIPE_PAYMENT } from "../payment-methods";
 import { beautyCatalogue } from "./catalogue";
@@ -73,6 +74,8 @@ export function beautyProfile(): BrandProfile {
     // (deploy/BRAND-PAYMENTS.md).
     paymentProviders: ["stripe"],
     payment: STRIPE_PAYMENT,
+    // Consent-gated, like every tag. Shared with BacLab (brands/meta.ts).
+    analytics: { metaPixelId: META_DATASET_ID },
     catalogue: beautyCatalogue,
   };
 }

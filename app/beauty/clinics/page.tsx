@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { ViewContentTracker } from "@/components/commerce/ViewContentTracker";
 import { ContactForm } from "@/components/commerce/ContactForm";
 import { brandContactTopics, CONTACT_MESSAGE_MAX } from "@/lib/commerce/contact";
 import { COMPLAINT_ACK_DAYS } from "@/lib/legal";
@@ -49,6 +50,7 @@ export default function ClinicsPage() {
 
   return (
     <main id="main">
+      <ViewContentTracker sku={CLINIC_PACKS.find((p) => p.available)?.sku} />
       <JsonLd data={breadcrumbSchema(CLINICS.metaTitle, PATH, brand.id)} />
 
       <section aria-labelledby="clinics-title" className="bb-wrap pt-8 md:pt-12">

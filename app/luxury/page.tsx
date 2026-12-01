@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewContentTracker } from "@/components/commerce/ViewContentTracker";
 import { Seal } from "@/brands/luxury/components/Marks";
 import { artDirected, photoProps } from "@/brands/luxury/components/photo";
 import { CHAPTERS, CONCIERGE_BAND, HERO, PRODUCT } from "@/brands/luxury/copy/home";
@@ -30,6 +31,7 @@ export default function Home() {
 
   return (
     <main id="main">
+      <ViewContentTracker sku={STOREFRONT.packs.find((p) => p.available)?.sku} />
       <section aria-labelledby="hero-heading" className="lv-hero">
         <picture>
           <source media={hero.media} srcSet={hero.srcSet} sizes="100vw" />

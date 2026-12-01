@@ -78,7 +78,9 @@ design work.
    alongside the mailbox's. If the zone already has an SPF record on the
    name Resend asks for, merge the two into one: a name may hold only one.
    The app's existing `RESEND_API_KEY` sends for every verified domain.
-5. **Meta.** In Events Manager, create a pixel (dataset) for the brand and a
+5. **Meta.** The four existing brands share BacLab's dataset by the owner's
+   decision of 1 Dec 2026 (`brands/meta.ts`), gym included, and need none of
+   this. For a brand that is to have its own: in Events Manager, create a pixel (dataset) for the brand and a
    Conversions API access token for it. **The gym brand goes in its own
    Business portfolio**, never the one the other brands use, so a
    restriction on it cannot spread. Verify the domain in that portfolio's
