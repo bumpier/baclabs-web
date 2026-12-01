@@ -4,10 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   DELIVERY,
-  LAB_KIT,
   PRODUCT,
   SINGLE_BUNDLE,
-  STARTER_KIT,
   UPSELL,
   formatMinor,
   freeDeliveryName,
@@ -15,12 +13,9 @@ import {
 } from "@/config/funnel";
 import { trackEvent } from "@/lib/analytics";
 import {
-  kitOfferCopy,
-  kitOfferFor,
   perVialOf,
   upsellCopy,
   upsellFor,
-  type KitOffer,
   type PricedChoice,
   type Upsell,
 } from "@/lib/upsell";
@@ -34,12 +29,6 @@ import { FreeDeliveryMeter } from "@/components/funnel/buy/FreeDeliveryMeter";
  * buttons go straight on to Stripe, so taking the offer or not costs the
  * customer no extra step. Closing it goes back to the page.
  *
- * Lab Kits first (Liam, 28 Oct 2026): an order without them is offered a
- * kit for every vial, or the Starter Kit for a lone vial. The pack step-up
- * is the offer only when there is no kit offer to make (kits switched off,
- * or this selection was already offered them), and stays as the line above
- * the button either way.
- *
  * Shown at most once per selection per visit (sessionStorage), so going
  * back from Stripe and paying never meets it twice. It never switches the
  * buy box: the offered pack is paid for directly (checkoutPack).
@@ -47,9 +36,8 @@ import { FreeDeliveryMeter } from "@/components/funnel/buy/FreeDeliveryMeter";
 
 const SEEN_KEY = "baclab-upsell-seen";
 
-function seenKey(u: Upsell | KitOffer): string {
-  const key = `${u.from.bundle.id}x${u.from.quantity}+${u.from.extraVials}`;
-  return "kitUnitMinor" in u ? `kit:${key}` : key;
+function seenKey(u: Upsell): string {
+  return `${u.from.bundle.id}x${u.from.quantity}+${u.from.extraVials}`;
 }
 
 function wasSeen(key: string): boolean {
@@ -90,51 +78,24 @@ function offerEvent(u: Upsell) {
   };
 }
 
-function kitOfferEvent(o: KitOffer) {
-  const item = o.starter
-    ? { item_id: STARTER_KIT.sku, item_name: STARTER_KIT.name, price: STARTER_KIT.priceMinor / 100, quantity: 1 }
-    : { item_id: LAB_KIT.sku, item_name: LAB_KIT.name, price: o.kitUnitMinor / 100, quantity: o.to.kits };
-  return {
-    currency: "GBP",
-    value: o.to.goodsMinor / 100,
-    bundleId: item.item_id,
-    vials: o.to.vials,
-    contentIds: [o.from.bundle.id, item.item_id],
-    items: [item],
-  };
-}
-
 /**
  * useCheckout with the offer in front of it. `start` is the button's
  * onClick; render `dialog` anywhere, it goes to <body>.
  */
 export function useUpsellCheckout() {
-  const { bundle, quantity, extraVials, kits, kitsOffered } = useFunnel();
+  const { bundle, quantity, extraVials } = useFunnel();
   const { checkout, checkoutPack, pending, error } = useCheckout();
   const [offer, setOffer] = useState<Upsell | null>(null);
-  const [kitOffer, setKitOffer] = useState<KitOffer | null>(null);
   const [taken, setTaken] = useState<"accept" | "decline" | null>(null);
   useResetOnRestore(
     useCallback(() => {
       setOffer(null);
-      setKitOffer(null);
       setTaken(null);
     }, [])
   );
 
   function start() {
-    // No kit offer on a page that keeps the kit off it (kitsOffered).
-    const k = UPSELL.popup && kitsOffered ? kitOfferFor(bundle, quantity, extraVials, kits) : null;
-    if (k && !wasSeen(seenKey(k))) {
-      markSeen(seenKey(k));
-      setKitOffer(k);
-      setTaken(null);
-      trackEvent("upsell_view", kitOfferEvent(k));
-      return;
-    }
-    // No offer with Lab Kits chosen (upsellFor), so accept and decline below
-    // never have kits to carry.
-    const u = UPSELL.popup ? upsellFor(bundle, quantity, extraVials, kits) : null;
+    const u = UPSELL.popup ? upsellFor(bundle, quantity, extraVials) : null;
     if (u && !wasSeen(seenKey(u))) {
       markSeen(seenKey(u));
       setOffer(u);
@@ -146,13 +107,6 @@ export function useUpsellCheckout() {
   }
 
   function accept() {
-    if (kitOffer) {
-      setTaken("accept");
-      trackEvent("upsell_accept", kitOfferEvent(kitOffer));
-      const { to } = kitOffer;
-      void checkoutPack(to.bundle, to.quantity, to.extraVials, to.kits);
-      return;
-    }
     if (!offer) return;
     setTaken("accept");
     trackEvent("upsell_accept", offerEvent(offer));
@@ -160,34 +114,14 @@ export function useUpsellCheckout() {
   }
 
   function decline() {
-    if (kitOffer) {
-      setTaken("decline");
-      trackEvent("upsell_decline", kitOfferEvent(kitOffer));
-      const { from } = kitOffer;
-      void checkoutPack(from.bundle, from.quantity, from.extraVials);
-      return;
-    }
     if (!offer) return;
     setTaken("decline");
     trackEvent("upsell_decline", offerEvent(offer));
     void checkoutPack(offer.from.bundle, offer.from.quantity, offer.from.extraVials);
   }
 
-  const close = () => {
-    setOffer(null);
-    setKitOffer(null);
-  };
-  const dialog = kitOffer ? (
-    <KitOfferDialog
-      offer={kitOffer}
-      pending={pending}
-      taken={taken}
-      error={error}
-      onAccept={accept}
-      onDecline={decline}
-      onClose={close}
-    />
-  ) : offer ? (
+  const close = () => setOffer(null);
+  const dialog = offer ? (
     <UpsellDialog
       offer={offer}
       pending={pending}
@@ -200,7 +134,7 @@ export function useUpsellCheckout() {
   ) : null;
 
   // While the dialog is open its own buttons carry the state and the error.
-  const open = offer !== null || kitOffer !== null;
+  const open = offer !== null;
   return { start, pending: pending && !open, error: open ? null : error, dialog };
 }
 
@@ -214,7 +148,7 @@ interface OfferProps {
 }
 
 /**
- * The modal both offers sit in: the heading, the close button, Escape and a
+ * The modal the offer sits in: the heading, the close button, Escape and a
  * click on the backdrop to go back to the page (never while redirecting),
  * then the offer, the two buttons and the line under them.
  */
@@ -338,56 +272,6 @@ function UpsellDialog({ offer, ...props }: OfferProps & { offer: Upsell }) {
           choice={offer.to}
           offered
         />
-      </div>
-    </OfferDialog>
-  );
-}
-
-/**
- * The Lab Kit offer: what the kits are and cost, the pieces they hold for
- * this order, multiplied out, and the free delivery they unlock if they do.
- */
-function KitOfferDialog({ offer, ...props }: OfferProps & { offer: KitOffer }) {
-  const copy = kitOfferCopy(offer);
-  const n = offer.to.kits;
-  return (
-    <OfferDialog
-      heading={copy.heading}
-      accept={{ label: copy.accept, payableMinor: offer.to.payableMinor }}
-      decline={{ label: copy.decline, payableMinor: offer.from.payableMinor }}
-      {...props}
-    >
-      <p className="mt-3 text-ink-soft">{copy.body}</p>
-
-      {offer.unlocksFreeDelivery ? <FreeDeliveryMeter goodsMinor={offer.from.goodsMinor} scale className="mt-5" /> : null}
-
-      <div className="mt-5 rounded-control border border-brand bg-cta-tint px-4 py-3 ring-1 ring-brand">
-        <p className="flex items-baseline justify-between gap-3 text-base font-semibold text-ink">
-          <span>
-            {offer.starter ? (
-              STARTER_KIT.name
-            ) : (
-              <>
-                <span className="tabular">{n}</span> × {LAB_KIT.name}
-              </>
-            )}
-          </span>
-          <span className="tabular">
-            {offer.starter ? formatMinor(offer.to.goodsMinor) : `+${formatMinor(offer.kitsMinor)}`}
-          </span>
-        </p>
-        <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-ink-soft">
-          {offer.starter ? (
-            <li>
-              <span className="tabular">1</span> × {PRODUCT.size}
-            </li>
-          ) : null}
-          {LAB_KIT.parts.map((part) => (
-            <li key={part.sku}>
-              <span className="tabular">{part.perKit * n}</span> × {part.name.toLowerCase()}s
-            </li>
-          ))}
-        </ul>
       </div>
     </OfferDialog>
   );

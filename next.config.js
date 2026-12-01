@@ -165,12 +165,16 @@ const nextConfig = {
         destination: "/products/bacteriostatic-water-10ml-10-vials",
         permanent: true,
       },
+      // The Starter Kit page was withdrawn on 1 Dec 2026 (Google Ads).
+      { source: "/starter-kit", destination: "/products/bacteriostatic-water-10ml-single-vial", permanent: true },
       { source: "/cart", destination: "/#buy", permanent: true },
       { source: "/auth/:path*", destination: "/", permanent: true },
       { source: "/dashboard", destination: "/", permanent: true },
       { source: "/refunds", destination: "/returns", permanent: true },
       // Guide retired; its subject is covered by the "what is" guide.
       { source: "/guides/benzyl-alcohol-in-bacteriostatic-water", destination: "/guides/what-is-bacteriostatic-water", permanent: true },
+      // Guide retired 1 Dec 2026. The WordPress copy is redirected at Cloudflare.
+      { source: "/guides/is-bacteriostatic-water-a-medicine-uk", destination: "/guides/what-is-bacteriostatic-water", permanent: true },
       // There is no /delivery page — the delivery terms sit in the trust bar
       // and purchase block on the home page, so that is where /shipping goes.
       { source: "/shipping", destination: "/", permanent: true },

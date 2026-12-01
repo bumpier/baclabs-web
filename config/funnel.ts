@@ -159,9 +159,11 @@ export function labKitContents(kits = 1): string {
 }
 
 /**
- * Whether the Lab Kit is on sale. Off until stock arrives: while it is off
- * the checkout refuses kits, so the backend can ship ahead of the shelves.
- * Read at call time, not load time, so tests can flip it.
+ * Whether the Lab Kit is on sale on the brands that offer it (GymWater).
+ * BacLab stopped selling kits on 1 Dec 2026, because it advertises on Google:
+ * its pages never offer one and its checkout refuses them, whatever this
+ * says. The kit prices, Stripe Prices and parts below still serve orders
+ * already placed. Read at call time, not load time, so tests can flip it.
  */
 export function labKitEnabled(): boolean {
   return process.env.NEXT_PUBLIC_LAB_KIT === "1";
@@ -287,7 +289,7 @@ export interface PricedOrder {
  * single tier (more singles is just a bigger quantity), or more kits than
  * vials (a kit is the kit for one vial). One vial with its kit is the
  * Starter Kit's £9.99 (kitUnitMinorFor). Whether kits are on sale at all is
- * the checkout's call (labKitEnabled), not this one's.
+ * the checkout's call, not this one's.
  */
 export function priceOrder(b: Bundle, quantity: number, extraVials = 0, kits = 0): PricedOrder | null {
   if (!Number.isInteger(extraVials) || extraVials < 0 || extraVials > MAX_EXTRA_VIALS) return null;

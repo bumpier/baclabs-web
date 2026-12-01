@@ -19,7 +19,6 @@ import {
   priceStarterKit,
 } from "@/config/funnel";
 import { checkCompliance } from "@/lib/content-rules";
-import { STARTER_KIT_COPY } from "@/content/starter-kit";
 import { buildOrderItems, isAddOnLine, isKitLine, kitPartsFor } from "@/lib/order-items";
 import { LAB_KIT_SKU_CODE, soldLines } from "@/lib/inventory/demand";
 import { vialsOnOrder } from "@/lib/vial-stock";
@@ -227,13 +226,6 @@ for (const b of BUNDLES) {
   check("starter: one vial for the vial stock", vialsOnOrder(items) === 1);
   check("starter: one kit SKU sold", soldLines(items).some((l) => l.skuCode === LAB_KIT_SKU_CODE && l.quantity === 1));
 
-  // The landing page's copy, through the same rules as a guide.
-  const copy = Object.values(STARTER_KIT_COPY).flatMap((v) =>
-    typeof v === "string" ? [v] : v.flatMap((i) => [i.name, i.note])
-  );
-  const violations = checkCompliance(copy);
-  check("starter page copy passes the content rules", violations.length === 0, JSON.stringify(violations));
-  check("starter page lists every part", LAB_KIT.parts.every((part) => copy.some((t) => t.includes(`${part.name.toLowerCase()}s`))));
   check("kit contents read as words", labKitContents(10) === "30 syringes, 60 long needles and 60 alcohol swabs", labKitContents(10));
 }
 
