@@ -150,6 +150,22 @@ const kg = (grams: number) => Math.round(grams) / 1000;
 const cm = (mm: number) => Math.round(mm) / 10;
 const pounds = (minor: number) => Math.round(minor) / 100;
 
+/**
+ * Whether a carrier will take this email address. SmartTrack passes it on
+ * unchecked, and on 3 Dec 2026 the carrier behind a service refused a label
+ * over one ("recipient: email_address: Enter a valid email address"). Its
+ * rule is stricter than the checkout's: plain ASCII, no dot at either end of
+ * the name or twice in a row, and a domain ending in two letters or more.
+ */
+const EMAIL_NAME = /^[-!#$%&'*+/=?^_`{}|~0-9a-z]+(?:\.[-!#$%&'*+/=?^_`{}|~0-9a-z]+)*$/i;
+const EMAIL_DOMAIN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}(?<!-)$/i;
+
+export function carrierEmail(value: string): boolean {
+  const at = value.lastIndexOf("@");
+  if (at < 1) return false;
+  return EMAIL_NAME.test(value.slice(0, at)) && EMAIL_DOMAIN.test(value.slice(at + 1));
+}
+
 export interface Sender {
   contactName: string;
   company: string;
@@ -181,6 +197,12 @@ export interface LabelInput {
   labelSize: string;
   sender: Sender;
   receiver: { name: string; email: string; phone: string; address: Address };
+  /**
+   * The shop's own address, sent as the receiver's when the customer's is
+   * missing or one the carrier would refuse, so the label always carries an
+   * email the carrier takes. Unset: such an email is left off instead.
+   */
+  shopEmail?: string;
   parcel: Parcel;
   items: LabelItem[];
   goodsTotalMinor: number;
@@ -225,6 +247,14 @@ export function buildShipmentRequest(input: LabelInput): BuiltRequest {
       return undefined;
     }
     return v;
+  };
+  /** An email a carrier takes and that fits, or nothing. Never a problem. */
+  const email = (value: string, max: number): { address?: string; why?: string } => {
+    const v = value.trim();
+    if (!v) return { why: "there is none" };
+    if (v.length > max) return { why: `"${v}" is ${v.length} characters, SmartTrack allows ${max}` };
+    if (!carrierEmail(v)) return { why: `"${v}" is not an address a carrier accepts` };
+    return { address: v };
   };
   const iso = (value: string, what: string) => {
     const v = value.trim().toUpperCase();
@@ -289,6 +319,13 @@ export function buildShipmentRequest(input: LabelInput): BuiltRequest {
     for (const code of uncoded) {
       problems.push(`HS code is not set for ${code} — ${customsArea} need one; add it to the SKU`);
     }
+    // …and where each item was made: on 3 Dec 2026 a carrier refused a label
+    // whose items had their HS code, "country_of_origin: Could not find a
+    // country for u''".
+    const unmade = new Set(input.items.filter((i) => !i.originCountryIso?.trim()).map((i) => i.skuCode));
+    for (const code of unmade) {
+      problems.push(`“Made in” is not set for ${code} — ${customsArea} need the country of origin; add it to the SKU`);
+    }
   }
 
   const items: ParcelItemRequest[] = input.items.map((item) => {
@@ -301,7 +338,7 @@ export function buildShipmentRequest(input: LabelInput): BuiltRequest {
       weight: kg(item.unitWeightGrams),
     };
     if (item.hsCode) line.hscode = item.hsCode;
-    if (item.originCountryIso) line.manufacture_country_iso = item.originCountryIso;
+    if (item.originCountryIso?.trim()) line.manufacture_country_iso = item.originCountryIso.trim().toUpperCase();
     return line;
   });
 
@@ -311,6 +348,21 @@ export function buildShipmentRequest(input: LabelInput): BuiltRequest {
 
   if (problems.length > 0) return { request: null, problems, warnings };
 
+  // Emails are optional to SmartTrack, but one the carrier will not take
+  // costs the whole label, so only a good one is ever sent. The customer's
+  // falls back to the shop's own.
+  const senderEmail = email(s.email, LIMITS.senderEmail);
+  if (!senderEmail.address && s.email.trim()) warnings.push(`Warehouse email left off: ${senderEmail.why}`);
+  const customerEmail = email(r.email, LIMITS.receiverEmail);
+  const shopEmail = customerEmail.address ? undefined : email(input.shopEmail ?? "", LIMITS.receiverEmail).address;
+  if (!customerEmail.address && (shopEmail || r.email.trim())) {
+    warnings.push(
+      shopEmail
+        ? `Customer email not used, ${customerEmail.why}: the label carries ${shopEmail} instead`
+        : `Customer email left off: ${customerEmail.why}`
+    );
+  }
+
   const request: ShipmentRequest = {
     service_code: input.serviceCode,
     order_reference: input.reference,
@@ -319,7 +371,7 @@ export function buildShipmentRequest(input: LabelInput): BuiltRequest {
     sender_country_iso: senderCountry,
     sender_contact: senderContact,
     sender_company: senderCompany,
-    sender_email: optional(s.email, LIMITS.senderEmail, "Warehouse email"),
+    sender_email: senderEmail.address,
     sender_telephone: optional(s.phone, LIMITS.telephone, "Warehouse phone"),
     sender_address_line_1: senderLines![0]!,
     sender_address_line_2: senderLines![1],
@@ -328,7 +380,7 @@ export function buildShipmentRequest(input: LabelInput): BuiltRequest {
     sender_postcode: senderPostcode,
     receiver_country_iso: receiverCountry,
     receiver_contact: receiverContact,
-    receiver_email: optional(r.email, LIMITS.receiverEmail, "Customer email"),
+    receiver_email: customerEmail.address ?? shopEmail,
     receiver_telephone: optional(r.phone, LIMITS.telephone, "Customer phone"),
     receiver_address_line_1: receiverLines![0]!,
     receiver_address_line_2: receiverLines![1],

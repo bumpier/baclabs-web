@@ -195,12 +195,14 @@ export async function createShipmentLabel(input: {
   const parcel = { ...plan.parcel, weightGrams: labelGrams(plan.parcel.weightGrams, service.maxWeightGrams, plan.standardParcel) };
 
   const reference = labelReference(order.id, order.shipments.length + 1);
+  const brand = brandFor(order.brand);
   const built = buildShipmentRequest({
     reference,
     orderRef: order.id.slice(0, 8).toUpperCase(),
     serviceCode: service.code,
     labelSize: cfg.labelSize,
-    sender: labelSender(warehouse, brandFor(order.brand)),
+    sender: labelSender(warehouse, brand),
+    shopEmail: brand.email.contact || brand.email.inbox,
     receiver: {
       name: order.customerName,
       email: order.customerEmail,

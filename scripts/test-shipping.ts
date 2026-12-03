@@ -32,7 +32,7 @@ import {
   quotedDeliveryOption,
 } from "@/config/funnel";
 import { dispatchDelay, formatDeliveryDay, nextDayDeadline } from "@/lib/delivery-date";
-import { buildShipmentRequest, cleanDeliveryInstructions, labelReference, LIMITS, splitTown, truncateWords, wrapLines, wrapNarrowest, type LabelInput } from "@/lib/smarttrack/payload";
+import { buildShipmentRequest, carrierEmail, cleanDeliveryInstructions, labelReference, LIMITS, splitTown, truncateWords, wrapLines, wrapNarrowest, type LabelInput } from "@/lib/smarttrack/payload";
 import { labelSender } from "@/lib/shipping/shipments";
 import { brandFor } from "@/brands/registry";
 import { registerTestBrand } from "./fixtures/test-brand";
@@ -536,6 +536,29 @@ check("a single word too long for the field cannot be split", splitTown("Llanfai
   check("an over-long optional email is left off, with a warning", request !== null && request.receiver_email === undefined && warnings.length === 1);
 }
 {
+  // 3 Dec 2026, order 70aec1b9: the carrier refused the label with
+  // "recipient: email_address: Enter a valid email address". An address the
+  // carrier will not take is never sent; the shop's own goes in its place.
+  check("an ordinary address is one a carrier takes", carrierEmail("sam.customer+shop@mail.example.co.uk"));
+  for (const bad of ["sam.@example.com", ".sam@example.com", "sam..customer@example.com", "sam@example", "sam@example.c", "sam@-example.com", "sam customer@example.com", "sam@@example.com", "sám@example.com", "sam"]) {
+    check(`"${bad}" is not`, !carrierEmail(bad));
+  }
+  const shopEmail = "contact@baclab.example";
+  const good = buildShipmentRequest({ ...input, shopEmail });
+  check("a good customer email is sent as it is", good.request?.receiver_email === "sam@example.com" && good.warnings.length === 0, good.warnings.join("; "));
+  const bad = buildShipmentRequest({ ...input, shopEmail, receiver: { ...input.receiver, email: "sam.@example.com" } });
+  check("a customer email the carrier would refuse is swapped for the shop's", bad.request?.receiver_email === shopEmail, String(bad.request?.receiver_email));
+  check("…with a warning that says so", bad.warnings.length === 1 && bad.warnings[0]!.includes("sam.@example.com"), bad.warnings.join("; "));
+  const none = buildShipmentRequest({ ...input, shopEmail, receiver: { ...input.receiver, email: "" } });
+  check("an order with no customer email carries the shop's too", none.request?.receiver_email === shopEmail && none.warnings.length === 1, none.warnings.join("; "));
+  const long = buildShipmentRequest({ ...input, shopEmail, receiver: { ...input.receiver, email: `${"a".repeat(50)}@example.com` } });
+  check("…as does one too long for the label", long.request?.receiver_email === shopEmail && long.warnings.length === 1, long.warnings.join("; "));
+  const alone = buildShipmentRequest({ ...input, receiver: { ...input.receiver, email: "sam.@example.com" } });
+  check("with no shop email it is left off", alone.request !== null && alone.request.receiver_email === undefined && alone.warnings.length === 1, alone.warnings.join("; "));
+  const depot = buildShipmentRequest({ ...input, sender: { ...input.sender, email: "dispatch@baclab" } });
+  check("a warehouse email the carrier would refuse is left off, with a warning", depot.request !== null && depot.request.sender_email === undefined && depot.warnings.length === 1, depot.warnings.join("; "));
+}
+{
   // 4 Oct 2026, order fc1f197b to Belfast: Amazon Shipping refused it seven
   // times with "Please enter parcel 1 item 1 HS Code". GB to Northern Ireland
   // carries customs data per item.
@@ -543,8 +566,16 @@ check("a single word too long for the field cannot be split", splitTown("Llanfai
   const { request, problems } = buildShipmentRequest({ ...input, receiver: belfast });
   check("a Northern Ireland item without an HS code blocks the label", request === null && problems.some((p) => p.includes("HS code")), problems.join("; "));
   check("…naming the SKU to fix", problems.some((p) => p.includes("BACLAB-10ML-X5")), problems.join("; "));
-  const coded = buildShipmentRequest({ ...input, receiver: belfast, items: [{ ...input.items[0]!, hsCode: "2853901000" }] });
+  const coded = buildShipmentRequest({ ...input, receiver: belfast, items: [{ ...input.items[0]!, hsCode: "2853901000", originCountryIso: "GB" }] });
   check("…and with one it goes through, carrying the code", coded.request?.parcel[0]!.items![0]!.hscode === "2853901000", coded.problems.join("; "));
+  check("…and where it was made", coded.request?.parcel[0]!.items![0]!.manufacture_country_iso === "GB", coded.problems.join("; "));
+  // 3 Dec 2026: with the HS code set the carrier still refused a label,
+  // "country_of_origin: Could not find a country for u''". Customs data
+  // names where each item was made as well.
+  const unmade = buildShipmentRequest({ ...input, receiver: belfast, items: [{ ...input.items[0]!, hsCode: "2853901000" }] });
+  check("a Northern Ireland item with no country of origin blocks the label", unmade.request === null && unmade.problems.some((p) => p.includes("Made in")), unmade.problems.join("; "));
+  check("…naming the SKU to fix", unmade.problems.some((p) => p.includes("BACLAB-10ML-X5")), unmade.problems.join("; "));
+  check("…and nothing about the HS code it already has", !unmade.problems.some((p) => p.includes("HS code")), unmade.problems.join("; "));
   const lower = { ...belfast, address: { ...belfast.address, postalCode: "bt11 8ly" } };
   check("a lower-case BT postcode counts too", buildShipmentRequest({ ...input, receiver: lower }).request === null);
   check("a mainland GB item needs no HS code", buildShipmentRequest(input).request !== null);
