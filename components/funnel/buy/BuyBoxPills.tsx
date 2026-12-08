@@ -19,7 +19,7 @@ import {
   shipsFree,
   type BundleId,
 } from "@/config/funnel";
-import { formatCutoffHour } from "@/lib/delivery-date";
+import { formatCutoffHour, WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { useFunnel, usePackQuery } from "@/components/funnel/FunnelState";
 import { useDispatchNotice } from "@/components/funnel/useDispatchNotice";
 import { PaymentMarks } from "@/components/funnel/PaymentMarks";
@@ -64,7 +64,7 @@ export function BuyBoxPills({ cryptoEnabled }: { cryptoEnabled: boolean }) {
   const bestId = bestPerVialBundleId();
   const times = deliveryTimesSentence();
   const once = mode === "once";
-  // From 3pm Friday until Monday "order by 3pm" would read as today, so the
+  // From 2pm Friday until Monday "order by 2pm" would read as today, so the
   // dispatch check says when the order actually ships.
   const dispatchNotice = useDispatchNotice();
 
@@ -194,6 +194,11 @@ export function BuyBoxPills({ cryptoEnabled }: { cryptoEnabled: boolean }) {
           </li>
         ))}
       </ul>
+      {/* The standing weekend disclaimer, all week; the notice above says
+          the same, louder, from 2pm Friday, so it stands down then. */}
+      {DELIVERY.dispatchLine && !dispatchNotice ? (
+        <p className="mt-3 text-sm text-ink-soft">{WEEKEND_DISPATCH_NOTE}</p>
+      ) : null}
       <div className="mt-4">
         <PaymentMarks />
       </div>

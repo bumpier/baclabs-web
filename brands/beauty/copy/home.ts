@@ -13,6 +13,7 @@
  * may import it (npm run test:bundle).
  */
 import { formatGbp, type DeliveryOptionView } from "@/lib/commerce/view";
+import { WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 
 /** "£40" rather than "£40.00" in running text; pence stay when there are any. */
 export function gbpShort(minor: number): string {
@@ -86,7 +87,7 @@ export const ESSENTIALS = {
 /**
  * The delivery options in one or two sentences, from the catalogue's own
  * options and threshold, so the page and the checkout never disagree. Next
- * day's detail carries its cutoff ("if ordered by 3pm").
+ * day's detail carries its cutoff ("if ordered by 2pm").
  */
 export function deliverySentences(options: readonly DeliveryOptionView[], freeFromMinor: number | null): string[] {
   const out = options.map((o) => `${o.label}, ${gbpShort(o.priceMinor)}: ${o.detail}.`);
@@ -95,6 +96,7 @@ export function deliverySentences(options: readonly DeliveryOptionView[], freeFr
     const names = free.map((o) => o.label.toLowerCase()).join(" and ");
     out.push(`From ${gbpShort(freeFromMinor)}, ${names} delivery is free.`);
   }
+  if (options.length > 0) out.push(WEEKEND_DISPATCH_NOTE);
   return out;
 }
 

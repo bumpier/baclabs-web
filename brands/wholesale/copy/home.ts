@@ -20,6 +20,7 @@
  *    then nothing here offers one.
  */
 import { MAILBOX, quoteMailto } from "@/brands/wholesale/mailbox";
+import { WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { deliveryQuote, formatGbp, packSavingMinor, type DeliveryOptionView, type PackView, type StorefrontView } from "@/lib/commerce/view";
 
 /** "1,000". */
@@ -71,7 +72,7 @@ type UtilityFact = { icon: "clock" | "truck" | "building"; text: string; short: 
 /**
  * The bar's facts, in order; a phone shows the first alone, in its `short`
  * form, which is the option's own transit sentence ("Next working day
- * delivery if ordered by 3pm").
+ * delivery if ordered by 2pm").
  */
 export function utilityFacts(view: StorefrontView): UtilityFact[] {
   const cut = cutoffOption(view);
@@ -131,6 +132,7 @@ export const PRODUCT = {
       d
         ? `${d.priceMinor === 0 ? "Free " : ""}${d.option.label.toLowerCase()} delivery by ${d.option.carrier}${d.option.cutoff ? `, ordered by ${d.option.cutoff} on a working day` : ""}`
         : "",
+      d ? WEEKEND_DISPATCH_NOTE : "",
       `Up to ${vials(view.limits.maxVials)} in one online order`,
       quote.length > 0 ? `${sizeList(quote.map((p) => p.vials))} vials by quote` : "",
     ].filter(Boolean);
@@ -207,6 +209,7 @@ export const DELIVERY_TAB = {
   /** The dispatch line, from the cutoff. */
   cutoffLine: (cutoff: string, transit: string) => `Order by ${cutoff} on a working day for delivery the ${transit}.`,
   tracking: "Every parcel is tracked. We email the tracking number when it ships.",
+  weekend: WEEKEND_DISPATCH_NOTE,
   quoteLine: "Quoted packs are delivered by the service we quote with them.",
 };
 

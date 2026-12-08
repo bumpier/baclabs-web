@@ -47,7 +47,7 @@ function marqueeFacts(): string[] {
   return [
     ...(timed?.cutoff ? [MARQUEE.cutoff(timed.cutoff, timed.label)] : []),
     ...(free && from !== null ? [MARQUEE.free(free.label, formatGbp(from))] : []),
-    ...(options.length > 0 ? [MARQUEE.tracked] : []),
+    ...(options.length > 0 ? [MARQUEE.tracked, MARQUEE.weekend] : []),
     MARQUEE.sealed,
     ...(counts.length > 0 ? [MARQUEE.packs(SITE.sizes(counts))] : []),
   ];

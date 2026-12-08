@@ -53,7 +53,7 @@ import { dayAfter, formatCutoffHour, formatDeliveryDay, nextDayDeadline, ukDayKe
  * WHY THE CLOCK IS CLIENT-ONLY. Storefront pages are cached for five minutes
  * (app/(baclab)/(store)/layout.tsx), so a countdown rendered on the server would be
  * up to five minutes wrong before it ever reached the screen. The server and
- * the no-JS page get the timeless "order by [3pm]" in a tile of the same
+ * the no-JS page get the timeless "order by [2pm]" in a tile of the same
  * height, and the ticking tiles replace it after hydration with nothing
  * below them moving.
  *
@@ -61,10 +61,10 @@ import { dayAfter, formatCutoffHour, formatDeliveryDay, nextDayDeadline, ukDayKe
  * the next delivery is not tomorrow, and "next-day delivery" alone would
  * imply it is. The headline names the day the order actually arrives.
  *
- * WHY THE WEEKEND NOTICE. Nothing is dispatched from 3pm on Friday until
+ * WHY THE WEEKEND NOTICE. Nothing is dispatched from 2pm on Friday until
  * Monday, or over a bank holiday (dispatchNoticeAt). While that is true the
  * countdown gives way to the notice, "Weekend orders ship on Monday", with
- * the day in a tile where the clock was: a clock running down to Monday 3pm
+ * the day in a tile where the clock was: a clock running down to Monday 2pm
  * says less than the day itself. It shows whether or not next day is on
  * sale, since it is about every order. Unlike the clock it is worked out on
  * the server too, from `renderedAt`, so the band is the right height from

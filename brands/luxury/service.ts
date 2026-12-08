@@ -13,11 +13,11 @@ export interface ServiceFacts {
   label: string;
   /** "Amazon Shipping". */
   carrier: string;
-  /** "3pm": the option's order-by time (the view's own field), else null. */
+  /** "2pm": the option's order-by time (the view's own field), else null. */
   cutoff: string | null;
   /** "Next working day": the option's transit without its cutoff, capitalised. */
   arrives: string;
-  /** The option's transit as the catalogue words it: "next working day if ordered by 3pm". */
+  /** The option's transit as the catalogue words it: "next working day if ordered by 2pm". */
   transit: string;
   /**
    * The preselected option costs nothing whatever the order is worth: it is
@@ -31,7 +31,7 @@ export function serviceFacts(view: StorefrontView): ServiceFacts | null {
   if (!option) return null;
   const transit = option.transit.trim();
   // The cutoff is the view's own field. The transit names it at its end
-  // ("... if ordered by 3pm"), which the timetable says in its own words,
+  // ("... if ordered by 2pm"), which the timetable says in its own words,
   // so that clause is left off when it is there.
   const clause = option.cutoff ? ` if ordered by ${option.cutoff}` : "";
   const when = (clause && transit.endsWith(clause) ? transit.slice(0, -clause.length) : transit).trim();

@@ -229,6 +229,10 @@ export default function Home() {
                       <CheckIcon />
                       {DELIVERY_TAB.tracking}
                     </li>
+                    <li>
+                      <CheckIcon />
+                      {DELIVERY_TAB.weekend}
+                    </li>
                     {quote.length > 0 ? (
                       <li>
                         <CheckIcon />

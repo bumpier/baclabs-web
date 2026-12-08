@@ -243,7 +243,7 @@ export async function createBundleCheckout(
       shipping_address_collection: { allowed_countries: allowedCountries },
       // Delivery: see shippingOptions above.
       ...(shippingOptions.length > 0 ? { shipping_options: shippingOptions } : {}),
-      // From 3pm Friday until Monday, and over bank holidays, a line under the
+      // From 2pm Friday until Monday, and over bank holidays, a line under the
       // address form saying when the order ships. Shown whether or not the
       // delivery choice is on: it is true of every order.
       ...(dispatchNotice

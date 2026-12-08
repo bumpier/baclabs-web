@@ -57,7 +57,7 @@ export function CheckoutForm({
   const totalVials = priced.vials;
   // The same function the server prices the order with.
   const deliveryOptions = deliveryOptionsFor(total);
-  // From 3pm Friday until Monday, when the order ships, as of the same render
+  // From 2pm Friday until Monday, when the order ships, as of the same render
   // time the delivery lines use.
   const dispatchNotice = dispatchNoticeAt(new Date(nowMs));
 

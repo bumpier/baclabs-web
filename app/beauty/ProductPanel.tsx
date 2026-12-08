@@ -5,6 +5,7 @@ import { useCart } from "@/components/commerce/cart";
 import { PackPicker } from "@/components/commerce/PackPicker";
 import { QuantityStepper } from "@/components/commerce/QuantityStepper";
 import { formatGbp, type PackView } from "@/lib/commerce/view";
+import { WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { BASKET, packName, perVial } from "@/brands/beauty/copy/site";
 import { ESSENTIALS } from "@/brands/beauty/copy/home";
 import { useBasketDrawer } from "@/brands/beauty/components/basket-drawer";
@@ -108,6 +109,7 @@ export function ProductPanel({ packs, children }: { packs: readonly PackView[]; 
       </form>
 
       <p className="bb-small mt-5">{ESSENTIALS.sentFrom}</p>
+      <p className="bb-small mt-1">{WEEKEND_DISPATCH_NOTE}</p>
 
       {children ? <div className="mt-8">{children}</div> : null}
     </div>

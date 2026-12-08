@@ -121,7 +121,7 @@ export default async function OrderConfirmationPage({
     paidFor?.id === "next_day" && order.paidAt
       ? formatDeliveryDay(nextDayDeadline(order.paidAt).deliveryDayKey)
       : null;
-  // Paid from 3pm Friday until Monday, or over a bank holiday: the day it
+  // Paid from 2pm Friday until Monday, or over a bank holiday: the day it
   // ships, so an order waiting for Monday reads as expected, not late. Only
   // until it goes, and no later than that day.
   const paidNotice =

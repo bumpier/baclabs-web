@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatGbp, type StorefrontView } from "@/lib/commerce/view";
+import { WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { FAQ } from "@/brands/gym/copy/home";
 import { PlusIcon } from "./icons";
 
@@ -50,6 +51,7 @@ export function Faq({ view }: { view: StorefrontView }) {
                     <li key={o.id}>{FAQ.deliveryLine(o.label, o.detail, formatGbp(o.priceMinor))}</li>
                   ))}
                   {free !== null && freeOption ? <li>{FAQ.freeFrom(freeOption.label, formatGbp(free))}</li> : null}
+                  <li>{WEEKEND_DISPATCH_NOTE}</li>
                 </ul>
               )
             : null}

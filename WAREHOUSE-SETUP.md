@@ -63,7 +63,7 @@ vial counter (`Product.stock`).
    the customer paid for, and while none is linked its label is not bought
    automatically: the order gets the red label warning instead of going by
    a carrier the customer did not pay for. The options and their prices are
-   `DELIVERY_OPTIONS` in `config/funnel.ts`; next day's 3pm cutoff and the
+   `DELIVERY_OPTIONS` in `config/funnel.ts`; next day's 2pm cutoff and the
    bank holidays it skips are in `lib/delivery-date.ts`. The choice is only
    offered where `NEXT_PUBLIC_DELIVERY_CHOICE=on`; until then no order
    records a choice and every service is considered, as before.

@@ -608,7 +608,7 @@ export function deliveryOptionById(id: string | null | undefined): DeliveryOptio
 
 /**
  * An option's line at checkout at this moment. Next day carries the day it
- * arrives: "Amazon Shipping. Order by 3pm for delivery Wed 7 Oct" before the
+ * arrives: "Amazon Shipping. Order by 2pm for delivery Wed 7 Oct" before the
  * cutoff, "Amazon Shipping. Delivery Thu 8 Oct" after it. Every other option
  * shows its detail. From the cutoff on Friday until Monday, and over a bank
  * holiday, both name the day the order ships (dispatchDelay), so a weekend
@@ -627,7 +627,7 @@ export function deliveryDetailAt(option: DeliveryOption, now: Date): string {
 export interface DispatchNotice {
   /** "Weekend orders ship on Monday" */
   title: string;
-  /** "We don't dispatch from 3pm on Friday until Monday." */
+  /** "We don't dispatch from 2pm on Friday until Monday." */
   detail: string;
   /** The UK day an order placed now ships: "2026-10-19". */
   dispatchDayKey: string;
@@ -637,7 +637,7 @@ export interface DispatchNotice {
  * The warning that an order placed now will not ship tomorrow, for while
  * that is true: from the cutoff on Friday until Sunday night, and over bank
  * holidays (lib/delivery-date.ts dispatchDelay). null the rest of the week,
- * when the usual "order by 3pm" lines are right.
+ * when the usual "order by 2pm" lines are right.
  */
 export function dispatchNoticeAt(now: Date): DispatchNotice | null {
   const delay = dispatchDelay(now);
@@ -924,7 +924,7 @@ export function freeDeliveryBadge({ named = false }: { named?: boolean } = {}): 
 }
 
 /**
- * "Next-day delivery, order by 3pm", beside the free-delivery badge. "" while
+ * "Next-day delivery, order by 2pm", beside the free-delivery badge. "" while
  * next day cannot be bought (nextDayOffered), so the claim never outlives
  * the option.
  */

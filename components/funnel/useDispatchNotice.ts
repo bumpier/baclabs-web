@@ -5,9 +5,9 @@ import { dispatchNoticeAt, type DispatchNotice } from "@/config/funnel";
 
 /**
  * The weekend dispatch notice (dispatchNoticeAt) as of the shopper's clock,
- * for the buy boxes' "order by 3pm" lines. Client-only, as the banner's
+ * for the buy boxes' "order by 2pm" lines. Client-only, as the banner's
  * clock is: storefront pages are cached for five minutes, so a notice worked
- * out on the server could still be showing after 3pm on Friday, or missing
+ * out on the server could still be showing after 2pm on Friday, or missing
  * on Saturday morning. The server and the first client render get null (the
  * usual line), and the notice takes over after hydration in the same space.
  */

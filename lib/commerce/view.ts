@@ -65,8 +65,8 @@ export interface DeliveryOptionView {
   transit: string;
   /**
    * The time an order must be placed by, on a working day, for `transit` to
-   * hold ("3pm"), or null for an option that names none. Next day's: its
-   * transit is "next working day if ordered by 3pm", and this is that time
+   * hold ("2pm"), or null for an option that names none. Next day's: its
+   * transit is "next working day if ordered by 2pm", and this is that time
    * on its own, so a page can set it without reading the sentence.
    */
   cutoff: string | null;

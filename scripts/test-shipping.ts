@@ -289,27 +289,27 @@ check("instructions are one line with single spaces", cleanDeliveryInstructions(
   const at = (iso: string) => nextDayDeadline(new Date(iso));
   const days = (iso: string) => `${at(iso).dispatchDayKey} > ${at(iso).deliveryDayKey}`;
   // 6 Oct 2026 is a Tuesday, in BST (UTC+1).
-  check("before 3pm on a weekday: out today, there tomorrow", days("2026-10-06T13:59:00Z") === "2026-10-06 > 2026-10-07", days("2026-10-06T13:59:00Z"));
-  check("…to beat today's 3pm, 14:00 UTC in summer", at("2026-10-06T13:59:00Z").cutoff.toISOString() === "2026-10-06T14:00:00.000Z");
-  check("at 3pm exactly: out tomorrow, there the day after", days("2026-10-06T14:00:00Z") === "2026-10-07 > 2026-10-08", days("2026-10-06T14:00:00Z"));
-  check("…and the cutoff ahead is tomorrow's", at("2026-10-06T14:00:00Z").cutoff.toISOString() === "2026-10-07T14:00:00.000Z");
+  check("before 2pm on a weekday: out today, there tomorrow", days("2026-10-06T12:59:00Z") === "2026-10-06 > 2026-10-07", days("2026-10-06T12:59:00Z"));
+  check("…to beat today's 2pm, 13:00 UTC in summer", at("2026-10-06T12:59:00Z").cutoff.toISOString() === "2026-10-06T13:00:00.000Z");
+  check("at 2pm exactly: out tomorrow, there the day after", days("2026-10-06T13:00:00Z") === "2026-10-07 > 2026-10-08", days("2026-10-06T13:00:00Z"));
+  check("…and the cutoff ahead is tomorrow's", at("2026-10-06T13:00:00Z").cutoff.toISOString() === "2026-10-07T13:00:00.000Z");
   check("00:30 in the UK is the next day, though not yet in UTC", days("2026-10-06T23:30:00Z") === "2026-10-07 > 2026-10-08", days("2026-10-06T23:30:00Z"));
-  check("Friday before 3pm arrives Monday", days("2026-10-09T10:00:00Z") === "2026-10-09 > 2026-10-12", days("2026-10-09T10:00:00Z"));
-  check("Friday after 3pm goes Monday, arrives Tuesday", days("2026-10-09T15:00:00Z") === "2026-10-12 > 2026-10-13", days("2026-10-09T15:00:00Z"));
+  check("Friday before 2pm arrives Monday", days("2026-10-09T10:00:00Z") === "2026-10-09 > 2026-10-12", days("2026-10-09T10:00:00Z"));
+  check("Friday after 2pm goes Monday, arrives Tuesday", days("2026-10-09T15:00:00Z") === "2026-10-12 > 2026-10-13", days("2026-10-09T15:00:00Z"));
   check("Saturday goes Monday", days("2026-10-10T12:00:00Z") === "2026-10-12 > 2026-10-13", days("2026-10-10T12:00:00Z"));
   // The clocks go back on Sunday 25 Oct 2026.
-  check("across the clock change, Monday's cutoff is 15:00 UTC", at("2026-10-24T22:30:00Z").cutoff.toISOString() === "2026-10-26T15:00:00.000Z", at("2026-10-24T22:30:00Z").cutoff.toISOString());
+  check("across the clock change, Monday's cutoff is 14:00 UTC", at("2026-10-24T22:30:00Z").cutoff.toISOString() === "2026-10-26T14:00:00.000Z", at("2026-10-24T22:30:00Z").cutoff.toISOString());
   check(
-    "in winter 3pm UK is 15:00 UTC",
-    days("2026-11-03T14:59:00Z") === "2026-11-03 > 2026-11-04" && days("2026-11-03T15:00:00Z") === "2026-11-04 > 2026-11-05"
+    "in winter 2pm UK is 14:00 UTC",
+    days("2026-11-03T13:59:00Z") === "2026-11-03 > 2026-11-04" && days("2026-11-03T14:00:00Z") === "2026-11-04 > 2026-11-05"
   );
   check("Christmas Eve morning skips Christmas, the weekend and Boxing Day", days("2026-12-24T10:00:00Z") === "2026-12-24 > 2026-12-29", days("2026-12-24T10:00:00Z"));
   check("Christmas Eve afternoon goes out on the 29th", days("2026-12-24T16:00:00Z") === "2026-12-29 > 2026-12-30", days("2026-12-24T16:00:00Z"));
   check("dates read like Wed 7 Oct", formatDeliveryDay("2026-10-07") === "Wed 7 Oct", formatDeliveryDay("2026-10-07"));
 
   const nextDayOption = deliveryOptionById("next_day")!;
-  const before = deliveryDetailAt(nextDayOption, new Date("2026-10-06T13:00:00Z"));
-  check("before the cutoff, checkout says order by 3pm and gives the date", before === "Amazon Shipping. Order by 3pm for delivery Wed 7 Oct", before);
+  const before = deliveryDetailAt(nextDayOption, new Date("2026-10-06T12:00:00Z"));
+  check("before the cutoff, checkout says order by 2pm and gives the date", before === "Amazon Shipping. Order by 2pm for delivery Wed 7 Oct", before);
   const after = deliveryDetailAt(nextDayOption, new Date("2026-10-06T15:00:00Z"));
   check("after it, next day is still offered with the later date", after === "Amazon Shipping. Delivery Thu 8 Oct", after);
   check(
@@ -318,13 +318,13 @@ check("instructions are one line with single spaces", cleanDeliveryInstructions(
     deliveryDetailAt(STANDARD_DELIVERY, new Date("2026-10-06T15:00:00Z"))
   );
 
-  // ── From 3pm Friday until Monday, and over bank holidays ──
+  // ── From 2pm Friday until Monday, and over bank holidays ──
   const delayed = (iso: string) => dispatchDelay(new Date(iso));
   check("Tuesday morning: no delay", delayed("2026-10-06T10:00:00Z") === null);
-  check("Tuesday after 3pm, out Wednesday: no delay", delayed("2026-10-06T15:00:00Z") === null);
-  check("Friday before 3pm: no delay", delayed("2026-10-09T13:59:00Z") === null);
-  const friday = delayed("2026-10-09T14:00:00Z");
-  check("Friday at 3pm waits for Monday", friday?.dispatchDayKey === "2026-10-12" && !friday.bankHoliday, JSON.stringify(friday));
+  check("Tuesday after 2pm, out Wednesday: no delay", delayed("2026-10-06T15:00:00Z") === null);
+  check("Friday before 2pm: no delay", delayed("2026-10-09T12:59:00Z") === null);
+  const friday = delayed("2026-10-09T13:00:00Z");
+  check("Friday at 2pm waits for Monday", friday?.dispatchDayKey === "2026-10-12" && !friday.bankHoliday, JSON.stringify(friday));
   check("Saturday waits for Monday", delayed("2026-10-10T09:00:00Z")?.dispatchDayKey === "2026-10-12");
   check("Sunday night still waits for Monday", delayed("2026-10-11T22:30:00Z")?.dispatchDayKey === "2026-10-12");
   check("Monday after midnight UK: no delay", delayed("2026-10-11T23:30:00Z") === null);
@@ -336,7 +336,7 @@ check("instructions are one line with single spaces", cleanDeliveryInstructions(
   check("the weekend notice names Monday", weekend?.title === "Weekend orders ship on Monday", weekend?.title);
   check(
     "…and says why",
-    weekend?.detail === "We don't dispatch from 3pm on Friday until Monday.",
+    weekend?.detail === "We don't dispatch from 2pm on Friday until Monday.",
     weekend?.detail
   );
   const holiday = dispatchNoticeAt(new Date("2026-12-24T16:00:00Z"));

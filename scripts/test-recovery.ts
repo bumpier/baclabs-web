@@ -66,7 +66,7 @@ async function main() {
     ...buildOrderItems({ productId: "p", slug: "baclab-10ml", bundle: ten, quantity: 1, priced, goodsUsd: "52.00" }),
     welcomeItem("p", "baclab-10ml", 1),
   ]);
-  const created = new Date("2026-10-07T09:00:00Z"); // Wed 10am UK, before the 3pm cutoff
+  const created = new Date("2026-10-07T09:00:00Z"); // Wed 10am UK, before the 2pm cutoff
   const order: ResumableOrder = {
     id: "ord-1",
     status: "pending",

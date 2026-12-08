@@ -209,7 +209,7 @@ export default function DeliveryPage() {
   );
 }
 
-/** "next working day if ordered by 3pm" → "Next working day if ordered by 3pm". */
+/** "next working day if ordered by 2pm" → "Next working day if ordered by 2pm". */
 function capitalise(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

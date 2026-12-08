@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { DELIVERY, type Bundle } from "@/config/funnel";
 import { packByBundleId, packPath } from "@/config/products";
-import { formatCutoffHour } from "@/lib/delivery-date";
+import { formatCutoffHour, WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { upsellCopy, upsellFor } from "@/lib/upsell";
 import { useFunnel } from "@/components/funnel/FunnelState";
 import { useDispatchNotice } from "@/components/funnel/useDispatchNotice";
@@ -49,7 +49,7 @@ export function PackBuy({
 
   // No price claim here: the price match lives on the home page, beside
   // its terms.
-  // From 3pm Friday until Monday, when the order ships (useDispatchNotice).
+  // From 2pm Friday until Monday, when the order ships (useDispatchNotice).
   const dispatchNotice = useDispatchNotice();
   const checks = [
     !DELIVERY.dispatchLine
@@ -105,6 +105,11 @@ export function PackBuy({
           </li>
         ))}
       </ul>
+      {/* The standing weekend disclaimer, all week; the notice above says
+          the same, louder, from 2pm Friday, so it stands down then. */}
+      {DELIVERY.dispatchLine && !dispatchNotice ? (
+        <p className="mt-3 text-sm text-ink-soft">{WEEKEND_DISPATCH_NOTE}</p>
+      ) : null}
       <div className="mt-4">
         <PaymentMarks />
       </div>

@@ -21,11 +21,12 @@ const vials = (n: number) => (n === 1 ? "1 vial" : `${n} vials`);
 /** The scrolling strip above the header. Each fact is built from the view; a missing one is left out. */
 export const MARQUEE = {
   label: "Delivery and shop facts",
-  /** "Order by 3pm on a working day for next working day delivery" */
+  /** "Order by 2pm on a working day for next working day delivery" */
   cutoff: (time: string, option: string) => `Order by ${time} on a working day for ${option.toLowerCase()} delivery`,
   /** "Free next day delivery on orders of £40 or more" */
   free: (option: string, amount: string) => `Free ${option.toLowerCase()} delivery on orders of ${amount} or more`,
   tracked: "Tracked delivery to UK addresses",
+  weekend: "Weekend orders dispatched Monday",
   sealed: "Sealed 10ml vials",
   /** "Packs of 1, 5, 10 and 20" */
   packs: (counts: string) => `Packs of ${counts}`,
@@ -121,7 +122,7 @@ export const FAQ = {
     },
   ],
   delivery: "How fast is delivery?",
-  /** "Next day: Amazon Shipping, next working day if ordered by 3pm. £5.00." */
+  /** "Next day: Amazon Shipping, next working day if ordered by 2pm. £5.00." */
   deliveryLine: (label: string, detail: string, price: string) => `${label}: ${detail}. ${price}.`,
   freeFrom: (option: string, amount: string) => `${option} delivery is free on orders of ${amount} or more.`,
   returns: "Can I send it back?",

@@ -13,8 +13,16 @@ import { SHOP_TIME_ZONE } from "@/lib/saleTime";
  * Days are named by date, "2026-10-06", as lib/saleTime.ts names them.
  */
 
+/**
+ * The standing weekend disclaimer, shown all week on every brand's storefront
+ * near the buy button and in its delivery details (the owner, 7 Dec 2026).
+ * BacLab's louder notice from 2pm Friday (config/funnel.ts dispatchNoticeAt)
+ * stands in for it while it is showing.
+ */
+export const WEEKEND_DISPATCH_NOTE = "Orders placed on Saturday or Sunday are dispatched on Monday.";
+
 /** Orders placed before this hour, UK time, on a working day go out that day. */
-export const NEXT_DAY_CUTOFF_HOUR = 15;
+export const NEXT_DAY_CUTOFF_HOUR = 14;
 
 /**
  * England and Wales bank holidays, from gov.uk/bank-holidays.json. Add the
@@ -157,7 +165,7 @@ export function formatDeliveryDay(dayKey: string): string {
   return dayFmt.format(new Date(`${dayKey}T12:00:00Z`)).replace(",", "");
 }
 
-/** "3pm" */
+/** "2pm" */
 export function formatCutoffHour(hour = NEXT_DAY_CUTOFF_HOUR): string {
   return hour === 12 ? "12pm" : hour > 12 ? `${hour - 12}pm` : `${hour}am`;
 }

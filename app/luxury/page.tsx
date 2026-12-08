@@ -5,6 +5,7 @@ import { artDirected, photoProps } from "@/brands/luxury/components/photo";
 import { CHAPTERS, CONCIERGE_BAND, HERO, PRODUCT } from "@/brands/luxury/copy/home";
 import { CHAPTER_ARRIVAL, CHAPTER_BOX, CHAPTER_HANDS, GALLERY, HERO_TALL, HERO_WIDE } from "@/brands/luxury/copy/images";
 import { serviceFacts } from "@/brands/luxury/service";
+import { WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { Gallery } from "./Gallery";
 import { Purchase } from "./Purchase";
 import { brand, STOREFRONT } from "./site";
@@ -56,6 +57,7 @@ export default function Home() {
               <ul className="lv-service" aria-label={PRODUCT.service.label}>
                 <li>{PRODUCT.service.delivery(facts)}</li>
                 <li>{PRODUCT.service.carrier(facts)}</li>
+                <li>{WEEKEND_DISPATCH_NOTE}</li>
                 <li>
                   {PRODUCT.service.returns}{" "}
                   <Link href="/returns" className="lv-link">
