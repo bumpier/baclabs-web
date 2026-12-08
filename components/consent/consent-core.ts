@@ -100,9 +100,19 @@ export function setConsent(choice: ConsentChoice): void {
   }
   settingsOpen = false;
 
+  // Google Consent Mode (BacLab's <head> script, lib/google-ads.ts). Its tag
+  // runs for everyone with consent denied; this flips the signals. The hooks
+  // are undefined on the brands' sites, so these are no-ops there.
+  try {
+    if (choice === "granted") window.grantTrackingConsent?.();
+    else window.denyTrackingConsent?.();
+  } catch {
+    /* no-op */
+  }
+
   if (previous === "granted" && choice === "denied") {
     // Withdrawal. The tags are already running in this page and cannot be
-    // unloaded, so tell Meta, clear what they left on our domain, and reload
+    // unloaded, so tell Meta (Google was told above), clear what they left on our domain, and reload
     // into a page that never loads them.
     try {
       window.fbq?.("consent", "revoke");

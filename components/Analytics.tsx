@@ -25,10 +25,11 @@ import "@/lib/google-ads";
  *    Move it to lib/settings.ts the same way if that ever becomes a chore.
  *
  *  - GOOGLE TAG (Google Ads) — a fixed id (lib/google-ads.ts), inlined in
- *    <head> by the root layout. This component only starts it when a visitor
- *    accepts mid-visit.
+ *    <head> by the root layout. It is the exception to the gate below: it
+ *    loads for everyone under Google Consent Mode with consent DENIED, so it
+ *    sets no cookie until Accept turns the signals to granted.
  *
- * CONSENT GATE. All set their own cookies, so NO tag loads until the
+ * CONSENT GATE. The rest set their own cookies, so none of them loads until the
  * visitor accepts on the cookie banner (components/consent/CookieBanner.tsx).
  * Undecided is treated as a refusal. When a visitor accepts mid-visit the
  * tags mount there and then, and the bootstraps fire the PageView for the
@@ -38,9 +39,11 @@ import "@/lib/google-ads";
 export function Analytics() {
   const consented = mayLoadTrackers(useConsent());
 
-  // A no-op when the <head> script already loaded it for this page.
+  // Consent given in another tab reaches this one through the store, not
+  // setConsent(), so pass it on to Google here too. Repeating a grant the
+  // <head> script already sent is harmless.
   useEffect(() => {
-    if (consented) window.loadGoogleTag?.();
+    if (consented) window.grantTrackingConsent?.();
   }, [consented]);
 
   return (

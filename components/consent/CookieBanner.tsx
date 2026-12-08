@@ -15,7 +15,9 @@ import {
  * mind later from "Cookie settings".
  *
  * Built to the ICO's reading of PECR:
- *  - Nothing loads until Accept. Undecided is treated as a refusal.
+ *  - Nothing that sets a cookie loads until Accept. Undecided is treated as a
+ *    refusal. (BacLab's Google tag loads for everyone, but under Consent Mode
+ *    with consent denied it sets no cookie: lib/google-ads.ts.)
  *  - Reject sits beside Accept with identical styling. A refusal that takes
  *    more effort than consent is not a free choice.
  *  - No cookie wall. The banner does not block the page or the basket.

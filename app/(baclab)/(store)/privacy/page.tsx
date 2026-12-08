@@ -32,8 +32,11 @@ export const metadata: Metadata = pageMetadata({
  *    (components/Analytics.tsx).
  *  - The Google Ads tag (lib/google-ads.ts) is on every page, and reports a
  *    paid order as a conversion.
- *  - None loads until the visitor accepts on the cookie banner
- *    (components/consent/CookieBanner.tsx). The consent decision itself is
+ *  - None sets a cookie until the visitor accepts on the cookie banner
+ *    (components/consent/CookieBanner.tsx). The Meta Pixel and GA4 do not
+ *    load at all before then. The Google Ads tag loads for everyone under
+ *    Google Consent Mode with consent denied, so it sends Google cookieless
+ *    pings and sets no cookie until Accept (8 Dec 2026). The consent decision itself is
  *    localStorage, not a cookie. "Cookie settings" reopens the banner.
  *  - Repurchase nudges (app/api/cron/nudges) are marketing, sent under the
  *    PECR soft opt-in with a working unsubscribe (app/api/email/unsubscribe).
@@ -305,9 +308,11 @@ export default async function PrivacyPage() {
                 Both are strictly necessary for something you asked for, and neither tracks you.
               </p>
               {/* PECR requires consent BEFORE a non-essential cookie is set.
-                  components/Analytics.tsx renders no tag until the visitor
-                  accepts on the banner, so this clause must keep promising
-                  exactly that and no more. */}
+                  components/Analytics.tsx renders no Meta or GA4 tag until
+                  the visitor accepts on the banner. The Google Ads tag loads
+                  for everyone, but under Consent Mode it sets no cookie until
+                  Accept, so this clause must keep promising exactly that and
+                  no more. */}
               {ANALYTICS_ENABLED ? (
                 <>
                   <p>
@@ -322,12 +327,16 @@ export default async function PrivacyPage() {
                   </p>
                   <p>
                     <strong>
-                      None of {ANALYTICS_PROVIDERS.length > 1 ? "these loads" : "this loads"} until
-                      you click Accept on our cookie banner.
+                      No tracking cookie is set until you click Accept on our cookie banner.
                     </strong>{" "}
-                    If you click Reject, or make no choice, nothing is loaded and no tracking cookie
-                    is set. The banner remembers your choice in your browser&rsquo;s local storage,
-                    which is not a cookie and is never sent to us.
+                    If you click Reject, or make no choice, no tracking cookie is set and
+                    {metaPixel.pixelId ? " the Meta Pixel is not loaded" : " nothing that tracks you across sites is loaded"}.
+                    Google&rsquo;s tag still loads, but in a restricted mode: it sets no cookies,
+                    reads none and receives no advert click identifier. It sends Google anonymous,
+                    cookieless measurement pings, such as that a page was viewed or an order was
+                    placed, which Google uses to estimate how many sales our adverts led to without
+                    identifying you. The banner remembers your choice in your browser&rsquo;s local
+                    storage, which is not a cookie and is never sent to us.
                   </p>
                   <p>
                     If you have accepted cookies, Google Ads is told when you place an order: its
@@ -335,7 +344,9 @@ export default async function PrivacyPage() {
                     address, phone number or address you enter on this site, in hashed form, to
                     match the order to an advert you clicked.{" "}
                     <strong>
-                      If you rejected cookies or made no choice, Google Ads is sent nothing.
+                      If you rejected cookies or made no choice, Google receives only the anonymous,
+                      cookieless ping described above: no cookie identifier, no advert click
+                      identifier and none of your details.
                     </strong>
                   </p>
                   {META_SERVER_EVENTS ? (
@@ -409,8 +420,9 @@ export default async function PrivacyPage() {
                   database on our behalf.
                 </li>
                 <li>
-                  <strong>Google</strong> &mdash; only if you accepted cookies: confirmation of your
-                  purchase, to measure our adverts. See clause 6.
+                  <strong>Google</strong> &mdash; confirmation of your purchase, to measure our
+                  adverts. If you did not accept cookies, this is an anonymous, cookieless ping
+                  only. See clause 6.
                 </li>
                 {META_SERVER_EVENTS ? (
                   <li>
