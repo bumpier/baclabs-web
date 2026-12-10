@@ -276,8 +276,8 @@ model Subscriber {
   // own consent record (the unique pair below).
   brand       String   @default("baclab")
   email       String // lower-cased
-  status      String   @default("subscribed") // subscribed | unsubscribed
-  source      String   @default("footer") // popup | footer | inline | admin
+  status      String   @default("subscribed") // subscribed | unsubscribed | held (recovered, not to be emailed yet)
+  source      String   @default("footer") // popup | footer | inline | admin | recovered
   consentText String   @default("") @map("consent_text")
   consentAt   DateTime @default(now()) @map("consent_at")
   // SHA-256 of the IP with JWT_SECRET, never the address itself: enough to
@@ -738,6 +738,29 @@ model CostRate {
 
   // A second price for the same day replaces the first.
   @@unique([kind, key, effectiveFrom])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Money spent on ads (Meta, Google), typed in on /admin/finance from the ad
+// platforms' own reports. One row covers one day or a run of days: a run is
+// spread evenly over its days (lib/finance/ad-spend.ts), so a monthly figure
+// still sits against each day's takings. `brand` is the brand the ads sold.
+// ─────────────────────────────────────────────────────────────────────────
+model AdSpend {
+  id          String @id @default(cuid())
+  platform    String // "meta" | "google"
+  brand       String @default("baclab")
+  // UK days, both included: "2026-12-01" to "2026-12-07".
+  fromDay     String @map("from_day")
+  toDay       String @map("to_day")
+  amountMinor Int    @map("amount_minor") // pence, as charged
+  note        String @default("")
+  actor       String @default("")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([toDay])
 }
 
 // ─────────────────────────────────────────────────────────────────────────

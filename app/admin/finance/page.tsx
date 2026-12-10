@@ -2,7 +2,17 @@ import Link from "next/link";
 import { requireAdminRole } from "@/lib/adminAuth";
 import type { Bucket, FinanceTotals } from "@/lib/finance/ledger";
 import { loadFinance } from "@/lib/finance/query";
-import { adminBrandScope, brandParam, keepBrandParam } from "@/lib/admin/brand-scope";
+import { adminBrandScope, brandOptions, brandParam, defaultBrandFor, keepBrandParam } from "@/lib/admin/brand-scope";
+import {
+  AD_PLATFORMS,
+  adPlatformLabel,
+  adSpendBetween,
+  adSpendTotal,
+  entryShareBetween,
+  returnOnAdSpend,
+} from "@/lib/finance/ad-spend";
+import { ActionForm } from "@/components/admin/ActionForm";
+import { deleteAdSpendAction, saveAdSpendAction } from "./ad-spend-actions";
 import { PRESETS, resolveRange } from "@/lib/finance/range";
 import { daysInRange, shopDayKey } from "@/lib/saleTime";
 import { ShippingChart, TakingsChart, type FinancePoint } from "@/components/admin/finance/FinanceCharts";
@@ -63,6 +73,13 @@ export default async function AdminFinancePage({
   const showVat = !!f.vatFrom && f.vatFrom <= f.to;
   const vs = (pick: (x: FinanceTotals) => number) => versus(pick(t), p && pick(p), days);
   const shippingCostMinor = t.postageMinor + t.fulfilmentMinor + t.cancelledLabelMinor;
+  const ads = f.ads.total;
+  const adMinor = adSpendTotal(ads);
+  const prevAdMinor = f.previous ? adSpendTotal(f.previous.ads) : undefined;
+  const afterAdsMinor = t.afterCostsMinor - adMinor;
+  const roas = returnOnAdSpend(t.takenMinor, adMinor);
+  const brands = brandOptions();
+  const brandName = (id: string) => brands.find((b) => b.id === id)?.label ?? id;
 
   const figures = [
     { label: soFar ? "Taken so far" : "Taken", value: gbp(t.takenMinor), note: vs((x) => x.takenMinor), highlight: true },
@@ -78,6 +95,20 @@ export default async function AdminFinancePage({
       label: "After shipping costs",
       value: signed(t.afterCostsMinor),
       note: vs((x) => x.afterCostsMinor),
+      highlight: true,
+    },
+    {
+      label: "Ad spend",
+      value: gbp(adMinor),
+      note:
+        adMinor > 0
+          ? `Meta ${gbp(ads.meta)} · Google ${gbp(ads.google)}${roas ? ` · ${roas} return` : ""}`
+          : "None entered for these days",
+    },
+    {
+      label: "After ad spend",
+      value: signed(afterAdsMinor),
+      note: versus(afterAdsMinor, p && prevAdMinor !== undefined ? p.afterCostsMinor - prevAdMinor : undefined, days),
       highlight: true,
     },
     { label: "Orders", value: String(t.orders), note: vs((x) => x.orders) },
@@ -156,7 +187,7 @@ export default async function AdminFinancePage({
         </form>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {figures.map((fig) => (
           <Stat key={fig.label} {...fig} />
         ))}
@@ -165,14 +196,124 @@ export default async function AdminFinancePage({
       <p className="mt-4 max-w-3xl text-sm text-ink-soft">
         Takings are what customers were charged — delivery included, discount codes taken off — on orders paid for
         between midnight and midnight, UK time. After shipping costs is takings less postage
-        {showVat ? ", VAT" : ""} and the fulfilment fee. Product cost and card fees are not taken off, so it is not
-        profit.
+        {showVat ? ", VAT" : ""} and the fulfilment fee; after ad spend also takes off the Meta and Google Ads spend
+        entered below. Product cost and card fees are not taken off, so neither is profit.
       </p>
       {showVat && f.vatFrom! > f.from && (
         <p className="mt-2 max-w-3xl text-sm text-ink-soft">
           VAT is taken off from {shortDay(f.vatFrom!)}, when the shop registered; days before that carry none.
         </p>
       )}
+
+      <section className="card mt-10 p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-lg font-medium text-brand-deep">Ad spend</h2>
+          <p className="text-sm text-ink-soft">
+            {adMinor > 0
+              ? `${gbp(adMinor)} on these days${roas ? `, ${roas} return on ad spend` : ""}`
+              : "None entered for these days"}
+          </p>
+        </div>
+        <p className="mt-1 max-w-3xl text-sm text-ink-soft">
+          Type in what Meta Ads Manager or Google Ads says was spent, for one day or a run of days. A run is spread
+          evenly over its days, so a week or a month entered at once still lines up with each day&apos;s takings.
+          Enter the amount charged, including any VAT the platform adds.
+        </p>
+        <ActionForm
+          action={saveAdSpendAction}
+          submitLabel="Add spend"
+          submitClassName="btn-secondary"
+          className="mt-5 flex flex-wrap items-end gap-3"
+        >
+          <div>
+            <label htmlFor="ad-platform" className="label">
+              Platform
+            </label>
+            <select id="ad-platform" name="platform" required className="field">
+              {AD_PLATFORMS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {brands.length > 1 ? (
+            <div>
+              <label htmlFor="ad-brand" className="label">
+                Brand
+              </label>
+              <select id="ad-brand" name="brand" defaultValue={defaultBrandFor(brand)} className="field">
+                {brands.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <input type="hidden" name="brand" value={defaultBrandFor(brand)} />
+          )}
+          <div>
+            <label htmlFor="ad-from" className="label">
+              From
+            </label>
+            <input id="ad-from" name="fromDay" type="date" defaultValue={today} max={today} required className="field" />
+          </div>
+          <div>
+            <label htmlFor="ad-to" className="label">
+              To (blank = same day)
+            </label>
+            <input id="ad-to" name="toDay" type="date" max={today} className="field" />
+          </div>
+          <div>
+            <label htmlFor="ad-amount" className="label">
+              Spent (£)
+            </label>
+            <input id="ad-amount" name="amount" inputMode="decimal" placeholder="125.40" required className="field w-32" />
+          </div>
+          <div>
+            <label htmlFor="ad-note" className="label">
+              Note (optional)
+            </label>
+            <input id="ad-note" name="note" maxLength={200} placeholder="Campaign" className="field" />
+          </div>
+        </ActionForm>
+        {f.ads.entries.length > 0 && (
+          <ul className="mt-5 divide-y divide-line border-t border-line text-sm">
+            {f.ads.entries.map((e) => {
+              const inRange = entryShareBetween(e, f.from, f.to);
+              const span = e.fromDay === e.toDay ? shortDay(e.fromDay) : `${shortDay(e.fromDay)} to ${shortDay(e.toDay)}`;
+              return (
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                  <span>
+                    <span className="font-medium">{adPlatformLabel(e.platform)}</span>
+                    {brands.length > 1 && <span className="text-ink-soft"> · {brandName(e.brand)}</span>}
+                    <span className="text-ink-soft"> · {span}</span>
+                    {e.note && <span className="text-ink-soft"> · {e.note}</span>}
+                  </span>
+                  <span className="flex items-center gap-4">
+                    <span className="tabular-nums">
+                      {gbp(e.amountMinor)}
+                      {inRange !== e.amountMinor && (
+                        <span className="ml-1 text-xs text-ink-soft">({gbp(inRange)} on these days)</span>
+                      )}
+                    </span>
+                    <ActionForm
+                      action={deleteAdSpendAction}
+                      submitLabel="Remove"
+                      className="flex items-center gap-2"
+                      submitClassName="text-xs font-semibold text-red-600 hover:text-red-700"
+                      confirm={`Remove ${adPlatformLabel(e.platform)} ${gbp(e.amountMinor)} for ${span}?`}
+                    >
+                      <input type="hidden" name="id" value={e.id} />
+                    </ActionForm>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <BrandBreakdown
         brands={f.brands}
@@ -227,12 +368,28 @@ export default async function AdminFinancePage({
               <dt>After shipping costs</dt>
               <dd className="tabular-nums">{signed(t.afterCostsMinor)}</dd>
             </div>
+            {AD_PLATFORMS.map((p) => (
+              <div key={p.id} className="flex justify-between gap-4 text-ink-soft">
+                <dt>{p.label}</dt>
+                <dd className="tabular-nums">−{gbp(ads[p.id])}</dd>
+              </div>
+            ))}
+            <div className="flex justify-between gap-4 border-t border-line pt-2 font-semibold text-brand-deep">
+              <dt>After ad spend</dt>
+              <dd className={`tabular-nums ${afterAdsMinor < 0 ? "text-red-600" : ""}`}>{signed(afterAdsMinor)}</dd>
+            </div>
           </dl>
           <ul className="mt-4 space-y-1 text-xs text-ink-soft">
             {t.takenMinor > 0 && (
               <li>
                 Sending orders out took {pct(shippingCostMinor, t.takenMinor)} of takings. Delivery charges paid for{" "}
                 {pct(t.deliveryMinor, shippingCostMinor)} of it.
+              </li>
+            )}
+            {roas && (
+              <li>
+                Every £1 on ads brought in {roas.replace("×", "")} of takings; ads took {pct(adMinor, t.takenMinor)} of
+                takings.
               </li>
             )}
             {t.cancelledOrders > 0 && (
@@ -388,12 +545,15 @@ export default async function AdminFinancePage({
               <th className={`${TH} text-right`}>Postage</th>
               <th className={`${TH} text-right`}>Fulfilment</th>
               <th className={`${TH} text-right`}>After costs</th>
+              <th className={`${TH} text-right`}>Ads</th>
+              <th className={`${TH} text-right`}>After ads</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {[...f.buckets].reverse().map((b) => {
               const bt = b.totals;
-              const empty = bt.orders === 0 && bt.cancelledLabelMinor === 0;
+              const bAd = adSpendTotal(adSpendBetween(f.ads.byDay, b.from, b.to));
+              const empty = bt.orders === 0 && bt.cancelledLabelMinor === 0 && bAd === 0;
               return (
                 <tr key={b.key} className={empty ? "text-ink-soft" : "hover:bg-brand-tint/40"}>
                   <td className="px-4 py-3">
@@ -412,6 +572,10 @@ export default async function AdminFinancePage({
                   <td className={`${TD_MONEY} font-medium ${bt.afterCostsMinor < 0 ? "text-red-600" : ""}`}>
                     {signed(bt.afterCostsMinor)}
                   </td>
+                  <td className={TD_MONEY}>{gbp(bAd)}</td>
+                  <td className={`${TD_MONEY} font-medium ${bt.afterCostsMinor - bAd < 0 ? "text-red-600" : ""}`}>
+                    {signed(bt.afterCostsMinor - bAd)}
+                  </td>
                 </tr>
               );
             })}
@@ -428,6 +592,8 @@ export default async function AdminFinancePage({
               <td className={TD_MONEY}>{gbp(t.postageMinor + t.cancelledLabelMinor)}</td>
               <td className={TD_MONEY}>{gbp(t.fulfilmentMinor)}</td>
               <td className={TD_MONEY}>{signed(t.afterCostsMinor)}</td>
+              <td className={TD_MONEY}>{gbp(adMinor)}</td>
+              <td className={TD_MONEY}>{signed(afterAdsMinor)}</td>
             </tr>
           </tfoot>
         </table>

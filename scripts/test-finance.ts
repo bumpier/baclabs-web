@@ -18,6 +18,14 @@ import {
   type LedgerShipment,
 } from "@/lib/finance/ledger";
 import { exportRange, granularityFor, parseExportRange, presetRange, previousRange, resolveRange } from "@/lib/finance/range";
+import {
+  adSpendBetween,
+  adSpendByDay,
+  entryShareBetween,
+  returnOnAdSpend,
+  spreadEntry,
+  type AdSpendEntry,
+} from "@/lib/finance/ad-spend";
 import { DEFAULT_FULFILMENT_MINOR, parsePounds, rateOn, vatInside, type Rate } from "@/lib/finance/rates";
 import { dayKeysBetween, daysInRange, formatMonth, monthKey, shopRangeBounds, weekKey } from "@/lib/saleTime";
 
@@ -355,6 +363,29 @@ check(
   "export: only the four named ranges parse",
   parseExportRange("365d") === "365d" && parseExportRange("all") === "all" && parseExportRange("this-year") === null && parseExportRange(null) === null
 );
+
+// ── Ad spend
+{
+  const week: AdSpendEntry = { platform: "meta", brand: "baclab", fromDay: "2026-12-01", toDay: "2026-12-07", amountMinor: 1003 };
+  const spread = spreadEntry(week);
+  check("ad spend: a run is spread over each of its days", spread.size === 7);
+  check("ad spend: the spread adds back to the amount", [...spread.values()].reduce((a, b) => a + b, 0) === 1003);
+  check("ad spend: odd pennies go on the earliest days", spread.get("2026-12-01") === 144 && spread.get("2026-12-07") === 143);
+  check("ad spend: one day keeps the whole amount", spreadEntry({ ...week, toDay: "2026-12-01" }).get("2026-12-01") === 1003);
+
+  const entries: AdSpendEntry[] = [
+    week,
+    { platform: "google", brand: "baclab", fromDay: "2026-12-03", toDay: "2026-12-03", amountMinor: 500 },
+    { platform: "tiktok", brand: "baclab", fromDay: "2026-12-03", toDay: "2026-12-03", amountMinor: 999 },
+  ];
+  const byDay = adSpendByDay(entries, "2026-12-03", "2026-12-04");
+  check("ad spend: only days in the range are kept", byDay.size === 2 && !byDay.has("2026-12-01"));
+  const total = adSpendBetween(byDay, "2026-12-03", "2026-12-04");
+  check("ad spend: a range cutting an entry takes its share", total.meta === 286, String(total.meta));
+  check("ad spend: platforms stay apart, unknown ones are ignored", total.google === 500);
+  check("ad spend: share of an entry in a range", entryShareBetween(week, "2026-12-06", "2026-12-31") === 286);
+  check("ad spend: return on ad spend", returnOnAdSpend(4200, 1000) === "4.2×" && returnOnAdSpend(4200, 0) === null);
+}
 
 if (failures > 0) {
   console.error(`\n${failures} finance check(s) failed.`);

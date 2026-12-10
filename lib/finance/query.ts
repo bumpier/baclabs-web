@@ -13,6 +13,7 @@ import {
   summarise,
   warnings,
 } from "@/lib/finance/ledger";
+import { adSpendBetween, adSpendByDay } from "@/lib/finance/ad-spend";
 import { granularityFor, previousRange, type DayRange } from "@/lib/finance/range";
 import { readSetting, SETTING_KEYS } from "@/lib/settings";
 import { daysInRange, parseDayKey, shopDayKey, shopRangeBounds } from "@/lib/saleTime";
@@ -52,7 +53,8 @@ export async function loadFinance(
   const previous: DayRange | null = compare ? previousRange({ from, to }) : null;
   const { start, end } = shopRangeBounds(previous?.from ?? from, to);
 
-  const [orders, rates, vatFrom, sold, services] = await Promise.all([
+  const adFrom = previous?.from ?? from;
+  const [orders, rates, vatFrom, sold, services, adEntries] = await Promise.all([
     prisma.order.findMany({
       where: takingsWhere(start, end, brand),
       include: { shipments: { select: { status: true, environment: true, serviceCode: true, createdAt: true } } },
@@ -67,7 +69,17 @@ export async function loadFinance(
       select: { id: true, brand: true, customerEmail: true, paidAt: true, createdAt: true },
     }),
     prisma.postalService.findMany({ select: { code: true, name: true } }),
+    // Ad spend entries touching either period, in the brand scope.
+    prisma.adSpend.findMany({
+      where: {
+        fromDay: { lte: to },
+        toDay: { gte: adFrom },
+        ...(brand === ALL_BRANDS_SCOPE ? {} : { brand }),
+      },
+      orderBy: [{ fromDay: "desc" }, { createdAt: "desc" }],
+    }),
   ]);
+  const adByDay = adSpendByDay(adEntries, adFrom, to);
 
   const ctx = { rates, vatFrom, firstOrderByEmail: firstOrders(sold) };
   const all = orders.map((o) => ledgerRow(o, ctx)).sort((a, b) => a.saleTime.getTime() - b.saleTime.getTime());
@@ -83,6 +95,13 @@ export async function loadFinance(
     previous: previous && {
       ...previous,
       totals: summarise(all.filter((r) => r.day >= previous.from && r.day <= previous.to)),
+      ads: adSpendBetween(adByDay, previous.from, previous.to),
+    },
+    ads: {
+      total: adSpendBetween(adByDay, from, to),
+      byDay: adByDay,
+      /** The entries touching these days, newest first, to list and remove. */
+      entries: adEntries.filter((e) => e.toDay >= from),
     },
     granularity,
     buckets: bucket(rows, from, to, granularity),
