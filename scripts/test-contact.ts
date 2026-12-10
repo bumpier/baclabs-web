@@ -6,6 +6,9 @@
  */
 import { CONTACT_MESSAGE_MAX, CONTACT_TOPICS, contactTopic } from "@/lib/contact";
 import { buildContactAlert, normaliseOrderRef } from "@/lib/contact-inbox";
+import { orderSearchPrefix, orderSearchWhere } from "@/lib/admin/order-search";
+import { labelReference } from "@/lib/smarttrack/payload";
+import { orderScanCode, pickLabelPayload } from "@/lib/inventory/scan";
 import { checkCompliance } from "@/lib/content-rules";
 import { ContactSchema } from "@/lib/validation";
 
@@ -67,6 +70,36 @@ check("a leading # and spaces are dropped", normaliseOrderRef(" #3f2b 8c1e ") ==
 check("too short to be one is refused", normaliseOrderRef("3f2b") === null);
 check("words are refused", normaliseOrderRef("my order from Monday") === null);
 check("blank is refused", normaliseOrderRef("") === null);
+
+// ── The admin's order search ──────────────────────────────────────────────
+for (const [what, typed] of [
+  ["the id in the customer's email", uuid],
+  ["the pasted line of the email", `Order reference: ${uuid}`],
+  ["an upper-case id", uuid.toUpperCase()],
+  ["an id without its dashes", uuid.replace(/-/g, "")],
+  ["SmartTrack's reference", labelReference(uuid, 12)],
+] as const) {
+  check(`order search reads ${what}`, orderSearchPrefix(typed) === uuid, String(orderSearchPrefix(typed)));
+}
+for (const typed of ["3F2B8C1E", " #3f2b 8c1e ", "Order #3F2B8C1E", "Order no. 3f2b8c1e", orderScanCode(uuid), pickLabelPayload(uuid, [{ locationCode: "A-01", sku: { code: "X", barcode: null }, quantity: 1 }])]) {
+  check(`order search reads ${typed}`, orderSearchPrefix(typed) === "3f2b8c1e", String(orderSearchPrefix(typed)));
+}
+check("order search takes the first characters", orderSearchPrefix("3F2B") === "3f2b");
+check("order search puts a part id's dashes back", orderSearchPrefix("3f2b8c1e9d4a4") === "3f2b8c1e-9d4a-4");
+for (const typed of ["", "3f2", "----", "Jane Doe", "%", `${uuid}0`]) {
+  check(`order search refuses "${typed}"`, orderSearchPrefix(typed) === null, String(orderSearchPrefix(typed)));
+}
+
+{
+  const ors = (q: string) => JSON.stringify(orderSearchWhere(q)?.OR ?? null);
+  check("a name searches email, name and address", ors("Jane Doe") === JSON.stringify([{ customerEmail: { contains: "Jane Doe" } }, { customerName: { contains: "Jane Doe" } }, { shippingAddress: { contains: "Jane Doe" } }]), ors("Jane Doe"));
+  check("an order number also searches as text", ors("3F2B8C1E").startsWith('[{"id":{"startsWith":"3f2b8c1e"}}'), ors("3F2B8C1E"));
+  check("a postcode without its space also finds it with one", ors("sw1a1aa").includes('{"shippingAddress":{"contains":"sw1a 1aa"}}'), ors("sw1a1aa"));
+  check("a postcode with its space is searched once", (ors("SW1A 1AA").match(/SW1A 1AA/g) ?? []).length === 3, ors("SW1A 1AA"));
+  check("spaces are tidied", ors("  jane   doe ").includes('"jane doe"'), ors("  jane   doe "));
+  check("two characters are too few", orderSearchWhere("ja") === null);
+  check("blank is no search", orderSearchWhere("   ") === null);
+}
 
 // ── The inbox alert ───────────────────────────────────────────────────────
 const msg = {

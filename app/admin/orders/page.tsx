@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdmin, getAdminSession } from "@/lib/adminAuth";
 import { formatPrice, type Currency } from "@/config/brand";
@@ -10,7 +11,8 @@ import { STATUS_BADGE, STATUS_TABS, statusLabel } from "@/lib/order-status";
 import { formatSaleClock, formatSaleDate, saleTime } from "@/lib/saleTime";
 import { getInventoryMode } from "@/lib/inventory/mode";
 import { PARCEL_KINDS } from "@/lib/plans/kinds";
-import { adminBrandScope, keepBrandParam, ordersWhere } from "@/lib/admin/brand-scope";
+import { adminBrandScope, ALL_BRANDS_SCOPE, brandParam, keepBrandParam, ordersWhere } from "@/lib/admin/brand-scope";
+import { TEXT_SEARCH_MIN, orderSearchWhere } from "@/lib/admin/order-search";
 import { brandChip } from "@/lib/admin/brand-chip";
 import { BrandChip } from "@/components/admin/BrandChip";
 import { providerLabel } from "@/lib/payments/config";
@@ -31,24 +33,32 @@ const PACKER_NEXT_STATUS: Record<string, string | null> = {
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; brand?: string }>;
+  searchParams: Promise<{ status?: string; brand?: string; q?: string | string[] }>;
 }) {
   await requireAdmin();
   const session = await getAdminSession();
   const isPacker = session?.role === "PACKER";
 
-  const { status, brand: brandQuery } = await searchParams;
+  const { status, brand: brandQuery, q: rawQuery } = await searchParams;
   const filter = STATUSES.includes(status as never) ? status : "all";
   const brand = await adminBrandScope(brandQuery);
   const keep = keepBrandParam(brandQuery);
+  const pinned = brandParam(brandQuery);
+  const q = ((Array.isArray(rawQuery) ? rawQuery[0] : rawQuery) ?? "").trim().slice(0, 500);
+  const search = q ? orderSearchWhere(q) : null;
 
   const [orders, inventoryMode] = await Promise.all([
     prisma.order.findMany({
-      where: ordersWhere({
-        brand,
-        kind: { in: PARCEL_KINDS },
-        status: filter && filter !== "all" ? filter : { not: "pending" },
-      }),
+      // A search (order number, email, name or postcode) looks past the tab
+      // and the brand scope, so it finds a customer's orders on every brand,
+      // unpaid checkouts and plan upgrade payments included.
+      where: q
+        ? ordersWhere({ brand: ALL_BRANDS_SCOPE, AND: [search ?? { id: { in: [] } }] })
+        : ordersWhere({
+            brand,
+            kind: { in: PARCEL_KINDS },
+            status: filter && filter !== "all" ? filter : { not: "pending" },
+          }),
       orderBy: { createdAt: "desc" },
       take: 200,
       // The active label, if any: "Label created" vs "Packed", and the latest
@@ -60,6 +70,7 @@ export default async function AdminOrdersPage({
     }),
     getInventoryMode(),
   ]);
+  if (q && orders.length === 1) redirect(`/admin/orders/${orders[0]!.id}`);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -80,30 +91,64 @@ export default async function AdminOrdersPage({
       <TrackingWarning />
       {!isPacker && <LowStockWarning />}
 
-      <div className="mt-8 flex flex-wrap gap-2">
-        {STATUSES.map((s) => (
-          <Link
-            key={s}
-            href={keep(s === "all" ? "/admin/orders" : `/admin/orders?status=${s}`)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-              filter === s
-                ? "bg-brand text-white"
-                : "border border-line bg-white text-ink-soft hover:border-brand"
-            }`}
-          >
-            {s === "all" ? "All" : statusLabel(s)}
-          </Link>
-        ))}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {STATUSES.map((s) => (
+            <Link
+              key={s}
+              href={keep(s === "all" ? "/admin/orders" : `/admin/orders?status=${s}`)}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                !q && filter === s
+                  ? "bg-brand text-white"
+                  : "border border-line bg-white text-ink-soft hover:border-brand"
+              }`}
+            >
+              {s === "all" ? "All" : statusLabel(s)}
+            </Link>
+          ))}
+        </div>
+        <form className="flex gap-2" action="/admin/orders">
+          {pinned && <input type="hidden" name="brand" value={pinned} />}
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="Order no., email, name or postcode"
+            aria-label="Search orders by number, email, name or postcode"
+            autoComplete="off"
+            spellCheck={false}
+            className="w-72 rounded-full border border-line bg-white px-4 py-1.5 text-sm"
+          />
+          <button type="submit" className="btn-secondary">
+            Search
+          </button>
+        </form>
       </div>
 
+      {q && (
+        <p className="mt-4 text-sm text-ink-soft">
+          {orders.length > 0 ? `${orders.length === 200 ? "First 200 orders" : `${orders.length} orders`} matching “${q}”, all brands and statuses. ` : null}
+          <Link href={keep("/admin/orders")} className="link">
+            Clear search
+          </Link>
+        </p>
+      )}
+
       {orders.length === 0 ? (
-        <p className="card mt-8 p-8 text-center text-sm text-ink-soft">No orders found.</p>
+        <p className="card mt-8 p-8 text-center text-sm text-ink-soft">
+          {!q
+            ? "No orders found."
+            : search
+              ? `No order matches “${q}”. Try the customer’s email, their postcode, or the order number from the parcel label.`
+              : `Enter at least ${TEXT_SEARCH_MIN} characters.`}
+        </p>
       ) : (
         <div className="card mt-8 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-ink-soft">
                 <th className="px-5 py-3 font-semibold">Brand</th>
+                <th className="px-5 py-3 font-semibold">Order</th>
                 <th className="px-5 py-3 font-semibold">Date</th>
                 <th className="px-5 py-3 font-semibold">Customer</th>
                 {!isPacker && <th className="px-5 py-3 font-semibold">Total</th>}
@@ -121,6 +166,7 @@ export default async function AdminOrdersPage({
                     <td className="px-5 py-3">
                       <BrandChip chip={brandChip(o.brand)} />
                     </td>
+                    <td className="px-5 py-3 font-mono text-xs">{o.id.slice(0, 8)}</td>
                     <td className="px-5 py-3 text-ink-soft">
                       {formatSaleDate(saleTime(o))}
                       <span className="block text-xs">{formatSaleClock(saleTime(o))}</span>
