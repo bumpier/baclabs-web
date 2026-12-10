@@ -26,6 +26,7 @@
     "test:feed": "tsx scripts/test-merchant-feed.ts",
     "test:pricing": "tsx scripts/test-order-pricing.ts",
     "test:reorder": "tsx scripts/test-reorder.ts",
+    "test:customer-history": "tsx scripts/test-customer-history.ts",
     "test:recovery": "tsx scripts/test-recovery.ts",
     "test:contact": "tsx scripts/test-contact.ts",
     "test:brands": "tsx scripts/test-brands.ts",
