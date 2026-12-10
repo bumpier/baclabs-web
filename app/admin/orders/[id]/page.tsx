@@ -7,6 +7,7 @@ import { setOrderStatusAction } from "@/app/admin/actions";
 import { PrintButton } from "@/components/PrintButton";
 import { PackingSlip } from "@/components/admin/PackingSlip";
 import { OrderFulfilment } from "@/components/admin/OrderFulfilment";
+import { OrderAddressEditor } from "@/components/admin/OrderAddressEditor";
 import { SubmitButton } from "@/components/forms";
 import { SHOP_TIME_ZONE, formatSaleDateTime } from "@/lib/saleTime";
 import { statusLabel } from "@/lib/order-status";
@@ -225,6 +226,8 @@ export default async function AdminOrderDetailPage({
             </ul>
           )}
         </div>
+
+        {!isUpgradePayment && <OrderAddressEditor order={order} />}
 
         {!isUpgradePayment && <OrderFulfilment order={order} isPacker={session?.role === "PACKER"} />}
       </div>
