@@ -39,6 +39,7 @@ const SOURCE_LABELS: Record<string, string> = {
   footer: "Footer",
   inline: "Buy block",
   admin: "Added by admin",
+  recovered: "Recovered",
 };
 
 export default async function AdminSubscribersPage({
@@ -202,7 +203,7 @@ export default async function AdminSubscribersPage({
                   </td>
                   <td className="px-5 py-3 text-right">
                     <div className="flex items-center justify-end gap-3">
-                      {s.status === "subscribed" && (
+                      {s.status !== "unsubscribed" && (
                         <form action={unsubscribeSubscriberAction}>
                           <input type="hidden" name="id" value={s.id} />
                           <button type="submit" className="text-xs font-semibold text-ink-soft hover:text-ink">

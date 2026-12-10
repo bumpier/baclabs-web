@@ -57,7 +57,7 @@ function verified(url: URL): { email: string; brand: BrandProfile } | null {
 async function optOut(email: string, brand: string): Promise<void> {
   await optOutOf(email, brand);
   await prisma.subscriber.updateMany({
-    where: { brand, email, status: "subscribed" },
+    where: { brand, email, status: { not: "unsubscribed" } },
     data: { status: "unsubscribed", unsubscribedAt: new Date() },
   });
 }
