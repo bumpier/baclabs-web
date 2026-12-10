@@ -22,6 +22,7 @@ import {
 import { formatCutoffHour, WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { useFunnel, usePackQuery } from "@/components/funnel/FunnelState";
 import { useDispatchNotice } from "@/components/funnel/useDispatchNotice";
+import { IrelandDeliveryNotice } from "@/components/funnel/IrelandDeliveryNotice";
 import { PaymentMarks } from "@/components/funnel/PaymentMarks";
 import { WelcomeVialPanel } from "@/components/mailing-list/WelcomeVialPanel";
 import {
@@ -199,6 +200,7 @@ export function BuyBoxPills({ cryptoEnabled }: { cryptoEnabled: boolean }) {
       {DELIVERY.dispatchLine && !dispatchNotice ? (
         <p className="mt-3 text-sm text-ink-soft">{WEEKEND_DISPATCH_NOTE}</p>
       ) : null}
+      <IrelandDeliveryNotice className="mt-3" />
       <div className="mt-4">
         <PaymentMarks />
       </div>

@@ -16,6 +16,7 @@ import {
   type DeliveryOptionId,
 } from "@/config/funnel";
 import { hasTrackingConsent } from "@/components/consent/consent-store";
+import { IrelandDeliveryNotice } from "@/components/funnel/IrelandDeliveryNotice";
 
 type Coin = "btc" | "eth" | "usdt" | "xmr";
 
@@ -344,6 +345,8 @@ export function CheckoutForm({
             />
           </div>
         ) : null}
+
+        <IrelandDeliveryNotice />
 
         <button type="submit" disabled={submitting} className="btn-cta" aria-busy={submitting}>
           {submitting ? "Redirecting…" : "Continue to payment"}

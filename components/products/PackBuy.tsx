@@ -7,6 +7,7 @@ import { formatCutoffHour, WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { upsellCopy, upsellFor } from "@/lib/upsell";
 import { useFunnel } from "@/components/funnel/FunnelState";
 import { useDispatchNotice } from "@/components/funnel/useDispatchNotice";
+import { IrelandDeliveryNotice } from "@/components/funnel/IrelandDeliveryNotice";
 import { PaymentMarks } from "@/components/funnel/PaymentMarks";
 import { WelcomeVialPanel } from "@/components/mailing-list/WelcomeVialPanel";
 import { CheckMark, CheckoutRow, DeliveryLine, PriceLine } from "@/components/funnel/buy/parts";
@@ -110,6 +111,7 @@ export function PackBuy({
       {DELIVERY.dispatchLine && !dispatchNotice ? (
         <p className="mt-3 text-sm text-ink-soft">{WEEKEND_DISPATCH_NOTE}</p>
       ) : null}
+      <IrelandDeliveryNotice className="mt-3" />
       <div className="mt-4">
         <PaymentMarks />
       </div>

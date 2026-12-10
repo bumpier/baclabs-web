@@ -21,6 +21,14 @@ import { SHOP_TIME_ZONE } from "@/lib/saleTime";
  */
 export const WEEKEND_DISPATCH_NOTE = "Orders placed on Saturday or Sunday are dispatched on Monday.";
 
+/**
+ * Shown only to visitors on an Irish IP (components/funnel/
+ * IrelandDeliveryNotice.tsx): orders leave from the UK, so next day is
+ * never next day there, whichever option is picked (the owner, 10 Dec 2026).
+ */
+export const IRELAND_DELIVERY_NOTE =
+  "We ship from the UK, so whichever delivery option you choose, your order will not arrive the next day.";
+
 /** Orders placed before this hour, UK time, on a working day go out that day. */
 export const NEXT_DAY_CUTOFF_HOUR = 14;
 
