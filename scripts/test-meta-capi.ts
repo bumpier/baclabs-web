@@ -5,6 +5,8 @@
 import { createHash } from "node:crypto";
 import {
   attributionFor,
+  BROWSER_PURCHASE_WINDOW_MS,
+  browserPurchaseDue,
   buildPurchaseEvent,
   normaliseEmail,
   normaliseLetters,
@@ -42,6 +44,24 @@ check(
   !purchaseEventId(ORDER_ID).includes(ORDER_ID.slice(0, 8)),
   purchaseEventId(ORDER_ID)
 );
+
+// ── Browser Purchase window ────────────────────────────────────────
+// Every order email links to the order page. Opened days later it must not
+// report the purchase again: Meta only merges repeats for 48 hours.
+{
+  const paidAt = new Date("2026-12-12T15:25:35Z");
+  const createdAt = new Date("2026-12-12T15:20:00Z");
+  const after = (hours: number) => new Date(paidAt.getTime() + hours * 3_600_000);
+  check("browser purchase: reported straight after paying", browserPurchaseDue({ paidAt, createdAt }, after(0)));
+  check("browser purchase: still reported the same day", browserPurchaseDue({ paidAt, createdAt }, after(23)));
+  check("browser purchase: not from the shipped email two days on", !browserPurchaseDue({ paidAt, createdAt }, after(47)));
+  check("browser purchase: not weeks later", !browserPurchaseDue({ paidAt, createdAt }, after(24 * 20)));
+  check(
+    "browser purchase: an order with no paid time goes by when it was placed",
+    browserPurchaseDue({ paidAt: null, createdAt }, after(1)) && !browserPurchaseDue({ paidAt: null, createdAt }, after(72))
+  );
+  check("browser purchase: window sits inside Meta's 48 hours", BROWSER_PURCHASE_WINDOW_MS < 48 * 3_600_000);
+}
 
 // ── Value ──────────────────────────────────────────────────────────
 check("value is the amount charged", paidMinor({ amountPaidMinor: 2399, totalAmount: "21.99" }) === 2399);

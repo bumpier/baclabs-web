@@ -35,6 +35,31 @@ export function purchaseEventId(orderId: string): string {
 }
 
 /**
+ * How long after payment the order page still reports the browser Purchase.
+ *
+ * The page is not only the "thank you" screen: every order email (confirmed,
+ * shipped, delivered) links back to it, and the tracker's once-only guard is
+ * per browser tab. Meta merges a repeat with the same event id for 48 hours
+ * only, so a customer following "Track your order" two days on was counted as
+ * a second sale, on a day with no order behind it. A day is long enough for
+ * the customer who pays and comes back later, and stays inside Meta's window,
+ * so any repeat it does allow still merges with the first report.
+ */
+export const BROWSER_PURCHASE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Whether an order page shown at `now` should report the Purchase from the
+ * browser. An order with no paid time (older rows) goes by when it was placed.
+ */
+export function browserPurchaseDue(
+  order: { paidAt: Date | null; createdAt: Date },
+  now: Date = new Date()
+): boolean {
+  const since = (order.paidAt ?? order.createdAt).getTime();
+  return now.getTime() - since < BROWSER_PURCHASE_WINDOW_MS;
+}
+
+/**
  * What the customer was actually charged, in pence: delivery included,
  * promotion codes applied. Orders paid before amountPaidMinor existed fall
  * back to the goods total, the only figure they recorded.

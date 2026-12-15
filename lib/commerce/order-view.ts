@@ -17,7 +17,7 @@ import { prisma } from "@/lib/db";
 import { brandFor, type BrandProfile } from "@/brands/registry";
 import { deliveryOptionById, dispatchNoticeAt, labKitContents } from "@/config/funnel";
 import { formatDeliveryDay, nextDayDeadline, ukDayKey } from "@/lib/delivery-date";
-import { paidMinor, purchaseContents, purchaseEventId } from "@/lib/meta-capi-event";
+import { browserPurchaseDue, paidMinor, purchaseContents, purchaseEventId } from "@/lib/meta-capi-event";
 import { parseTrackingNumbers } from "@/lib/shipping/shipments";
 import { trackingLink } from "@/lib/shipping/carriers";
 import { formatSaleDateTime } from "@/lib/saleTime";
@@ -151,7 +151,8 @@ export async function brandOrderView(
 
   const contents = purchaseContents(order.items, brand.id);
   const tracker: PurchaseTrackerProps | null =
-    paid && orderKind(order.kind) !== "plan_box"
+    // Not on a later visit from an order email: see browserPurchaseDue.
+    paid && orderKind(order.kind) !== "plan_box" && browserPurchaseDue(order)
       ? {
           orderId: order.id,
           eventId: purchaseEventId(order.id),

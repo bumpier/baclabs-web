@@ -6,7 +6,7 @@ import { brandFor, DEFAULT_BRAND } from "@/brands/registry";
 import { brand } from "@/config/brand";
 import { deliveryOptionById, dispatchNoticeAt, formatMinor, labKitContents } from "@/config/funnel";
 import { formatDeliveryDay, nextDayDeadline, ukDayKey } from "@/lib/delivery-date";
-import { paidMinor, purchaseContents, purchaseEventId } from "@/lib/meta-capi-event";
+import { browserPurchaseDue, paidMinor, purchaseContents, purchaseEventId } from "@/lib/meta-capi-event";
 import { parseTrackingNumbers } from "@/lib/shipping/shipments";
 import { trackingLink } from "@/lib/shipping/carriers";
 import { formatSaleDateTime, formatShopDay, shopDayKey } from "@/lib/saleTime";
@@ -170,8 +170,9 @@ export default async function OrderConfirmationPage({
       {confirming ? <meta httpEquiv="refresh" content="5" /> : null}
 
       {/* Fires `purchase` once, and only for an order that is actually paid.
-          A prepaid plan box is not a purchase: it must never report £0. */}
-      {paid && kind !== "plan_box" ? (
+          A prepaid plan box is not a purchase: it must never report £0. Nor
+          is a later visit from an order email: see browserPurchaseDue. */}
+      {paid && kind !== "plan_box" && browserPurchaseDue(order) ? (
         <PurchaseTracker
           orderId={order.id}
           eventId={purchaseEventId(order.id)}
