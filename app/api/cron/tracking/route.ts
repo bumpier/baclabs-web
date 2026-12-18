@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { syncTracking } from "@/lib/shipping/tracking-sync";
+import { retryRefusedLabels } from "@/lib/shipping/label-retry";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +22,12 @@ export async function POST(req: Request) {
   if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  // Labels Royal Mail refused by mistake get another go (lib/shipping/label-retry.ts).
+  const retried = await retryRefusedLabels().catch((err) => {
+    console.error("[cron] label retry failed", err);
+    return 0;
+  });
+  if (retried) console.log(`[cron] tracking: retried ${retried} refused label(s)`);
   const result = await syncTracking({ limit: 80 });
   if (result.shipped || result.delivered || result.errors) {
     console.log(

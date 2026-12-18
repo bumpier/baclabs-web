@@ -34,6 +34,7 @@ import {
 import { dispatchDelay, formatDeliveryDay, nextDayDeadline } from "@/lib/delivery-date";
 import { buildShipmentRequest, carrierEmail, cleanDeliveryInstructions, labelReference, LIMITS, splitTown, truncateWords, wrapLines, wrapNarrowest, type LabelInput } from "@/lib/smarttrack/payload";
 import { labelSender } from "@/lib/shipping/shipments";
+import { MAX_ATTEMPTS, isCarrierHiccup, shouldRetryLabel } from "@/lib/shipping/label-retry";
 import { brandFor } from "@/brands/registry";
 import { registerTestBrand } from "./fixtures/test-brand";
 
@@ -649,6 +650,25 @@ check("a single word too long for the field cannot be split", splitTown("Llanfai
 
   const smallParcel: ServiceRule = { ...base, maxWeightGrams: 2000, maxLengthMm: 450, maxWidthMm: 350, maxHeightMm: 160 };
   check("the default fits a 45 × 35 × 16 cm, 2 kg service", checkService(smallParcel, unset.parcel, "GB").fits);
+}
+
+{
+  // Retrying Royal Mail's mistaken "item hscode is need" (lib/shipping/label-retry.ts).
+  const hiccup = "Nenix parcel 1 failed: ... ORIGIN_CODE: GET_HSCODE_FROM_CUSTOMERS, ORIGIN_MESSAGE: item hscode is need'}";
+  const now = new Date("2026-12-17T19:00:00Z");
+  const ago = (min: number) => new Date(now.getTime() - min * 60_000);
+  const failed = (error: string, min: number) => ({ status: "FAILED", error, createdAt: ago(min) });
+
+  check("the carrier's hscode refusal is a hiccup", isCarrierHiccup(hiccup));
+  check("Amazon's six-digit complaint is not", !isCarrierHiccup("Please enter a six-digit number without spaces or special characters in HS Code."));
+  check("no error is not", !isCarrierHiccup(null));
+  check("one refusal 15 min ago is retried", shouldRetryLabel([failed(hiccup, 15)], now));
+  check("one refusal 5 min ago waits", !shouldRetryLabel([failed(hiccup, 5)], now));
+  check("two refusals: one more try", shouldRetryLabel([failed(hiccup, 60), failed(hiccup, 20)], now));
+  check(`stops at ${MAX_ATTEMPTS} attempts`, !shouldRetryLabel([failed(hiccup, 90), failed(hiccup, 60), failed(hiccup, 20)], now));
+  check("a different latest error is left for a person", !shouldRetryLabel([failed(hiccup, 60), failed("The order has no delivery address yet", 20)], now));
+  check("a bought or voided label stops it", !shouldRetryLabel([failed(hiccup, 60), { status: "VOIDED", error: null, createdAt: ago(30) }], now));
+  check("no labels, nothing to retry", !shouldRetryLabel([], now));
 }
 
 if (failures > 0) {
