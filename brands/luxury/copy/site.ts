@@ -13,6 +13,9 @@ export const ANNOUNCE = (f: { cutoff: string | null; arrives: string; included: 
   return f.cutoff ? `${what} Order by ${f.cutoff} on a working day.` : what;
 };
 
+/** The band's line while the Christmas Sale runs. */
+export const SALE_ANNOUNCE = (upTo: string, lastDay: string) => `The Christmas Sale: up to ${upTo} off the bundles, until ${lastDay}. Complimentary next-day delivery on every order.`;
+
 export const NAV = {
   label: "Main",
   skip: "Skip to content",

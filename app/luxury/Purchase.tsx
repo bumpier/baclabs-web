@@ -28,7 +28,10 @@ export function Purchase({ brandName, children }: { brandName: string; children:
   const cart = useCart();
   const { storefront } = cart;
   const { setOpen, press } = useBag();
-  const [sku, setSku] = useState<string | null>(storefront.packs.find((p) => p.available)?.sku ?? null);
+  // In the Christmas Sale the ten is chosen first, so the first price seen is a reduced one.
+  const [sku, setSku] = useState<string | null>(
+    (storefront.packs.find((p) => p.available && p.offer && p.vials === 10) ?? storefront.packs.find((p) => p.available))?.sku ?? null
+  );
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState<string | null>(null);
   const pack = storefront.packs.find((p) => p.sku === sku) ?? null;
@@ -38,12 +41,14 @@ export function Purchase({ brandName, children }: { brandName: string; children:
 
   return (
     <div className="lv-purchase">
+      {storefront.packs.some((p) => p.available && p.offer) ? <p className="lv-badge">{PRODUCT.saleBadge}</p> : null}
       <h2 id="product-name" className="lv-purchase__name">
         {PRODUCT.name}
       </h2>
       <p className="lv-purchase__lede">{PRODUCT.lede}</p>
       <p className="lv-purchase__price" aria-live="polite">
         {pack ? <Price pack={pack} /> : ""}
+        {pack && pack.wasMinor !== null ? <span className="lv-save">{PRODUCT.save(formatGbp(pack.wasMinor - pack.priceMinor).replace(".00", ""))}</span> : null}
       </p>
       {offer ? <p className="lv-purchase__offer">{PRODUCT.offer(offer.name, lastDay(offer.endsAt))}</p> : null}
       <p className="lv-purchase__intro">{PRODUCT.intro(brandName)}</p>
@@ -74,7 +79,14 @@ export function Purchase({ brandName, children }: { brandName: string; children:
                 <path d={SEAL.edge} className={checked ? "is-on" : undefined} />
               </svg>
               <span className="lv-size__name">{sizeName(p)}</span>
-              {p.label ? <span className="lv-size__vials">{PRODUCT.vials(p.vials)}</span> : <span />}
+              {p.label ? (
+                <span className="lv-size__vials">
+                  {p.wasMinor !== null && !disabled ? <span className="lv-save lv-save--small">{PRODUCT.save(formatGbp(p.wasMinor - p.priceMinor).replace(".00", ""))}</span> : null}
+                  {PRODUCT.vials(p.vials)}
+                </span>
+              ) : (
+                <span />
+              )}
               <span className="lv-size__price">{disabled ? PRODUCT.onRequest : <Price pack={p} />}</span>
             </>
           )}

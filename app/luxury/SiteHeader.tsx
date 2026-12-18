@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Wordmark } from "@/brands/luxury/components/Marks";
-import { ANNOUNCE, NAV } from "@/brands/luxury/copy/site";
+import { ANNOUNCE, NAV, SALE_ANNOUNCE } from "@/brands/luxury/copy/site";
+import { formatGbp } from "@/lib/commerce/view";
 import { serviceFacts } from "@/brands/luxury/service";
 import { BagButton } from "./Bag";
-import { brand, STOREFRONT } from "./site";
+import { brand, christmasSale, STOREFRONT } from "./site";
 
 /**
  * Every page's top: one line of the delivery every order gets (from the
@@ -14,12 +15,19 @@ import { brand, STOREFRONT } from "./site";
  */
 export function SiteHeader() {
   const facts = serviceFacts(STOREFRONT);
+  const xmas = christmasSale();
   return (
     <>
       <a href="#main" className="lv-skip">
         {NAV.skip}
       </a>
-      {facts ? (
+      {xmas ? (
+        <Link href="/#buy" className="lv-announce lv-announce--xmas">
+          <span className="lv-snow" aria-hidden="true">✦</span>
+          <span>{SALE_ANNOUNCE(formatGbp(xmas.upToMinor).replace(".00", ""), xmas.lastDay)}</span>
+          <span className="lv-snow" aria-hidden="true">✦</span>
+        </Link>
+      ) : facts ? (
         <div className="lv-announce">
           <p>{ANNOUNCE(facts)}</p>
         </div>

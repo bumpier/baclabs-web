@@ -33,6 +33,29 @@ export const PAGES: readonly string[] = ["/", "/contact", "/terms", "/privacy", 
 export const STOREFRONT = storefrontView(brand);
 
 /**
+ * The Christmas Sale while the packs' offer runs (brands/luxury/catalogue.ts),
+ * read when a page renders so it ends by the clock with the prices: its
+ * name, its last day in UK time, and the most a pack saves. null otherwise.
+ */
+export function christmasSale(now: Date = new Date()): { lastDay: string; upToMinor: number; upToPercent: number } | null {
+  const on = storefrontView(brand, now).packs.filter((p) => p.available && p.wasMinor !== null && p.offer);
+  if (on.length === 0) return null;
+  const endsAt = on[0]!.offer!.endsAt;
+  return {
+    lastDay: offerLastDay(endsAt),
+    upToMinor: Math.max(...on.map((p) => p.wasMinor! - p.priceMinor)),
+    upToPercent: Math.max(...on.map((p) => Math.floor(((p.wasMinor! - p.priceMinor) / p.wasMinor!) * 100))),
+  };
+}
+
+/** An offer's last day, in UK time ("1 January"): the day before the instant it ends. */
+export function offerLastDay(endsAt: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" }).format(
+    new Date(Date.parse(endsAt) - 1)
+  );
+}
+
+/**
  * The basket's localStorage key. Each brand's domain has its own storage, so
  * it needs no brand in it; bump the suffix to drop every stored basket.
  */

@@ -8,7 +8,8 @@ import { serviceFacts } from "@/brands/luxury/service";
 import { WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { Gallery } from "./Gallery";
 import { Purchase } from "./Purchase";
-import { brand, STOREFRONT } from "./site";
+import { formatGbp } from "@/lib/commerce/view";
+import { brand, christmasSale, STOREFRONT } from "./site";
 
 /**
  * The brand's one page of commerce, set like a maison's product page.
@@ -26,6 +27,7 @@ import { brand, STOREFRONT } from "./site";
  */
 export default function Home() {
   const facts = serviceFacts(STOREFRONT);
+  const xmas = christmasSale();
   const hero = artDirected(HERO_WIDE, HERO_TALL, "100vw");
   const gallery = GALLERY.map((p) => photoProps(p, { sizes: "(min-width: 960px) 52vw, 86vw" }));
   const half = "(min-width: 960px) 60vw, 100vw";
@@ -40,11 +42,15 @@ export default function Home() {
           <img {...hero.img} className="lv-hero__img" />
         </picture>
         <div className="lv-hero__copy">
+          {xmas ? <p className="lv-hero__eyebrow">{HERO.xmas.eyebrow}</p> : null}
           <h1 id="hero-heading" className="lv-hero__heading">
             {HERO.heading}
           </h1>
-          <a href="#buy" className="lv-hero__action">
-            {HERO.action}
+          {xmas ? (
+            <p className="lv-hero__xmas">{HERO.xmas.line(formatGbp(xmas.upToMinor).replace(".00", ""), xmas.upToPercent, xmas.lastDay)}</p>
+          ) : null}
+          <a href="#buy" className={xmas ? "lv-hero__action lv-hero__action--xmas" : "lv-hero__action"}>
+            {xmas ? HERO.xmas.action : HERO.action}
           </a>
         </div>
       </section>

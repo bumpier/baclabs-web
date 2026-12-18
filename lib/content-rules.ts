@@ -225,11 +225,15 @@ export const BEAUTY_RULES: Rule[] = [
   { re: /\bskin\s+(?:that\s+)?(?:looks?|feels?)\s+(?:younger|smoother|firmer|plumper|tighter)\b/i, why: "a treatment claim about skin" },
 ];
 
-/** The luxury brand is never price-led. Its legal pages say "supply", never "sale". */
+/**
+ * The luxury brand is never price-led. Its legal pages say "supply", never
+ * "sale". The one exception is its Christmas Sale (the owner, 18 Dec 2026),
+ * named only while the packs' offer runs (app/luxury/site.ts christmasSale).
+ */
 export const LUXURY_RULES: Rule[] = [
   { re: /\bcheap(?:er|est|ly)?\b/i, why: "price-led copy" },
   { re: /\bdiscount(?:s|ed|ing)?\b/i, why: "the brand never discounts" },
-  { re: /\bsales?\b/i, why: "the brand holds no sales" },
+  { re: /(?<!\bchristmas )\bsales?\b/i, why: "the brand holds no sales but its Christmas Sale" },
 ];
 
 const BRAND_LAYERS: Record<BrandId, Rule[]> = {

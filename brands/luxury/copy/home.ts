@@ -28,6 +28,12 @@ interface Facts {
 export const HERO = {
   heading: "Bacteriostatic water, sealed in glass.",
   action: "Choose a size",
+  /** While the Christmas Sale runs (app/luxury/site.ts christmasSale). */
+  xmas: {
+    eyebrow: "The Christmas Sale",
+    line: (upTo: string, percent: number, lastDay: string) => `Up to ${upTo} off, ${percent}% on the twenty. Until ${lastDay}.`,
+    action: "Shop the Christmas Sale",
+  },
 };
 
 export const PRODUCT = {
@@ -45,7 +51,10 @@ export const PRODUCT = {
   /** The usual price, struck through beside an offer price. */
   was: (price: string) => (price ? `Was ${price}` : "Was "),
   /** Under the price while an offer runs: its name and last day. */
-  offer: (name: string, lastDay: string) => `${name}, until ${lastDay}. The single vial stays at its usual price.`,
+  offer: (_name: string, lastDay: string) => `Christmas Sale prices, until ${lastDay}. The bundles are reduced; the single vial is not.`,
+  /** The tag beside a reduced pack. */
+  save: (amount: string) => `Save ${amount}`,
+  saleBadge: "Christmas Sale",
   requestNote: "Sizes marked on request are not ordered online.",
   requestLink: "Ask the concierge",
   quantity: "Quantity",
