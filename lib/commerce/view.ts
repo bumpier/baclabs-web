@@ -33,8 +33,12 @@ export interface PackView {
   /** The catalogue's name or badge for it. "" renders nothing. */
   label: string;
   vials: number;
-  /** One pack, in pence. */
+  /** One pack, in pence, as the checkout charges it now (an offer price while one runs). */
   priceMinor: number;
+  /** The usual price while an offer runs, to strike through; null otherwise. */
+  wasMinor: number | null;
+  /** The running offer's name and end (CataloguePack.offer); null when none runs. */
+  offer: { name: string; endsAt: string } | null;
   /** One vial's share, rounded, in pence. Display only. */
   perVialMinor: number;
   /** false: listed but never sold online (quote only). The checkout refuses it. */

@@ -34,7 +34,7 @@ import { LOW_STOCK_VIALS, summariseVialStock, type SentOrder } from "@/lib/vial-
 import { __clearTestPaymentAdapters, __registerTestPaymentAdapter } from "@/lib/commerce/payments";
 import { deliveryQuote, freeDeliveryShortfallMinor, packSavingMinor, priceBasket } from "@/lib/commerce/view";
 import { priceBrandLines } from "@/lib/commerce/pricing";
-import { catalogueDeliveryOptions } from "@/lib/commerce/catalogue";
+import { catalogueDeliveryOptions, packPriceMinor } from "@/lib/commerce/catalogue";
 import { GIFT_NOTE_MAX } from "@/lib/commerce/gift-note";
 import { formatCutoffHour } from "@/lib/delivery-date";
 import { serviceFacts } from "@/brands/luxury/service";
@@ -77,7 +77,7 @@ for (const id of BRANDS) {
   const json = JSON.stringify(view);
   for (const re of foreignMarkers(id)) check(`${id}: storefront view never names ${re}`, !re.test(json));
   check(`${id}: every pack is listed`, view.packs.map((p) => p.sku).join() === b.catalogue!.packs.map((p) => p.sku).join());
-  check(`${id}: prices are the catalogue's`, view.packs.every((p, i) => p.priceMinor === b.catalogue!.packs[i]!.priceMinor));
+  check(`${id}: prices are the catalogue's`, view.packs.every((p, i) => p.priceMinor === packPriceMinor(b.catalogue!.packs[i]!)));
   check(`${id}: it is serialisable`, JSON.stringify(JSON.parse(json)) === json);
   check(`${id}: the view names Stripe only as the method's id`, !/stripe/i.test(json.replaceAll('"id":"stripe"', "")), json);
   // No payment env is set here, as in `next build`: the view still offers

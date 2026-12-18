@@ -14,13 +14,13 @@
 import type { BrandProfile } from "@/brands/types";
 import { labKitContents, labKitEnabled } from "@/config/funnel";
 import { formatCutoffHour } from "@/lib/delivery-date";
-import { packPerVialMinor } from "@/lib/commerce/catalogue";
+import { packOfferRunning, packPerVialMinor, packPriceMinor } from "@/lib/commerce/catalogue";
 import { GIFT_NOTE_MAX } from "@/lib/commerce/gift-note";
 import { MAX_BRAND_LINES, MAX_LINE_QTY } from "@/lib/commerce/pricing";
 import { listedPaymentAdapters } from "@/lib/commerce/payments";
 import type { StorefrontView } from "@/lib/commerce/view";
 
-export function storefrontView(brand: BrandProfile): StorefrontView {
+export function storefrontView(brand: BrandProfile, now: Date = new Date()): StorefrontView {
   const catalogue = brand.catalogue;
   if (!catalogue) throw new Error(`storefrontView: ${brand.id} has no catalogue`);
   // Read when the page renders, as the checkout reads it when it prices: a
@@ -34,8 +34,12 @@ export function storefrontView(brand: BrandProfile): StorefrontView {
       sku: p.sku,
       label: p.label,
       vials: p.vials,
-      priceMinor: p.priceMinor,
-      perVialMinor: packPerVialMinor(p),
+      // At `now`, as the checkout prices it: the offer price while an offer
+      // runs, with the usual price beside it to strike through.
+      priceMinor: packPriceMinor(p, now),
+      wasMinor: packOfferRunning(p, now) ? p.priceMinor : null,
+      offer: packOfferRunning(p, now) ? { name: p.offer!.name, endsAt: p.offer!.endsAt } : null,
+      perVialMinor: packPerVialMinor(p, now),
       available: p.available,
     })),
     addOns: catalogue.addOns.map((a) => ({

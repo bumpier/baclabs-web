@@ -32,7 +32,8 @@ import { __registerTestBrand, allBrands, belongsToHost, brandFor, brandFromHost,
 import { registerPayPalTestBrand } from "./fixtures/test-brand";
 import type { BrandCatalogue } from "@/brands/types";
 import { DELIVERY, DELIVERY_OPTIONS, LAB_KIT, PRODUCT, SINGLE_BUNDLE, bundleById, deliveryOptionById, priceOrder } from "@/config/funnel";
-import { catalogueDeliveryOptions, catalogueItem, packPerVialMinor } from "@/lib/commerce/catalogue";
+import { catalogueDeliveryOptions, catalogueItem, packOfferRunning, packPerVialMinor, packPriceMinor } from "@/lib/commerce/catalogue";
+import { storefrontView } from "@/lib/commerce/storefront";
 import { GIFT_NOTE_MAX, cleanGiftNote, giftNoteFrom, giftNoteLine } from "@/lib/commerce/gift-note";
 import { MAX_LINE_QTY, priceBrandLines, type PricedBrandOrder } from "@/lib/commerce/pricing";
 import { brandBuyLink, parseBuyParam } from "@/lib/commerce/links";
@@ -84,6 +85,22 @@ for (const b of NEW_BRANDS) {
       bigger.priceMinor / bigger.vials < smaller.priceMinor / smaller.vials,
       `${packPerVialMinor(smaller)}p then ${packPerVialMinor(bigger)}p`
     );
+  }
+  // An offer: below the usual price, a real end, and per-vial still falling while it runs.
+  for (const p of c.packs) {
+    if (!p.offer) continue;
+    check(`${b.id}: ${p.sku}'s offer is below its usual price`, Number.isInteger(p.offer.priceMinor) && p.offer.priceMinor > 0 && p.offer.priceMinor < p.priceMinor);
+    check(`${b.id}: ${p.sku}'s offer ends at a real time with an offset`, Number.isFinite(Date.parse(p.offer.endsAt)) && /(Z|[+-]\d\d:\d\d)$/.test(p.offer.endsAt));
+    check(`${b.id}: ${p.sku}'s offer has a name`, p.offer.name.trim() !== "");
+  }
+  for (const at of [...new Set(c.packs.flatMap((p) => (p.offer ? [Date.parse(p.offer.endsAt) - 1] : [])))].map((t) => new Date(t))) {
+    for (let i = 1; i < byVials.length; i++) {
+      const [smaller, bigger] = [byVials[i - 1]!, byVials[i]!];
+      check(
+        `${b.id}: per-vial price falls from ${smaller.vials} to ${bigger.vials} during an offer`,
+        packPriceMinor(bigger, at) / bigger.vials < packPriceMinor(smaller, at) / smaller.vials
+      );
+    }
   }
   for (const p of c.packs) {
     check(`${b.id}: ${p.sku} is ${c.parentSku}-X${p.vials}`, p.sku === `${c.parentSku}-X${p.vials}`);
@@ -157,10 +174,47 @@ check("warehouse: a size BacLab does not sell ships as single vials", JSON.strin
   check("warehouse: two 3-packs are six single vials", odd[0]!.skuCode === VIAL_SKU_CODE && odd[0]!.quantity === 6, JSON.stringify(odd));
 }
 
+
+// ── LuxeVial Christmas 2026: bundles down until the end of 1 Jan 2027, the single vial never.
+{
+  const lux = cat("luxury");
+  const during = new Date("2027-01-01T23:59:59Z");
+  const after = new Date("2027-01-02T00:00:00Z");
+  const price = (sku: string, now: Date) => {
+    const r = priceBrandLines(lux, [{ sku, qty: 2 }], { labKitOnSale: true, now });
+    return r.ok ? r.order.lines[0]!.unitMinor : -1;
+  };
+  const want: [string, number, number][] = [
+    ["LUX-10ML-X1", 799, 799],
+    ["LUX-10ML-X5", 2999, 3499],
+    ["LUX-10ML-X10", 4999, 6499],
+    ["LUX-10ML-X20", 8999, 11999],
+  ];
+  for (const [sku, offer, usual] of want) {
+    check(`luxury: ${sku} charges ${offer}p on 1 Jan`, price(sku, during) === offer, String(price(sku, during)));
+    check(`luxury: ${sku} charges ${usual}p from 2 Jan`, price(sku, after) === usual, String(price(sku, after)));
+  }
+  check("luxury: the single vial has no offer", !lux.packs.find((p) => p.vials === 1)!.offer);
+  const r = priceBrandLines(lux, [{ sku: "LUX-10ML-X10", qty: 3 }], { labKitOnSale: true, now: during });
+  check("luxury: an offer line totals at the offer price", r.ok && r.order.lines[0]!.lineMinor === 3 * 4999 && r.order.goodsMinor === 3 * 4999);
+  const viewDuring = storefrontView(brandFor("luxury"), during);
+  const viewAfter = storefrontView(brandFor("luxury"), after);
+  const ten = (v: typeof viewDuring) => v.packs.find((p) => p.sku === "LUX-10ML-X10")!;
+  check("luxury: the storefront shows the offer price, the usual one to strike through", ten(viewDuring).priceMinor === 4999 && ten(viewDuring).wasMinor === 6499 && ten(viewDuring).offer?.name === "Christmas prices");
+  check("luxury: the storefront is back at the usual price from 2 Jan", ten(viewAfter).priceMinor === 6499 && ten(viewAfter).wasMinor === null && ten(viewAfter).offer === null);
+  check("luxury: the single vial is never struck through", viewDuring.packs.find((p) => p.vials === 1)!.wasMinor === null);
+  check("offer: a pack with none is never running", !packOfferRunning(lux.packs[0]!, during));
+  for (const b of NEW_BRANDS.filter((x) => x.id !== "luxury")) {
+    check(`${b.id}: no pack is on offer (Christmas is LuxeVial's alone)`, b.catalogue!.packs.every((p) => !p.offer));
+  }
+}
+
 // ── Pricing ───────────────────────────────────────────────────────────
 {
   const p = priced("luxury", [{ sku: "LUX-10ML-X5", qty: 2 }, { sku: "lux-10ml-x1", qty: 1 }]);
-  check("pricing: goods are the catalogue's prices", p.goodsMinor === 2 * 3499 + 799, String(p.goodsMinor));
+  // Today's prices: an offer price while one runs (packPriceMinor), the usual one otherwise.
+  const now = (sku: string) => packPriceMinor(cat("luxury").packs.find((x) => x.sku === sku)!);
+  check("pricing: goods are the catalogue's prices", p.goodsMinor === 2 * now("LUX-10ML-X5") + now("LUX-10ML-X1"), String(p.goodsMinor));
   check("pricing: vials counted", p.vials === 11);
   check("pricing: lines in the catalogue's order", p.lines.map((l) => l.sku).join() === "LUX-10ML-X1,LUX-10ML-X5");
   const merged = priced("luxury", [{ sku: "LUX-10ML-X5", qty: 1 }, { sku: "LUX-10ML-X5", qty: 2 }]);
@@ -265,7 +319,8 @@ check("refused: the kit while it is switched off", refusal("gym", [{ sku: "GYM-1
     goodsUsd: "1.00",
   });
   const offer = brandReorderOffer(JSON.stringify([...items, { qty: 1, welcome: true, name: "Free vial" }]), cat("luxury"));
-  check("reorder: the same packs at catalogue prices", offer?.goodsMinor === 6998 && offer.vials === 10, JSON.stringify(offer));
+  const fiveNow = packPriceMinor(cat("luxury").packs.find((p) => p.sku === "LUX-10ML-X5")!);
+  check("reorder: the same packs at catalogue prices", offer?.goodsMinor === 2 * fiveNow && offer.vials === 10, JSON.stringify(offer));
   check("reorder: a link that fills the brand's basket", offer?.link === "/?buy=LUX-10ML-X5:2");
   check("reorder: luxury's delivery is free", offer?.shipsFree === true && offer.freeDelivery === "next-day delivery");
   check("reorder: links parse back", JSON.stringify(parseBuyParam("LUX-10ML-X5:2,nope,lux-10ml-x1:1")) === '[{"sku":"LUX-10ML-X5","qty":2},{"sku":"LUX-10ML-X1","qty":1}]');

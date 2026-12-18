@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { useCart } from "@/components/commerce/cart";
 import { PackPicker } from "@/components/commerce/PackPicker";
 import { QuantityStepper } from "@/components/commerce/QuantityStepper";
-import { formatGbp } from "@/lib/commerce/view";
+import { formatGbp, type PackView } from "@/lib/commerce/view";
 import { SEAL } from "@/brands/luxury/components/mark-paths";
 import { PRODUCT } from "@/brands/luxury/copy/home";
 import { GiftFields, sizeName, useBag } from "./Bag";
@@ -19,7 +19,9 @@ import { GiftFields, sizeName, useBag } from "./Bag";
  *
  * Every figure comes from the storefront view the root layout gave the
  * basket. Prices are never a saving or a per-vial figure: this brand does
- * not sell on price. The quiet service lines and the details below the
+ * not sell on price. While a pack's offer runs (Christmas 2026) its usual
+ * price is struck through beside it, and one quiet line names the offer and
+ * its last day; nothing more. The quiet service lines and the details below the
  * button are the server's (`children`), so they cost the browser nothing.
  */
 export function Purchase({ brandName, children }: { brandName: string; children: ReactNode }) {
@@ -32,6 +34,7 @@ export function Purchase({ brandName, children }: { brandName: string; children:
   const pack = storefront.packs.find((p) => p.sku === sku) ?? null;
   const onRequest = storefront.packs.some((p) => !p.available);
   const addOns = storefront.addOns.filter((a) => a.available);
+  const offer = storefront.packs.find((p) => p.available && p.offer)?.offer ?? null;
 
   return (
     <div className="lv-purchase">
@@ -40,8 +43,9 @@ export function Purchase({ brandName, children }: { brandName: string; children:
       </h2>
       <p className="lv-purchase__lede">{PRODUCT.lede}</p>
       <p className="lv-purchase__price" aria-live="polite">
-        {pack ? formatGbp(pack.priceMinor) : ""}
+        {pack ? <Price pack={pack} /> : ""}
       </p>
+      {offer ? <p className="lv-purchase__offer">{PRODUCT.offer(offer.name, lastDay(offer.endsAt))}</p> : null}
       <p className="lv-purchase__intro">{PRODUCT.intro(brandName)}</p>
 
       <form
@@ -71,7 +75,7 @@ export function Purchase({ brandName, children }: { brandName: string; children:
               </svg>
               <span className="lv-size__name">{sizeName(p)}</span>
               {p.label ? <span className="lv-size__vials">{PRODUCT.vials(p.vials)}</span> : <span />}
-              <span className="lv-size__price">{disabled ? PRODUCT.onRequest : formatGbp(p.priceMinor)}</span>
+              <span className="lv-size__price">{disabled ? PRODUCT.onRequest : <Price pack={p} />}</span>
             </>
           )}
         />
@@ -138,5 +142,26 @@ export function Purchase({ brandName, children }: { brandName: string; children:
 
       {children}
     </div>
+  );
+}
+
+/** A pack's price, with its usual price struck through before it while an offer runs. */
+function Price({ pack }: { pack: PackView }) {
+  if (pack.wasMinor === null) return <>{formatGbp(pack.priceMinor)}</>;
+  return (
+    <>
+      <s className="lv-was">
+        <span className="sr-only">{PRODUCT.was("")}</span>
+        {formatGbp(pack.wasMinor)}
+      </s>{" "}
+      <span className="lv-now">{formatGbp(pack.priceMinor)}</span>
+    </>
+  );
+}
+
+/** An offer's last day, in UK time ("1 January"): the day before the instant it ends. */
+function lastDay(endsAt: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" }).format(
+    new Date(Date.parse(endsAt) - 1)
   );
 }

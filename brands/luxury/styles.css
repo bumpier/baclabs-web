@@ -844,6 +844,26 @@
     justify-self: end;
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  /* An offer: the usual price struck through, small, over the offer price. */
+  .lv-size__price .lv-was {
+    display: block;
+    font-size: 0.75rem;
+  }
+  .lv-was {
+    color: var(--color-smoke);
+    text-decoration-thickness: 1px;
+  }
+  .lv-now {
+    color: var(--color-claret);
+  }
+  .lv-purchase__offer {
+    margin-top: 6px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.9375rem;
+    color: var(--color-claret);
   }
 
   .lv-stepper {

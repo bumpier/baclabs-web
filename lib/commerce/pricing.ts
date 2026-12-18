@@ -9,7 +9,7 @@
  */
 import type { BrandCatalogue } from "@/brands/types";
 import type { BrandPricedLine } from "@/lib/order-items";
-import { catalogueItem } from "@/lib/commerce/catalogue";
+import { catalogueItem, packPriceMinor } from "@/lib/commerce/catalogue";
 
 /** Different SKUs one order may carry. More is a malformed request, not a basket. */
 export const MAX_BRAND_LINES = 10;
@@ -51,8 +51,10 @@ const INVALID = "Invalid order details";
 export function priceBrandLines(
   catalogue: BrandCatalogue,
   lines: readonly BrandRequestLine[],
-  opts: { labKitOnSale: boolean }
+  opts: { labKitOnSale: boolean; now?: Date }
 ): BrandPricing {
+  // A pack's offer price while its offer runs (CataloguePack.offer).
+  const now = opts.now ?? new Date();
   if (lines.length === 0 || lines.length > MAX_BRAND_LINES) return { ok: false, error: INVALID };
 
   // Merge repeats by catalogue item, so "two lines of the 3-pack" and "one
@@ -79,8 +81,8 @@ export function priceBrandLines(
         sku: pack.sku,
         vials: pack.vials,
         quantity,
-        unitMinor: pack.priceMinor,
-        lineMinor: pack.priceMinor * quantity,
+        unitMinor: packPriceMinor(pack, now),
+        lineMinor: packPriceMinor(pack, now) * quantity,
       });
     } else {
       const { addOn } = item;

@@ -8,6 +8,7 @@ import { photoProps } from "@/brands/luxury/components/photo";
 import { GALLERY } from "@/brands/luxury/copy/images";
 import { COOKIES } from "@/brands/luxury/copy/site";
 import { displayFace, serifFace, textFace } from "@/brands/luxury/typefaces";
+import { storefrontView } from "@/lib/commerce/storefront";
 import { brand, BASKET_KEY, DESCRIPTION, LIVE, STOREFRONT } from "./site";
 import { BagProvider } from "./Bag";
 import { SiteHeader } from "./SiteHeader";
@@ -40,7 +41,10 @@ export default function BrandLayout({ children }: { children: React.ReactNode })
     <html lang="en-GB" className={`${displayFace.variable} ${serifFace.variable} ${textFace.variable}`}>
       <body className="lv-body">
         <BrandPathnameProvider id={brand.id}>
-          <CartProvider storageKey={BASKET_KEY} storefront={STOREFRONT}>
+          {/* Built as the page renders, not when the module loads: a pack's
+              offer ends by the clock (CataloguePack.offer), and this keeps the
+              basket's prices within one revalidation of what the checkout charges. */}
+          <CartProvider storageKey={BASKET_KEY} storefront={storefrontView(brand)}>
             <BagProvider thumb={THUMB}>
               <SiteHeader />
               {children}

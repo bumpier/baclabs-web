@@ -42,6 +42,10 @@ export const PRODUCT = {
   sizes: "Size",
   vials: (n: number) => (n === 1 ? "1 vial" : `${n} vials`),
   onRequest: "On request",
+  /** The usual price, struck through beside an offer price. */
+  was: (price: string) => (price ? `Was ${price}` : "Was "),
+  /** Under the price while an offer runs: its name and last day. */
+  offer: (name: string, lastDay: string) => `${name}, until ${lastDay}. The single vial stays at its usual price.`,
   requestNote: "Sizes marked on request are not ordered online.",
   requestLink: "Ask the concierge",
   quantity: "Quantity",

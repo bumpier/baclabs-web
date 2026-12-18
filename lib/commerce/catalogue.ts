@@ -32,9 +32,25 @@ export function cataloguePack(catalogue: BrandCatalogue, sku: string): Catalogue
   return item?.kind === "pack" ? item.pack : undefined;
 }
 
-/** One vial's share of a pack's price, in pence (rounded, for display and checks only). */
-export function packPerVialMinor(pack: CataloguePack): number {
-  return Math.round(pack.priceMinor / pack.vials);
+/** Whether the pack's offer is running at `now`. */
+export function packOfferRunning(pack: CataloguePack, now: Date = new Date()): boolean {
+  if (!pack.offer) return false;
+  const ends = Date.parse(pack.offer.endsAt);
+  return Number.isFinite(ends) && now.getTime() < ends;
+}
+
+/**
+ * What one pack costs at `now`, in pence: its offer price while the offer
+ * runs, its usual price otherwise. The checkout charges this and the
+ * storefront shows it, so both switch back at the same instant.
+ */
+export function packPriceMinor(pack: CataloguePack, now: Date = new Date()): number {
+  return packOfferRunning(pack, now) ? pack.offer!.priceMinor : pack.priceMinor;
+}
+
+/** One vial's share of a pack's price at `now`, in pence (rounded, for display and checks only). */
+export function packPerVialMinor(pack: CataloguePack, now: Date = new Date()): number {
+  return Math.round(packPriceMinor(pack, now) / pack.vials);
 }
 
 /** "3-vial pack", "single vial": the pack as the order, the slip and finance name it. */

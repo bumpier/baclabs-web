@@ -275,8 +275,15 @@ export interface CataloguePack {
    */
   sku: string;
   vials: number;
-  /** One pack, in pence. */
+  /** One pack, in pence: its usual price, and what it costs whenever no offer is running. */
   priceMinor: number;
+  /**
+   * A time-limited lower price (a seasonal offer). While it runs, the
+   * checkout charges `priceMinor` here and the storefront shows the usual
+   * price struck through beside it; from `endsAt` on the pack is back at
+   * its usual price, by itself (lib/commerce/catalogue.ts packPriceMinor).
+   */
+  offer?: PackOffer;
   /** The storefront's name or badge for it. "" renders nothing. */
   label: string;
   /**
@@ -284,6 +291,16 @@ export interface CataloguePack {
    * The checkout refuses it, so a pack can be withdrawn by config alone.
    */
   available: boolean;
+}
+
+/** A pack's time-limited price (CataloguePack.offer). */
+export interface PackOffer {
+  /** One pack while the offer runs, in pence. Below the pack's usual price. */
+  priceMinor: number;
+  /** The first instant the offer no longer applies, as an ISO 8601 time with its offset. */
+  endsAt: string;
+  /** The offer's name, as the storefront shows it ("Christmas prices"). */
+  name: string;
 }
 
 /** Something sold beside the packs, from shared stock. */
