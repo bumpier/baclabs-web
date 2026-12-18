@@ -98,6 +98,9 @@ export function brandSessionParams({ brand, order, now }: BrandSessionInput): St
     },
     // Stripe collects the address; the webhook writes it onto the order.
     shipping_address_collection: { allowed_countries: [...SHIPPING_COUNTRIES] },
+    // A required phone field under the address, as on BacLab's checkout: for
+    // the carrier's delivery texts and Meta's server Purchase match.
+    phone_number_collection: { enabled: true },
     shipping_options: [
       {
         shipping_rate_data: {

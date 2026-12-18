@@ -241,6 +241,10 @@ export async function createBundleCheckout(
       // Stripe collects the delivery address — the funnel deliberately does
       // not ask for one before the customer has decided to buy.
       shipping_address_collection: { allowed_countries: allowedCountries },
+      // A required phone field under the address. The webhook stores it, the
+      // label gives it to the carrier for delivery texts, and Meta's server
+      // Purchase matches on it (hashed) — no order had a phone before this.
+      phone_number_collection: { enabled: true },
       // Delivery: see shippingOptions above.
       ...(shippingOptions.length > 0 ? { shipping_options: shippingOptions } : {}),
       // From 2pm Friday until Monday, and over bank holidays, a line under the
@@ -362,6 +366,8 @@ export async function createPlanCheckout(params: PlanCheckoutParams): Promise<{ 
       metadata,
       payment_intent_data: { metadata },
       shipping_address_collection: { allowed_countries: allowedCountries },
+      // As the pack checkout: see there.
+      phone_number_collection: { enabled: true },
       ...(deliveryChoiceEnabled()
         ? {
             custom_fields: [

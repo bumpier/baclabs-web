@@ -355,7 +355,8 @@ export default async function PrivacyPage() {
                       Meta about the purchase directly, so it is counted even if you close the page
                       before it finishes loading. We send the order value and what you bought and,
                       so Meta can match the purchase to an advert you saw, your email address, phone
-                      number, name, town, postcode and country in hashed form, together with your IP
+                      number, name, town, postcode and country in hashed form, a coded customer
+                      reference made from your email address, together with your IP
                       address, browser details and the Meta cookie identifiers already on your
                       device.{" "}
                       <strong>

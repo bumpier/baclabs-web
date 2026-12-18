@@ -35,6 +35,27 @@ export function purchaseEventId(orderId: string): string {
 }
 
 /**
+ * Meta's `external_id`: one stable reference per customer, so Meta can tie
+ * this customer's purchases together across devices and repeat orders (Meta
+ * favours it over the `_fbp` cookie, which expires).
+ *
+ * The customer here is their email address — there is no account — so the id
+ * is a hash of the normalised email with a fixed prefix, so it is a different
+ * value from the `em` hash rather than the same field sent twice.
+ * Brand-neutral on purpose: the four brands share BacLab's dataset, and one
+ * person buying from two of them is one customer.
+ *
+ * Server only. Meta requires the same external_id on every channel that sends
+ * one, and the browser Pixel takes it only in its base code, which runs on
+ * every page before the customer is known; so the browser sends none, which
+ * is consistent, rather than a different one.
+ */
+export function customerExternalId(email: string): string {
+  const normalised = normaliseEmail(email);
+  return normalised ? sha256(`baclab-customer:${normalised}`) : "";
+}
+
+/**
  * How long after payment the order page still reports the browser Purchase.
  *
  * The page is not only the "thank you" screen: every order email (confirmed,
@@ -269,6 +290,9 @@ export function buildPurchaseEvent(
   hashed("ct", normaliseLetters(address.city ?? ""));
   hashed("zp", normalisePostcode(address.postalCode ?? ""));
   hashed("country", /^[a-z]{2}$/i.test(country) ? country.toLowerCase() : "");
+  // Already a SHA-256 (see customerExternalId), so not hashed again.
+  const externalId = customerExternalId(order.customerEmail);
+  if (externalId) user_data.external_id = externalId;
   // These four are sent as they are: Meta requires them unhashed.
   user_data.client_user_agent = order.clientUserAgent;
   if (order.clientIp) user_data.client_ip_address = order.clientIp;

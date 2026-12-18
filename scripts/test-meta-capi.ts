@@ -8,6 +8,7 @@ import {
   BROWSER_PURCHASE_WINDOW_MS,
   browserPurchaseDue,
   buildPurchaseEvent,
+  customerExternalId,
   normaliseEmail,
   normaliseLetters,
   normalisePhone,
@@ -145,12 +146,18 @@ if (event) {
   check("no raw email anywhere", !JSON.stringify(event).toLowerCase().includes("jane@example.com"));
   check("no order id anywhere", !JSON.stringify(event).includes(ORDER_ID));
   check("absent fbc is omitted", !("fbc" in event.user_data));
+  check("external_id is the customer's id", event.user_data.external_id === customerExternalId("jane@example.com"));
+  check("external_id is a SHA-256", /^[a-f0-9]{64}$/.test(event.user_data.external_id ?? ""));
+  check("external_id is not the email hash", event.user_data.external_id !== event.user_data.em);
 }
+check("external_id ignores case and spaces", customerExternalId("  Jane@Example.COM ") === customerExternalId("jane@example.com"));
+check("external_id differs per customer", customerExternalId("a@example.com") !== customerExternalId("b@example.com"));
+check("no email, no external_id", customerExternalId("  ") === "");
 const noContact = buildPurchaseEvent(
   { ...order, customerEmail: "", customerPhone: "", customerName: "", shippingAddress: "" },
   opts
 );
-check("blank contact fields are omitted, not hashed", noContact !== null && !("em" in noContact.user_data) && !("ph" in noContact.user_data));
+check("blank contact fields are omitted, not hashed", noContact !== null && !("em" in noContact.user_data) && !("ph" in noContact.user_data) && !("external_id" in noContact.user_data));
 
 // ── A second brand ─────────────────────────────────────────────────
 // Its own content ids, token and pixel; never BacLab's catalogue or dataset.
