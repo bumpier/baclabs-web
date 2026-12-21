@@ -37,7 +37,7 @@ export const HERO_WIDE: Photo = {
   width: 1536,
   height: 864,
   widths: [768, 1080],
-  alt: "The claret box with its lid ajar on a dark stone plinth, beside a 10ml vial with a blue cap.",
+  alt: "The claret box with its lid ajar on a dark stone plinth, beside a 10ml vial with a blue cap and a cream LuxeVial label.",
 };
 
 /** TODO(launch): replace with real photography. The same scene, upright, for phones. */
@@ -67,7 +67,7 @@ export const GALLERY: readonly Photo[] = [
     width: 960,
     height: 1280,
     widths: [480, 720],
-    alt: "The box open: a 10ml vial with a blue cap in its fitted tray, beside a card closed with wax.",
+    alt: "The box open: a labelled 10ml vial with a blue cap in its fitted tray, beside a card closed with wax.",
   },
   {
     src: "/images/seal.webp",
