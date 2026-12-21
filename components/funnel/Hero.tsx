@@ -1,6 +1,8 @@
 import {
   BUNDLES,
+  PRICE_CLAIM_HEADLINE,
   PRICE_MATCH_BADGE,
+  UK_STOCK_LINE,
   PRODUCT,
   freeDeliveryBadge,
   nextDayBadge,
@@ -58,6 +60,7 @@ const TRUST: { label: string; href?: string }[] = [
   { label: freeDeliveryBadge() },
   { label: nextDayBadge() },
   { label: "Secure checkout by Stripe" },
+  { label: UK_STOCK_LINE },
   { label: "Sealed, tamper-evident vial" },
   { label: "Sold as a laboratory and research diluent" },
 ].filter((t) => t.label);
@@ -78,6 +81,21 @@ export function Hero() {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* ── Left: the pitch ─────────────────────────────────── */}
           <div className="lg:col-span-7">
+            {/* The price claim, big, before the product name (21 Dec 2026).
+                It links to the beat-price terms that back it. */}
+            {PRICE_CLAIM_HEADLINE ? (
+              <a
+                href="#guarantee"
+                className="animate-rise stagger-1 mb-6 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-brand px-5 py-3 font-display text-xl font-bold uppercase tracking-tight text-white sm:text-2xl"
+              >
+                {PRICE_CLAIM_HEADLINE}
+                {UK_STOCK_LINE ? (
+                  <span className="rounded-full bg-white px-3 py-0.5 text-sm tracking-wide text-brand-deep">
+                    {UK_STOCK_LINE}
+                  </span>
+                ) : null}
+              </a>
+            ) : null}
             <h1
               id="hero-heading"
               className="animate-rise stagger-1 text-4xl sm:text-5xl lg:text-6xl"

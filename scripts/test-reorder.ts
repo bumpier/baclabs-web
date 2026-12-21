@@ -78,12 +78,17 @@ for (const b of BUNDLES) {
   }
 }
 
-// The 10-pack buyer is offered the one loose vial; once they have it, nothing.
+// The 10-pack (£29) is £11 short of free delivery, more than two loose
+// vials cover, so its buyer is offered the 20-pack; an order that already
+// carries a loose vial is offered nothing.
 {
   const ten = bundleById("ten")!;
   const plain = reorderOffer(JSON.stringify(buildOrderItems({ productId: "p", slug: "s", bundle: ten, quantity: 1, priced: priceOrder(ten, 1)!, goodsUsd: "1" })));
-  check("10-pack: offered the top-up", plain?.upsell?.linkText === "Add 1 vial", plain?.upsell?.linkText);
-  check("10-pack: top-up link adds the vial", plain?.upsell?.link === "/?pack=ten&extra=1#buy", plain?.upsell?.link);
+  check("10-pack: offered the 20-pack", plain?.upsell?.linkText === "Make it 20 vials", plain?.upsell?.linkText);
+  check("10-pack: step-up link opens the 20-pack", plain?.upsell?.link === "/?pack=twenty#buy", plain?.upsell?.link);
+  const topped = reorderOffer(JSON.stringify(buildOrderItems({ productId: "p", slug: "s", bundle: ten, quantity: 1, priced: priceOrder(ten, 1, 1)!, goodsUsd: "1" })));
+  check("10-pack + 1 vial: reordered as is", topped?.extraVials === 1 && topped.goodsMinor === 3240, String(topped?.goodsMinor));
+  check("10-pack + 1 vial: no step up", topped !== null && topped.upsell === null);
 }
 
 // Links that name nothing we sell, or ask for too much.

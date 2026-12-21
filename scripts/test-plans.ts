@@ -46,15 +46,18 @@ function check(name: string, condition: boolean, detail = "") {
 
 // ── Task 1: prices
 const EXPECTED: Record<string, { total: number; save: number }> = {
-  "five-3": { total: 7767, save: 0 },
-  "five-6": { total: 13335, save: 2199 },
-  "five-12": { total: 26670, save: 6597 },
-  "ten-3": { total: 11667, save: 0 },
-  "ten-6": { total: 19835, save: 3499 },
-  "ten-12": { total: 39670, save: 9197 },
-  "twenty-3": { total: 19497, save: 0 },
-  "twenty-6": { total: 32495, save: 6499 },
-  "twenty-12": { total: 64990, save: 15197 },
+  // Pack prices £16.50 / £29.00 / £58.00; £3.90 a box on the 5 and 10, the
+  // 20 ships free. Total = pack × paid months + delivery × months; saving =
+  // the free months at the pack price, plus the £16.50 5-pack on 12 months.
+  "five-3": { total: 6120, save: 0 },
+  "five-6": { total: 10590, save: 1650 },
+  "five-12": { total: 21180, save: 4950 },
+  "ten-3": { total: 9870, save: 0 },
+  "ten-6": { total: 16840, save: 2900 },
+  "ten-12": { total: 33680, save: 7450 },
+  "twenty-3": { total: 17400, save: 0 },
+  "twenty-6": { total: 29000, save: 5800 },
+  "twenty-12": { total: 58000, save: 13250 },
 };
 const plans = allPlans();
 check(
@@ -69,9 +72,9 @@ for (const p of plans) {
 }
 check("5- and 10-vial boxes pay Standard delivery", boxDeliveryMinor(bundleById("five")!) === 390 && boxDeliveryMinor(bundleById("ten")!) === 390);
 check("a 20-vial box ships free", boxDeliveryMinor(bundleById("twenty")!) === 0);
-check("box price is the pack's shop price", planPrice("ten", 6).boxPriceMinor === 3499);
+check("box price is the pack's shop price", planPrice("ten", 6).boxPriceMinor === 2900);
 const f12 = planPrice("five", 12);
-check("12 months: 2 free months and a free 5-pack worth £21.99", f12.freeMonths === 2 && f12.bonusVials === 5 && f12.bonusValueMinor === 2199);
+check("12 months: 2 free months and a free 5-pack worth £16.50", f12.freeMonths === 2 && f12.bonusVials === 5 && f12.bonusValueMinor === 1650);
 check("12 months of 5 vials plus the bonus is 65 vials", f12.vials === 65);
 check("6 months: 1 free month, no bonus", planPrice("five", 6).freeMonths === 1 && planPrice("five", 6).bonusVials === 0);
 check("3 months: nothing free", planPrice("twenty", 3).freeMonths === 0 && planPrice("twenty", 3).bonusVials === 0);
@@ -106,9 +109,9 @@ check(
 {
   process.env.NEXT_PUBLIC_DELIVERY_CHOICE = "off";
   const OFF: Record<string, number> = {
-    "five-3": 7494, "five-6": 12789, "five-12": 25578,
-    "ten-3": 11394, "ten-6": 19289, "ten-12": 38578,
-    "twenty-3": 19497, "twenty-6": 32495, "twenty-12": 64990,
+    "five-3": 5847, "five-6": 10044, "five-12": 20088,
+    "ten-3": 9597, "ten-6": 16294, "ten-12": 32588,
+    "twenty-3": 17400, "twenty-6": 29000, "twenty-12": 58000,
   };
   for (const p of allPlans()) {
     check(`choice off: ${p.key} costs ${OFF[p.key]}p`, p.totalMinor === OFF[p.key], String(p.totalMinor));
@@ -176,19 +179,20 @@ check(
 );
 check("free boxes are the last ones", freeBoxNumbers(12, 10).join(",") === "11,12" && freeBoxNumbers(6, 5).join(",") === "6" && freeBoxNumbers(3, 3).length === 0);
 
-// ── Task 2: refunds (spec example: 5-vial 12 months cancelled after 3 boxes → £167.04)
-const r12 = { paidMinor: 26670, boxPriceMinor: 2199, boxDeliveryMinor: 390, bonusBox: 1, bonusValueMinor: 2199 };
-check("spec example refunds £167.04", planRefundMinor({ ...r12, boxesSent: 3 }) === 16704);
-check("after box 1 the bonus is already out", planRefundMinor({ ...r12, boxesSent: 1 }) === 21882);
-check("never below zero", planRefundMinor({ paidMinor: 13335, boxesSent: 6, boxPriceMinor: 2199, boxDeliveryMinor: 390, bonusBox: 0, bonusValueMinor: 0 }) === 0);
-check("free-delivery boxes deduct the box price only", planRefundMinor({ paidMinor: 32495, boxesSent: 2, boxPriceMinor: 6499, boxDeliveryMinor: 0, bonusBox: 0, bonusValueMinor: 0 }) === 19497);
-check("upgrade: bonus in box 2 not yet sent", planRefundMinor({ ...r12, bonusBox: 2, boxesSent: 1 }) === 24081);
-check("upgrade: bonus sent with box 2", planRefundMinor({ ...r12, bonusBox: 2, boxesSent: 2 }) === 19293);
-check("3 months, 1 box sent", planRefundMinor({ paidMinor: 11667, boxesSent: 1, boxPriceMinor: 3499, boxDeliveryMinor: 390, bonusBox: 0, bonusValueMinor: 0 }) === 7778);
+// ── Task 2: refunds (the spec's example at today's prices: 5-vial 12 months,
+// £211.80, cancelled after 3 boxes → £211.80 − 3 × £20.40 − the £16.50 bonus = £134.10)
+const r12 = { paidMinor: 21180, boxPriceMinor: 1650, boxDeliveryMinor: 390, bonusBox: 1, bonusValueMinor: 1650 };
+check("spec example refunds £134.10", planRefundMinor({ ...r12, boxesSent: 3 }) === 13410);
+check("after box 1 the bonus is already out", planRefundMinor({ ...r12, boxesSent: 1 }) === 17490);
+check("never below zero", planRefundMinor({ paidMinor: 10590, boxesSent: 6, boxPriceMinor: 1650, boxDeliveryMinor: 390, bonusBox: 0, bonusValueMinor: 0 }) === 0);
+check("free-delivery boxes deduct the box price only", planRefundMinor({ paidMinor: 29000, boxesSent: 2, boxPriceMinor: 5800, boxDeliveryMinor: 0, bonusBox: 0, bonusValueMinor: 0 }) === 17400);
+check("upgrade: bonus in box 2 not yet sent", planRefundMinor({ ...r12, bonusBox: 2, boxesSent: 1 }) === 19140);
+check("upgrade: bonus sent with box 2", planRefundMinor({ ...r12, bonusBox: 2, boxesSent: 2 }) === 15450);
+check("3 months, 1 box sent", planRefundMinor({ paidMinor: 9870, boxesSent: 1, boxPriceMinor: 2900, boxDeliveryMinor: 390, bonusBox: 0, bonusValueMinor: 0 }) === 6580);
 check(
   "the calculator shows its working",
   JSON.stringify(refundBreakdown({ ...r12, boxesSent: 3 })) ===
-    JSON.stringify({ paidMinor: 26670, boxesMinor: 7767, bonusSent: true, bonusMinor: 2199, refundMinor: 16704 })
+    JSON.stringify({ paidMinor: 21180, boxesMinor: 6120, bonusSent: true, bonusMinor: 1650, refundMinor: 13410 })
 );
 
 // ── Task 2: upgrades
@@ -213,12 +217,13 @@ check("unpaid or cancelled cannot", !upgradeEligibility(oneOff({ status: "pendin
 check("shipped and delivered can", upgradeEligibility(oneOff({ status: "shipped" }), now).eligible && upgradeEligibility(oneOff({ status: "delivered" }), now).eligible);
 check("unreadable items cannot", !upgradeEligibility(oneOff({ items: "nope" }), now).eligible);
 const UPGRADE: [string, number, number][] = [
-  ["five", 6, 10746], ["five", 12, 24081], ["ten", 6, 15946], ["ten", 12, 35781], ["twenty", 6, 25996], ["twenty", 12, 58491],
+  // The plan's total less box 1 (the pack and its delivery), already paid.
+  ["five", 6, 8550], ["five", 12, 19140], ["ten", 6, 13550], ["ten", 12, 30390], ["twenty", 6, 23200], ["twenty", 12, 52200],
 ];
 for (const [pack, months, price] of UPGRADE) {
   check(`upgrade ${pack} to ${months} months costs ${price}p`, upgradePriceMinor(pack as "five", months as 6) === price);
 }
-check("offers are 6 then 12 months", upgradeOffers("five").map((o) => `${o.months}:${o.priceMinor}`).join(" ") === "6:10746 12:24081");
+check("offers are 6 then 12 months", upgradeOffers("five").map((o) => `${o.months}:${o.priceMinor}`).join(" ") === "6:8550 12:19140");
 check("the plan pack of an order skips the welcome vial", planPackOf(JSON.stringify([{ qty: 1, welcome: true }, { qty: 20, bundleId: "twenty", bundleQty: 1 }])) === "twenty");
 check(
   "…any number of a plan pack counts, other packs do not",
@@ -228,9 +233,9 @@ check(
 
 // ── Task 2: order lines
 const p12 = planPrice("five", 12);
-const bought = planPurchaseItems({ productId: "prod", slug: "baclab-10ml", plan: p12, totalUsd: "340.00" });
+const bought = planPurchaseItems({ productId: "prod", slug: "baclab-10ml", plan: p12, totalUsd: "269.00" });
 check("box 1 of a 12-month plan carries the bonus pack", bought.length === 2 && bought[1]!.planBonus === true && bought[1]!.lineTotal === "0.00");
-check("box 1's lines add up to the plan price", bought.reduce((s, l) => s + Math.round(Number(l.lineTotal) * 100), 0) === 26670);
+check("box 1's lines add up to the plan price", bought.reduce((s, l) => s + Math.round(Number(l.lineTotal) * 100), 0) === 21180);
 check("box 1 holds 5 + 5 vials", bought[0]!.qty === 5 && bought[1]!.qty === 5);
 const sold1 = soldLines(JSON.stringify(bought));
 check("inventory reads two 5-packs", sold1.map((l) => `${l.skuCode}×${l.quantity}`).join(" ") === "BACLAB-10ML-X5×1 BACLAB-10ML-X5×1", sold1.map((l) => `${l.skuCode}×${l.quantity}`).join(" "));
@@ -243,7 +248,7 @@ check("inventory reads a box as its pack", soldLines(JSON.stringify(box3))[0]!.s
 check("the bonus rides in box 1 of a checkout plan", planRowData(p12, "checkout").bonusBox === 1);
 check("…and box 2 of an upgrade", planRowData(p12, "upgrade").bonusBox === 2);
 check("no bonus, no bonus box", planRowData(planPrice("five", 6), "checkout").bonusBox === 0);
-check("the row copies the price", planRowData(p12, "checkout").totalMinor === 26670 && planRowData(p12, "checkout").paidMonths === 10);
+check("the row copies the price", planRowData(p12, "checkout").totalMinor === 21180 && planRowData(p12, "checkout").paidMonths === 10);
 
 // ── Task 5: checkout bodies
 const parse = (body: unknown) => CheckoutSchema.safeParse(body);
@@ -275,7 +280,7 @@ const s12 = planScheduleSentences(termsOf("five-12")).join(" ");
 check("12 months: boxes 11 and 12 are free", s12.includes("Boxes 11 and 12 are free: you paid for 10."), s12);
 check("12 months: the free pack comes in box 1", s12.includes("Your free 5-vial pack comes in box 1."));
 check("monthly date and last box are stated", s12.includes("on the 8th of each month") && s12.includes("Wednesday 8 September 2027"), s12);
-check("the refund rule in words", s12.includes("less £25.89 for each box already sent") && s12.includes("less £21.99 once the free pack has gone out"), s12);
+check("the refund rule in words", s12.includes("less £20.40 for each box already sent") && s12.includes("less £16.50 once the free pack has gone out"), s12);
 check("an upgrade's bonus is in box 2", planScheduleSentences(termsOf("five-12", "2026-10-08", "upgrade")).join(" ").includes("comes in box 2"));
 check("a 31st plan mentions short months", planScheduleSentences(termsOf("ten-6", "2026-01-31")).join(" ").includes("or the last day of a shorter month"));
 check("20-vial boxes ship free", planScheduleSentences(termsOf("twenty-6")).join(" ").includes("Delivery is free on every box."));
@@ -298,24 +303,24 @@ allCopy.push(shipped.subject, shipped.preheader, shipped.lead, shipped.next);
 const renewal = renewalCopy({ customerName: "Alex", plan: termsOf("five-6"), renewUrl: "https://baclab.co.uk/?plan=five-6#buy" });
 check("renewal links back to the picker, preselected", renewal.body.includes("/?plan=five-6#buy"));
 check("renewal says it never renews by itself", text(renewal.body).includes("never renew by themselves"));
-check("renewal quotes today's price for the same plan", text(renewal.body).includes("£133.35"));
+check("renewal quotes today's price for the same plan", text(renewal.body).includes("£105.90"));
 check("renewal names the last box day", renewal.subject.includes("Monday 8 March 2027"), renewal.subject);
 allCopy.push(renewal.subject, renewal.preheader, text(renewal.body));
 
 const nudge = nudgePlanOfferHtml("ten", "https://baclab.co.uk");
-check("nudge offers the pack's 6-month plan", nudge.includes("/?plan=ten-6#buy") && text(nudge).includes("£198.35"));
+check("nudge offers the pack's 6-month plan", nudge.includes("/?plan=ten-6#buy") && text(nudge).includes("£168.40"));
 check("nudge states per-box delivery", text(nudge).includes("includes £3.90 delivery per box"));
 check("nudge never quotes a per-vial price", !/a vial|per vial/.test(text(nudge)));
 allCopy.push(text(nudge));
 
 const offer = upgradeOfferHtml({ packId: "five", orderUrl: "https://baclab.co.uk/order-confirmation/abc", deadline: new Date("2026-10-15T09:00:00Z") });
-check("upgrade offer prices both terms", text(offer).includes("£107.46") && text(offer).includes("£240.81"));
+check("upgrade offer prices both terms", text(offer).includes("£85.50") && text(offer).includes("£191.40"));
 check("upgrade offer states its deadline", text(offer).includes("Thursday 15 October 2026"));
 check("upgrade offer links to the page's offer", offer.includes("/order-confirmation/abc#plan-upgrade"));
 allCopy.push(text(offer));
 
-const started = planStartedCopy({ customerName: "Alex", originalRef: "ABCD1234", plan: termsOf("five-12", "2026-10-06", "upgrade"), paidMinor: 24081 });
-check("plan started names the original order", text(started.body).includes("ABCD1234") && text(started.body).includes("£240.81"));
+const started = planStartedCopy({ customerName: "Alex", originalRef: "ABCD1234", plan: termsOf("five-12", "2026-10-06", "upgrade"), paidMinor: 19140 });
+check("plan started names the original order", text(started.body).includes("ABCD1234") && text(started.body).includes("£191.40"));
 allCopy.push(started.subject, started.preheader, text(started.body));
 
 {

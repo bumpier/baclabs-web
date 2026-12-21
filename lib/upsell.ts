@@ -26,7 +26,7 @@ import {
  *    someone past a cheaper way to the same vials is not an upsell.
  *  - "top-up": the same packs plus one or two loose vials, when that takes
  *    the order to free delivery and no pack holding as many vials is cheaper
- *    to pay for. The 10-pack is £5.01 short; one £5.99 vial clears it.
+ *    to pay for. (At the 21 Dec 2026 prices no pack is within two vials of £40, so this rarely fires.)
  *  - "step-up": the smallest pack holding more vials than the order. It can
  *    cost less too (4 single vials against the 5-pack); the copy says so.
  *

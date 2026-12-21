@@ -134,7 +134,7 @@ export const brand = {
   trust: {
     // Empty strings render nothing.
     shippingLine: "",
-    qualityLine: "UK price match guarantee",
+    qualityLine: "Cheapest in the UK, or we beat it",
     secureLine: "Payments processed securely by Stripe.",
   },
   // Compliance line shown in the footer. This is the SHORT FORM of the

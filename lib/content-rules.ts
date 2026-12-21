@@ -57,7 +57,7 @@ export const PRESERVATIVE_RULES: Rule[] = [
   },
 ];
 
-/** Rule 3 - no price superlatives. The home page's was withdrawn on 30 Nov 2026 (config/funnel.ts PRICE_MATCH_BADGE). */
+/** Rule 3 - no price superlatives in articles. The storefront's own claim (config/funnel.ts PRICE_MATCH_BADGE, back on 21 Dec 2026) lives beside its #guarantee terms only. */
 export const PRICE_SUPERLATIVE_RULES: Rule[] = [
   { re: /\bcheapest\b/i, why: "price superlative" },
   { re: /\blowest price\b/i, why: "price superlative" },

@@ -39,7 +39,7 @@ export const PRODUCT = {
   name: "Bacteriostatic Water",
   size: "10ml vial",
   /** Price of a single vial, in pence. */
-  unitPriceMinor: 599,
+  unitPriceMinor: 340,
   // The preservative is never named or quantified on the site — see the note
   // at the top of content/facts.ts.
   composition:
@@ -59,7 +59,8 @@ export const PRODUCT = {
   // Confirmed from the supplier's label. Rendered as a spec row and answered
   // in config/faq.ts; both go silent again if this is ever cleared.
   shelfLifeAfterOpening: "28 days from first puncture",
-  origin: "",
+  // Liam, 21 Dec 2026: "UK Sourced Bacteriostatic water".
+  origin: "United Kingdom",
 } as const;
 
 // ── Bundle tiers ──────────────────────────────────────────────────
@@ -80,8 +81,8 @@ export interface Bundle {
 }
 
 export const BUNDLES: readonly Bundle[] = [
-  { id: "single", vials: 1, priceMinor: 599, label: "", sku: "baclab-10ml-x1" },
-  { id: "five", vials: 5, priceMinor: 2199, label: "Most popular", sku: "baclab-10ml-x5" },
+  { id: "single", vials: 1, priceMinor: 340, label: "", sku: "baclab-10ml-x1" },
+  { id: "five", vials: 5, priceMinor: 1650, label: "Most popular", sku: "baclab-10ml-x5" },
   // The 7- and 8-vial tiers were retired on 11 Sept 2026. The 8-pack worked
   // out at £3.69 a vial — DEARER than the 10, 20, 50 and 100 packs beneath
   // it — so the ladder had a kink in it that every comparison table on the
@@ -92,10 +93,10 @@ export const BUNDLES: readonly Bundle[] = [
   // "Recommended", not "Most popular": the 5-pack is the best seller (9 Oct
   // 2026), and a popularity badge is a factual claim. "Recommended" is the
   // shop's own advice, which needs no sales figure behind it.
-  { id: "ten", vials: 10, priceMinor: 3499, label: "Recommended", sku: "baclab-10ml-x10" },
-  { id: "twenty", vials: 20, priceMinor: 6499, label: "", sku: "baclab-10ml-x20" },
-  { id: "fifty", vials: 50, priceMinor: 14999, label: "", sku: "baclab-10ml-x50" },
-  { id: "hundred", vials: 100, priceMinor: 27499, label: "Wholesale", sku: "baclab-10ml-x100" },
+  { id: "ten", vials: 10, priceMinor: 2900, label: "Recommended", sku: "baclab-10ml-x10" },
+  { id: "twenty", vials: 20, priceMinor: 5800, label: "", sku: "baclab-10ml-x20" },
+  { id: "fifty", vials: 50, priceMinor: 14250, label: "", sku: "baclab-10ml-x50" },
+  { id: "hundred", vials: 100, priceMinor: 27000, label: "Wholesale", sku: "baclab-10ml-x100" },
 ] as const;
 
 /**
@@ -104,7 +105,7 @@ export const BUNDLES: readonly Bundle[] = [
  * `dateModified` on the home page's WebPage structured data — a real
  * date from a real edit, never a build timestamp.
  */
-export const PRICES_UPDATED = "2026-09-07";
+export const PRICES_UPDATED = "2026-12-21";
 
 /**
  * Pre-selected tier in the purchase block: the recommended 10-pack (9 Oct
@@ -874,15 +875,15 @@ export const WHY_BUY: readonly { title: string; body: string }[] = [];
  * section. Empty body drops the badge, and with it every link to it.
  */
 export const GUARANTEE: { title: string; body: string } = {
-  title: "UK price match guarantee",
+  title: "UK price beat guarantee",
   // The instruction is route-aware. With no address configured this used to
   // read "Email us the listing and we'll match the price" — telling the
   // reader to use a channel the site does not publish. The undertaking
   // survives without the channel; the instruction does not, so only the
   // instruction drops.
   body: brand.contact.email
-    ? `Found this exact product cheaper, in stock, from another UK-based seller? Email us the listing at ${brand.contact.email} and we'll match the price.`
-    : `Found this exact product cheaper, in stock, from another UK-based seller? We'll match the price.`,
+    ? `Found this exact product cheaper, in stock, from another UK-based seller? Email us the listing at ${brand.contact.email} and we'll beat the price.`
+    : `Found this exact product cheaper, in stock, from another UK-based seller? We'll beat the price.`,
 };
 
 /**
@@ -892,17 +893,28 @@ export const GUARANTEE: { title: string; body: string } = {
  * this string should link to the trust-bar price card (id="guarantee" on the
  * home page) rather than restate the terms.
  *
- * NO SUPERLATIVE. The home page used to say "Cheapest in the UK" on the
- * strength of this guarantee. It was withdrawn on 30 Nov 2026, before the
- * Google Ads launch: other UK sellers were listing the single vial below our
- * price, and a superlative is a claim that every price here is the lowest in
- * the market, which a promise to match cannot make true. What the shop can
- * stand behind is the undertaking itself, so that is what the badge says.
- * Do not bring a "cheapest" or "lowest price" line back without checking it
- * against real competitor listings first (lib/content-rules.ts bans both in
- * articles for the same reason).
+ * THE SUPERLATIVE IS BACK (21 Dec 2026). "Cheapest in the UK" was withdrawn
+ * on 30 Nov 2026 because other UK sellers listed the single vial below our
+ * £5.99. On 21 Dec 2026 Liam re-priced every tier (£3.40 a vial down to
+ * £2.70) and asked for the claim back, backed by a promise to BEAT, not
+ * match, any cheaper UK listing. Checked that day against UK listings:
+ * singles at £6.00, £7.99, £8.99 and £9.99; 10 vials at £45 and £79.99;
+ * 100 vials at £300. Every BacLab tier was below all of them. The claim must
+ * always travel with its #guarantee link, and stays out of meta tags,
+ * JSON-LD, llms.txt, the merchant feed and guide copy (lib/content-rules.ts
+ * still bans it in articles). Re-check real listings before any price rise.
  */
-export const PRICE_MATCH_BADGE = "UK price match guarantee";
+export const PRICE_MATCH_BADGE = "Cheapest in the UK, or we beat it";
+
+/**
+ * The big banner (components/funnel/PriceClaimBand.tsx) and the hero's
+ * headline badge, 21 Dec 2026. Same claim and same #guarantee link as
+ * PRICE_MATCH_BADGE; empty renders nothing.
+ */
+export const PRICE_CLAIM_HEADLINE = "Cheapest price in the UK";
+
+/** Liam, 21 Dec 2026: UK-sourced, UK stock only. Empty renders nothing. */
+export const UK_STOCK_LINE = "UK stock only";
 
 /**
  * "Free UK delivery over £40", DERIVED from DELIVERY rather than typed.

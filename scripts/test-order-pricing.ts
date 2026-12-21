@@ -134,8 +134,9 @@ for (const b of BUNDLES) {
         const p = priceOrder(b, q, e, k);
         check(`${at}: priced only up to one kit per vial`, (p !== null) === (Number.isInteger(k) && k >= 0 && k <= vials));
         if (!p) continue;
-        // A lone vial's kit is the Starter Kit's £4.00; every other kit is at the pack's price.
-        const unit = b.id === "single" && q === 1 && e === 0 ? 400 : kitPriceMinor(b);
+        // A lone vial's kit is what the Starter Kit's £9.99 leaves after the £3.40
+        // vial (£6.59); every other kit is at the pack's price.
+        const unit = b.id === "single" && q === 1 && e === 0 ? 659 : kitPriceMinor(b);
         check(`${at}: goods include the kits`, p.goodsMinor === b.priceMinor * q + SINGLE_BUNDLE.priceMinor * e + unit * k);
         check(`${at}: kits do not change the vial count`, p.vials === vials);
 
@@ -153,10 +154,10 @@ for (const b of BUNDLES) {
   // The agreed example orders.
   const total = (id: string, q: number, k: number) => priceOrder(bundleById(id)!, q, 0, k)!.goodsMinor;
   check("1 vial + 1 kit is the Starter Kit's £9.99", total("single", 1, 1) === 999);
-  check("2 vials + 2 kits = £23.96", total("single", 2, 2) === 2396);
-  check("5-pack + 5 kits = £46.94", total("five", 1, 5) === 4694);
-  check("10-pack + 10 kits = £74.89", total("ten", 1, 10) === 7489);
-  check("20-pack + 20 kits = £144.79", total("twenty", 1, 20) === 14479);
+  check("2 vials + 2 kits = £18.78", total("single", 2, 2) === 1878);
+  check("5-pack + 5 kits = £41.45", total("five", 1, 5) === 4145);
+  check("10-pack + 10 kits = £68.90", total("ten", 1, 10) === 6890);
+  check("20-pack + 20 kits = £137.80", total("twenty", 1, 20) === 13780);
 
   let threw = false;
   try {

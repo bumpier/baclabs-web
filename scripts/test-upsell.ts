@@ -113,11 +113,12 @@ for (const choice of ["on", "off"]) {
   }
 
   // The ladder the funnel was asked for, one pack at a time.
-  // The 10-pack is the one pack a loose vial takes to free delivery.
+  // At £29 the 10-pack is £11 short of free delivery: two £3.40 loose vials
+  // (TOP_UP_MAX_VIALS) only reach £35.80, so it steps up to the 20-pack.
   const ladder: [string, string, string][] = [
     ["single", "five", "step-up"],
     ["five", "ten", "step-up"],
-    ["ten", "ten", "top-up"],
+    ["ten", "twenty", "step-up"],
     ["twenty", "fifty", "step-up"],
     ["fifty", "hundred", "step-up"],
   ];
@@ -138,27 +139,38 @@ process.env.NEXT_PUBLIC_DELIVERY_CHOICE = "on";
 {
   const u = upsellFor(bundleById("single")!, 1)!;
   const c = upsellCopy(u);
-  check("1 vial → 5: £16.00 more", u.extraMinor === 1600, String(u.extraMinor));
+  // £16.50 + £3.90 less £3.40 + £3.90.
+  check("1 vial → 5: £13.10 more", u.extraMinor === 1310, String(u.extraMinor));
   check("1 vial → 5: says delivery is paid either way", c.body.startsWith("You're paying £3.90 delivery either way"), c.body);
 }
 {
+  // The 10-pack (£29) is £11 short of £40. Two loose vials would only reach
+  // £35.80, so no top-up: the offer is the 20-pack (£58), which ships free.
   const u = upsellFor(bundleById("ten")!, 1)!;
   const c = upsellCopy(u);
-  check("10 + 1 vial unlocks free delivery", u.kind === "top-up" && u.to.extraVials === 1 && u.unlocksFreeDelivery);
-  check("10 + 1 vial: £5.01 away", c.heading === "You're £5.01 away from free next-day delivery", c.heading);
-  check("10 + 1 vial: £2.09 more with delivery", u.extraMinor === 209, String(u.extraMinor));
-  check("10 + 1 vial: button", c.accept === "Add 1 vial", c.accept);
+  const topped = bundleById("ten")!.priceMinor + TOP_UP_MAX_VIALS * bundleById("single")!.priceMinor;
+  check("10 + 2 vials (£35.80) still pays for delivery", topped === 3580 && !shipsFree(topped), String(topped));
+  check("10-pack: no top-up offered", u.kind !== "top-up", u.kind);
+  check("10 → 20 unlocks free delivery", u.kind === "step-up" && u.to.bundle.id === "twenty" && u.unlocksFreeDelivery);
+  check("10 → 20: £11.00 away", c.heading === "You're £11.00 away from free next-day delivery", c.heading);
+  // £58.00 delivered free, less £29.00 + £3.90.
+  check("10 → 20: £25.10 more with delivery", u.extraMinor === 2510, String(u.extraMinor));
+  check("10 → 20: button", c.accept === "Make it 20 vials", c.accept);
 }
 {
   process.env.NEXT_PUBLIC_DELIVERY_CHOICE = "off";
   const u = upsellFor(bundleById("ten")!, 1)!;
-  check("10 + 1 vial, choice off: £3.00 more with delivery", u.extraMinor === 300, String(u.extraMinor));
+  // £58.00 less £29.00 + the £2.99 single rate.
+  check("10 → 20, choice off: £26.01 more with delivery", u.extraMinor === 2601, String(u.extraMinor));
   process.env.NEXT_PUBLIC_DELIVERY_CHOICE = "on";
 }
 {
+  // 2 × £16.50 = £33.00 no longer ships free; the £29 10-pack is £4.00 less
+  // and neither side ships free, so nothing is lost.
   const u = upsellFor(bundleById("five")!, 2)!;
   check("2 × 5 → one 10-pack", u.kind === "same-for-less" && u.to.bundle.id === "ten");
-  check("2 × 5 → 10 loses free delivery", u.losesFreeDelivery);
+  check("2 × 5 → 10: £4.00 less", u.extraMinor === -400, String(u.extraMinor));
+  check("2 × 5 → 10: neither ships free, nothing lost", !u.losesFreeDelivery && !u.unlocksFreeDelivery);
 }
 
 if (failures > 0) {
