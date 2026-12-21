@@ -8,6 +8,7 @@ import { serviceFacts } from "@/brands/luxury/service";
 import { WEEKEND_DISPATCH_NOTE } from "@/lib/delivery-date";
 import { Gallery } from "./Gallery";
 import { Purchase } from "./Purchase";
+import { XmasBand } from "./XmasBand";
 import { formatGbp } from "@/lib/commerce/view";
 import { brand, christmasSale, STOREFRONT } from "./site";
 
@@ -35,7 +36,7 @@ export default function Home() {
   return (
     <main id="main">
       <ViewContentTracker sku={STOREFRONT.packs.find((p) => p.available)?.sku} />
-      <section aria-labelledby="hero-heading" className="lv-hero">
+      <section aria-labelledby="hero-heading" className={xmas ? "lv-hero lv-hero--xmas lv-snowfall" : "lv-hero"}>
         <picture>
           <source media={hero.media} srcSet={hero.srcSet} sizes="100vw" />
           {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- next/image's attributes, alt included (components/photo.ts) */}
@@ -55,7 +56,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="buy" aria-labelledby="product-name" className="lv-product">
+      <XmasBand />
+
+      <section id="buy" aria-labelledby="product-name" className={xmas ? "lv-product lv-product--xmas" : "lv-product"}>
         <Gallery photos={gallery} />
         <div className="lv-product__column">
           <Purchase brandName={brand.name}>

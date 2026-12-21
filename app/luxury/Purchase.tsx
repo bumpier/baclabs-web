@@ -78,7 +78,12 @@ export function Purchase({ brandName, children }: { brandName: string; children:
               <svg viewBox="0 0 100 100" className="lv-size__seal" aria-hidden="true" focusable="false">
                 <path d={SEAL.edge} className={checked ? "is-on" : undefined} />
               </svg>
-              <span className="lv-size__name">{sizeName(p)}</span>
+              <span className="lv-size__name">
+                {sizeName(p)}
+                {p.wasMinor !== null && !disabled ? (
+                  <span className="lv-size__pct">−{Math.floor(((p.wasMinor - p.priceMinor) / p.wasMinor) * 100)}%</span>
+                ) : null}
+              </span>
               {p.label ? (
                 <span className="lv-size__vials">
                   {p.wasMinor !== null && !disabled ? <span className="lv-save lv-save--small">{PRODUCT.save(formatGbp(p.wasMinor - p.priceMinor).replace(".00", ""))}</span> : null}

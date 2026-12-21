@@ -36,6 +36,19 @@ export const HERO = {
   },
 };
 
+/** The Christmas Sale band (app/luxury/XmasBand.tsx), shown only while the packs' offer runs. */
+export const XMAS = {
+  eyebrow: (lastDay: string) => `Now on, until ${lastDay}`,
+  title: "The Christmas Sale",
+  lede: (best: number) => `Up to ${best}% off every bundle. The more you take, the more you keep this Christmas.`,
+  vials: (n: number) => (n === 1 ? "1 vial" : `${n} vials`),
+  was: "Was",
+  save: (amount: string) => `You save ${amount}`,
+  choose: "Add to bag",
+  countdown: "The Christmas Sale ends in",
+  note: "Bundles only; the single vial stays at its usual price. Complimentary next-day delivery and a gift note on every order.",
+};
+
 export const PRODUCT = {
   name: "Bacteriostatic Water",
   lede: "Sealed 10ml glass vials",

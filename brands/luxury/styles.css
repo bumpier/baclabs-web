@@ -1917,3 +1917,354 @@
     font-size: 0.6875rem;
   }
 }
+
+/* ── Christmas: snow, red and gold, while the packs' offer runs ───── */
+@layer components {
+  .lv-hero--xmas,
+  .lv-xmas {
+    --xmas-red: #8f1020;
+    --xmas-deep: #4a0812;
+    --xmas-green: #0f3b2a;
+    --xmas-gold: #e2bd6b;
+    --xmas-cream: #fbf3e4;
+  }
+
+  /* Snow: three layers of flakes drifting down, over everything but the copy. */
+  .lv-snowfall {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .lv-snowfall::before {
+    content: "";
+    position: absolute;
+    inset: -200px 0 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image:
+      radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 90px 120px, rgb(255 255 255 / 0.9) 50%, transparent 51%),
+      radial-gradient(4px 4px at 150px 60px, rgb(255 255 255 / 0.85) 50%, transparent 51%),
+      radial-gradient(2px 2px at 60px 170px, rgb(255 255 255 / 0.8) 50%, transparent 51%),
+      radial-gradient(3px 3px at 180px 190px, rgb(255 255 255 / 0.9) 50%, transparent 51%),
+      radial-gradient(5px 5px at 110px 20px, rgb(255 255 255 / 0.7) 50%, transparent 51%);
+    background-size: 200px 200px, 230px 230px, 260px 260px, 190px 190px, 280px 280px, 320px 320px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lv-snowfall::before {
+      animation: lv-snow 14s linear infinite;
+    }
+  }
+  @keyframes lv-snow {
+    from {
+      background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+    }
+    to {
+      background-position: 40px 200px, -30px 230px, 20px 260px, -20px 190px, 30px 280px, -40px 320px;
+    }
+  }
+
+  /* The band: candy-cane edge in gold and red under it. */
+  .lv-announce--xmas {
+    background: linear-gradient(90deg, #4a0812, #8f1020 30%, #8f1020 70%, #4a0812);
+    border-bottom: 4px solid transparent;
+    border-image: repeating-linear-gradient(135deg, #e2bd6b 0 10px, #fbf3e4 10px 20px, #8f1020 20px 30px) 4;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* The hero: a red wash, the copy centred, CHRISTMAS SALE huge in gold. */
+  .lv-hero--xmas::after {
+    background:
+      radial-gradient(ellipse at 50% 55%, rgb(74 8 18 / 0.35), rgb(40 4 10 / 0.82) 75%),
+      linear-gradient(to top, rgb(40 4 10 / 0.7), transparent 50%);
+  }
+  .lv-hero--xmas .lv-hero__copy {
+    z-index: 3;
+    inset: 0;
+    top: 0;
+    bottom: 0;
+    width: auto;
+    margin: auto;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+    padding: 0 var(--lv-gutter);
+  }
+  .lv-hero--xmas .lv-hero__eyebrow {
+    border: 0;
+    padding: 0;
+    color: var(--xmas-gold);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 10vw, 8.5rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.45);
+  }
+  .lv-hero--xmas .lv-hero__eyebrow::before,
+  .lv-hero--xmas .lv-hero__eyebrow::after {
+    content: "❄";
+    display: block;
+    font-size: 0.22em;
+    letter-spacing: 1.2em;
+    color: var(--xmas-cream);
+  }
+  .lv-hero--xmas .lv-hero__eyebrow::after {
+    content: "✦  ✦  ✦";
+    margin-top: 0.4em;
+    font-size: 0.16em;
+    color: var(--xmas-gold);
+  }
+  .lv-hero--xmas .lv-hero__heading {
+    max-width: none;
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    color: var(--xmas-cream);
+  }
+  .lv-hero--xmas .lv-hero__xmas {
+    max-width: 30ch;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.25rem, 2.4vw, 1.875rem);
+  }
+  .lv-hero--xmas .lv-hero__action--xmas {
+    background: var(--xmas-gold);
+    color: var(--xmas-deep);
+    padding: 0 30px;
+    min-height: 54px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  }
+  .lv-hero--xmas .lv-hero__action--xmas:hover {
+    background: var(--xmas-cream);
+  }
+
+  /* The band after the hero. */
+  .lv-xmas {
+    background:
+      radial-gradient(ellipse at 50% 0%, var(--xmas-red), var(--xmas-deep) 70%);
+    color: var(--xmas-cream);
+    text-align: center;
+    border-top: 6px solid var(--xmas-gold);
+    border-bottom: 10px solid transparent;
+    border-image: repeating-linear-gradient(135deg, #e2bd6b 0 14px, #fbf3e4 14px 28px, #8f1020 28px 42px) 10;
+  }
+  .lv-xmas__inner {
+    position: relative;
+    z-index: 3;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: clamp(56px, 9vw, 112px) var(--lv-gutter);
+  }
+  .lv-xmas__eyebrow {
+    color: var(--xmas-gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .lv-xmas__title {
+    margin-top: 14px;
+    color: var(--xmas-gold);
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    line-height: 1;
+  }
+  .lv-xmas__lede {
+    max-width: 40ch;
+    margin: 18px auto 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+  }
+  .lv-xmas__tags {
+    display: grid;
+    gap: 22px;
+    margin-top: clamp(36px, 5vw, 56px);
+  }
+  @media (min-width: 760px) {
+    .lv-xmas__tags {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* Each bundle as a gift tag: cream card, gold edge, a red ribbon through it. */
+  .lv-tag {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    overflow: hidden;
+    padding: 40px 22px 26px;
+    background: var(--xmas-cream);
+    color: #2a0a10;
+    border: 2px solid var(--xmas-gold);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
+  }
+  .lv-tag__ribbon {
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 18px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #6d0b18, #b0182b, #6d0b18);
+    opacity: 0.12;
+  }
+  .lv-tag__percent {
+    position: absolute;
+    top: 14px;
+    right: -34px;
+    width: 140px;
+    transform: rotate(35deg);
+    background: var(--xmas-red);
+    color: #fff;
+    padding: 4px 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .lv-tag__name {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 2rem;
+  }
+  .lv-tag__prices {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+  }
+  .lv-tag__prices s {
+    color: #7a6a6c;
+    font-size: 1rem;
+  }
+  .lv-tag__prices strong {
+    margin-left: 6px;
+    color: var(--xmas-red);
+    font-size: 2.125rem;
+    font-weight: 600;
+  }
+  .lv-tag__save {
+    position: relative;
+    background: var(--xmas-green);
+    color: #fff;
+    padding: 4px 12px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .lv-tag__action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    margin-top: 10px;
+    padding: 0 26px;
+    background: var(--xmas-red);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .lv-tag__action:hover {
+    background: var(--xmas-deep);
+  }
+
+  .lv-xmas-count {
+    margin-top: clamp(36px, 5vw, 56px);
+  }
+  .lv-xmas-count__label {
+    color: var(--xmas-gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .lv-xmas-count ol {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .lv-xmas-count li {
+    display: grid;
+    min-width: 84px;
+    padding: 12px 10px;
+    border: 1px solid rgb(226 189 107 / 0.6);
+    background: rgb(0 0 0 / 0.2);
+  }
+  .lv-xmas-count__n {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .lv-xmas-count__unit {
+    margin-top: 4px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--xmas-gold);
+  }
+  .lv-xmas__note {
+    max-width: 52ch;
+    margin: 28px auto 0;
+    font-size: 0.8125rem;
+    opacity: 0.85;
+  }
+
+  /* The purchase column, wrapped like a present. */
+  .lv-product--xmas .lv-purchase {
+    position: relative;
+    border: 2px solid #e2bd6b;
+    outline: 6px solid #8f1020;
+    outline-offset: 0;
+    padding: 34px 26px 26px;
+    background: #fbf6ec;
+  }
+  .lv-product--xmas .lv-purchase::before {
+    content: "🎁 Christmas Sale";
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #8f1020;
+    color: #fff;
+    padding: 6px 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .lv-product--xmas .lv-badge {
+    display: none;
+  }
+  .lv-product--xmas .lv-now,
+  .lv-product--xmas .lv-save {
+    color: #8f1020;
+    border-color: #8f1020;
+  }
+  .lv-product--xmas .lv-save {
+    background: #0f3b2a;
+    border-color: #0f3b2a;
+    color: #fff;
+  }
+  .lv-product--xmas .lv-button {
+    background: #8f1020;
+  }
+  .lv-size__pct {
+    display: inline-block;
+    margin-left: 10px;
+    border-radius: 999px;
+    background: #8f1020;
+    color: #fff;
+    padding: 2px 8px;
+    font-family: var(--font-text, inherit);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+}
