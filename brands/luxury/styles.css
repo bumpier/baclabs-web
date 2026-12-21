@@ -2268,3 +2268,77 @@
     vertical-align: middle;
   }
 }
+
+/* ── Christmas, round two: the script hand and the vials behind each tag ── */
+@layer components {
+  .lv-hero--xmas .lv-hero__eyebrow,
+  .lv-xmas__title {
+    font-family: var(--font-lv-script), var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.05;
+  }
+  .lv-hero--xmas .lv-hero__eyebrow {
+    font-size: clamp(3.75rem, 12vw, 10rem);
+    background: linear-gradient(180deg, #f6dd9c 10%, #d6a94e 55%, #a97a2c 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 18px rgb(0 0 0 / 0.55));
+    text-shadow: none;
+    padding: 0 0.15em;
+  }
+  .lv-hero--xmas .lv-hero__eyebrow::before,
+  .lv-hero--xmas .lv-hero__eyebrow::after {
+    -webkit-text-fill-color: currentColor;
+    font-family: var(--font-text, sans-serif);
+  }
+  .lv-hero--xmas .lv-hero__eyebrow::before {
+    color: #fbf3e4;
+  }
+  .lv-hero--xmas .lv-hero__eyebrow::after {
+    color: #e2bd6b;
+  }
+  .lv-hero--xmas .lv-hero__heading {
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    letter-spacing: 0.02em;
+  }
+  .lv-xmas__title {
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    background: linear-gradient(180deg, #f6dd9c 10%, #d6a94e 55%, #a97a2c 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding: 0 0.15em;
+  }
+
+  /* Each gift tag over the labelled vial, washed in cream so the words stay clear. */
+  .lv-tag {
+    min-height: 380px;
+    align-content: end;
+    background:
+      linear-gradient(180deg, rgb(251 243 228 / 0.15) 0%, rgb(251 243 228 / 0.78) 48%, rgb(251 243 228 / 0.97) 70%),
+      url("/images/vial-720.webp") center 18% / cover no-repeat,
+      #fbf3e4;
+  }
+  .lv-tag:nth-child(2) {
+    background:
+      linear-gradient(180deg, rgb(251 243 228 / 0.15) 0%, rgb(251 243 228 / 0.78) 48%, rgb(251 243 228 / 0.97) 70%),
+      url("/images/box-open-720.webp") center 40% / cover no-repeat,
+      #fbf3e4;
+  }
+  .lv-tag:nth-child(3) {
+    background:
+      linear-gradient(180deg, rgb(251 243 228 / 0.15) 0%, rgb(251 243 228 / 0.78) 48%, rgb(251 243 228 / 0.97) 70%),
+      url("/images/hero-portrait-480.webp") center 62% / cover no-repeat,
+      #fbf3e4;
+  }
+  .lv-tag__ribbon {
+    opacity: 0.18;
+  }
+  .lv-tag__name {
+    font-family: var(--font-lv-script), var(--font-display);
+    font-size: 2.75rem;
+    line-height: 1;
+  }
+}

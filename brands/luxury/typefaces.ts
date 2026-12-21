@@ -44,3 +44,14 @@ export const textFace = localFont({
   display: "swap",
   weight: "300 700",
 });
+
+// PINYON SCRIPT (SorkinType, OFL 1.1, @fontsource/pinyon-script v5 from
+// jsDelivr) is the Christmas Sale's hand: an engraved copperplate script for
+// its headlines only, while the packs' offer runs.
+export const scriptFace = localFont({
+  src: "./fonts/pinyon-script-latin-400.woff2",
+  variable: "--font-lv-script",
+  display: "swap",
+  weight: "400",
+  adjustFontFallback: "Times New Roman",
+});

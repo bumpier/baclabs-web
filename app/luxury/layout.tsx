@@ -7,7 +7,7 @@ import { Analytics } from "@/components/commerce/Analytics";
 import { photoProps } from "@/brands/luxury/components/photo";
 import { GALLERY } from "@/brands/luxury/copy/images";
 import { COOKIES } from "@/brands/luxury/copy/site";
-import { displayFace, serifFace, textFace } from "@/brands/luxury/typefaces";
+import { displayFace, scriptFace, serifFace, textFace } from "@/brands/luxury/typefaces";
 import { storefrontView } from "@/lib/commerce/storefront";
 import { brand, BASKET_KEY, DESCRIPTION, LIVE, STOREFRONT } from "./site";
 import { BagProvider } from "./Bag";
@@ -38,7 +38,7 @@ const THUMB = photoProps(GALLERY[1]!, { sizes: "72px" });
 
 export default function BrandLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${displayFace.variable} ${serifFace.variable} ${textFace.variable}`}>
+    <html lang="en-GB" className={`${displayFace.variable} ${serifFace.variable} ${textFace.variable} ${scriptFace.variable}`}>
       <body className="lv-body">
         <BrandPathnameProvider id={brand.id}>
           {/* Built as the page renders, not when the module loads: a pack's

@@ -81,7 +81,7 @@ export const GALLERY: readonly Photo[] = [
     width: 960,
     height: 1280,
     widths: [480, 720],
-    alt: "A 10ml glass vial with a blue flip-off cap, a silver crimp and a blank label, standing on stone.",
+    alt: "A 10ml glass vial with a blue flip-off cap, a silver crimp and a cream LuxeVial label, standing on stone.",
   },
 ];
 
