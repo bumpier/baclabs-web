@@ -3,7 +3,6 @@ import { Footer } from "@/components/Footer";
 import { contentHref } from "@/lib/blog-migration";
 import { SignupPopup } from "@/components/mailing-list/SignupPopup";
 import { AnnouncementBanner } from "@/components/funnel/AnnouncementBanner";
-import { PriceClaimBand } from "@/components/funnel/PriceClaimBand";
 import { saleVisible } from "@/config/funnel";
 
 /**
@@ -31,7 +30,6 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           the weekend dispatch notice) and free delivery in one strip;
           each part renders nothing while its source is off (see the
           component). */}
-      <PriceClaimBand />
       <AnnouncementBanner sale={saleVisible()} renderedAt={Date.now()} />
       <main id="main" className="flex-1">
         {children}

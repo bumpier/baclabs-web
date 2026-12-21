@@ -1,5 +1,7 @@
 "use client";
 
+import { HERO_CTA_ID } from "@/lib/use-hero-cta-passed";
+
 import { useId } from "react";
 import Link from "next/link";
 import {
@@ -87,9 +89,12 @@ export function BuyBoxPills({ cryptoEnabled }: { cryptoEnabled: boolean }) {
 
   return (
     <div className="max-w-[32rem]">
-      <h2 id="buy-heading" className="text-3xl sm:text-4xl">
-        {PRODUCT.name} {VIAL_ML}ml
-      </h2>
+      {/* The home page's H1 since 21 Dec 2026: the buy box is the landing
+          view (Liam: "landing to buying in 2-3 clicks"), so it carries the
+          keyword line the hero used to. */}
+      <h1 id="buy-heading" className="text-3xl sm:text-4xl">
+        {PRODUCT.name} {VIAL_ML}ml, UK stock
+      </h1>
       <div className="mt-4">{once ? <PriceLine /> : <PlanPriceLine plan={plan} />}</div>
       <p className="mt-4 text-base text-ink-soft">
         Sealed multi-dose vial. <span className="tabular">{drawsPerVial(1)}</span> draws at 1ml, or{" "}
@@ -167,7 +172,7 @@ export function BuyBoxPills({ cryptoEnabled }: { cryptoEnabled: boolean }) {
             <UpsellNudge />
           </div>
           <div className="mt-5">
-            <CheckoutRow cryptoEnabled={cryptoEnabled} />
+            <CheckoutRow cryptoEnabled={cryptoEnabled} id={HERO_CTA_ID} />
           </div>
         </>
       ) : (

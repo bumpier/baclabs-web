@@ -5,7 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ANNOUNCEMENT,
+  GUARANTEE,
+  PRICE_CLAIM_HEADLINE,
   PRICE_MATCH_BADGE,
+  UK_STOCK_LINE,
   SALE,
   dispatchNoticeAt,
   freeDeliveryBadge,
@@ -56,6 +59,12 @@ import { dayAfter, formatCutoffHour, formatDeliveryDay, nextDayDeadline, ukDayKe
  * the no-JS page get the timeless "order by [2pm]" in a tile of the same
  * height, and the ticking tiles replace it after hydration with nothing
  * below them moving.
+ *
+ * WHY THE CLAIM LEADS (21 Dec 2026). The price claim had a band of its own
+ * above this one; Liam asked for the two to be merged. "Cheapest price in
+ * the UK" is now the band's headline, linked to the beat-price terms
+ * (/#guarantee) that back it, with "UK stock only" and the offer and delivery
+ * lines under it. With no claim configured the band is exactly as before.
  *
  * WHY THE DAY IS NAMED. After the cutoff, at weekends and over bank holidays
  * the next delivery is not tomorrow, and "next-day delivery" alone would
@@ -155,11 +164,12 @@ export function AnnouncementBanner({ sale, renderedAt }: { sale: boolean; render
 
   const offer = sale ? SALE.bannerText || saleLabel() : ANNOUNCEMENT;
   const nextDay = nextDayOffered();
-  const perks = [freeDeliveryBadge({ named: nextDay }), nextDay ? "" : PRICE_MATCH_BADGE].filter(Boolean);
+  const claim = PRICE_CLAIM_HEADLINE && GUARANTEE.body ? PRICE_CLAIM_HEADLINE : "";
+  const perks = [freeDeliveryBadge({ named: nextDay }), nextDay || claim ? "" : PRICE_MATCH_BADGE].filter(Boolean);
   const at = now === null ? null : new Date(now * 1000);
   // Hydration renders `renderedAt`, as the server did, then the real time.
   const notice = dispatchNoticeAt(at ?? new Date(renderedAt));
-  if (!offer && !nextDay && !notice && perks.length === 0) return null;
+  if (!claim && !offer && !nextDay && !notice && perks.length === 0) return null;
 
   const deadline = nextDay && at && !notice ? nextDayDeadline(at) : null;
   const secondsLeft = deadline ? Math.max(0, Math.floor(deadline.cutoff.getTime() / 1000) - now!) : 0;
@@ -199,6 +209,9 @@ export function AnnouncementBanner({ sale, renderedAt }: { sale: boolean; render
           own "Buy now" is on screen at those widths. Without a countdown
           there is room, and the button stays. */}
       <div className="shell-wide hidden min-h-[5.75rem] items-center justify-between gap-8 py-4 lg:flex">
+        {claim ? (
+          <ClaimLead claim={claim} lines={[offer, ...perks]} size="lg" />
+        ) : (
         <div className="flex min-w-0 items-center gap-4">
           {big ? <BigFigure className="text-[2.75rem]">{big}</BigFigure> : !offer && nextDay ? <VanMark size={30} /> : null}
           <div className="whitespace-nowrap">
@@ -206,6 +219,7 @@ export function AnnouncementBanner({ sale, renderedAt }: { sale: boolean; render
             {leadPerks.length > 0 ? <p className="mt-0.5 text-sm text-white/85">{leadPerks.join(" · ")}</p> : null}
           </div>
         </div>
+        )}
 
         {notice ? (
           <div className="flex shrink-0 items-center gap-5 border-l border-white/25 pl-8">
@@ -242,6 +256,9 @@ export function AnnouncementBanner({ sale, renderedAt }: { sale: boolean; render
       <div className="shell-wide py-3.5 lg:hidden">
         <div className="mx-auto max-w-xl">
           <div className="flex items-center justify-between gap-3">
+            {claim ? (
+              <ClaimLead claim={claim} lines={[offer, perks[0] ?? ""]} size="sm" />
+            ) : (
             <div className="flex min-w-0 items-center gap-2.5">
               {big ? null : !offer && nextDay ? <VanMark size={24} /> : null}
               <div className="min-w-0">
@@ -251,6 +268,7 @@ export function AnnouncementBanner({ sale, renderedAt }: { sale: boolean; render
                 </p>
               </div>
             </div>
+            )}
             <CtaLink href={ctaHref} className="inline-flex min-h-[44px] px-4 text-sm">
               {cta}
             </CtaLink>
@@ -312,6 +330,34 @@ export function AnnouncementBanner({ sale, renderedAt }: { sale: boolean; render
         <p className="sr-only">Next-day delivery: order by {cutoffLabel} and choose Next day at checkout.</p>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * The price claim as the band's headline, linked to the terms that back it,
+ * with "UK stock only" and the band's other lines beneath. Empty lines drop.
+ */
+function ClaimLead({ claim, lines, size }: { claim: string; lines: string[]; size: "lg" | "sm" }) {
+  const rest = lines.filter(Boolean);
+  return (
+    <div className="min-w-0">
+      <Link
+        href="/#guarantee"
+        className={`block font-display font-bold uppercase leading-[1.05] tracking-tight hover:underline ${
+          size === "lg" ? "whitespace-nowrap text-[1.875rem] xl:text-[2.5rem]" : "text-[1.25rem] sm:text-[1.5rem]"
+        }`}
+      >
+        {claim}
+      </Link>
+      <div className={`mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-white/90 ${size === "lg" ? "text-sm" : "text-xs"}`}>
+        {UK_STOCK_LINE ? (
+          <span className="rounded-full bg-white px-2.5 py-0.5 font-bold uppercase tracking-wide text-brand-deep">
+            {UK_STOCK_LINE}
+          </span>
+        ) : null}
+        {rest.length > 0 ? <span>{rest.join(" · ")}</span> : null}
+      </div>
+    </div>
   );
 }
 

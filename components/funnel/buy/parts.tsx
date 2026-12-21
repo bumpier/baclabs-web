@@ -273,7 +273,12 @@ export function QuantityStepper() {
  * no totals table above it. The quantity stepper sits beside it unless the
  * buy box places it elsewhere.
  */
-export function CheckoutRow({ cryptoEnabled, stepper = true }: { cryptoEnabled: boolean; stepper?: boolean }) {
+/**
+ * `id` marks the button the header CTA and the mobile buy bar stand in for
+ * (HERO_CTA_ID on the home page, where this is the landing view): they show
+ * only while it is off screen.
+ */
+export function CheckoutRow({ cryptoEnabled, stepper = true, id }: { cryptoEnabled: boolean; stepper?: boolean; id?: string }) {
   const { bundle, quantity, extraVials, vials: totalVials, totalMinor } = useFunnel();
   const { start, pending, error, dialog } = useUpsellCheckout();
   const known = DELIVERY.mode !== "unknown";
@@ -290,6 +295,7 @@ export function CheckoutRow({ cryptoEnabled, stepper = true }: { cryptoEnabled: 
         {stepper ? <QuantityStepper /> : null}
         <button
           type="button"
+          id={id}
           onClick={start}
           disabled={pending || outOfStock}
           aria-busy={pending}

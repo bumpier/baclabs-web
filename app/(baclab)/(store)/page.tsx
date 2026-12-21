@@ -21,7 +21,6 @@ import { canonicalOrigin } from "@/lib/site-url";
 import { getPaymentConfig } from "@/lib/payments/config";
 import { JsonLd } from "@/components/JsonLd";
 import { FunnelStateProvider } from "@/components/funnel/FunnelState";
-import { Hero } from "@/components/funnel/Hero";
 import { TrustBar } from "@/components/funnel/TrustBar";
 import { BuyBoxPills } from "@/components/funnel/buy/BuyBoxPills";
 import { ProductMedia } from "@/components/funnel/ProductMedia";
@@ -181,16 +180,7 @@ export default function FunnelPage() {
           the next-day countdown, on every storefront page. */}
 
       <FunnelStateProvider>
-        {/* ══ 1. LANDING HERO ═══════════════════════════════════════ */}
-        <Hero />
-
-        {/* The reasons to buy here rather than elsewhere, immediately after
-            the price. Placed above the specification because "is this the
-            best price?" and "what is delivery?" are asked before anyone
-            reads a composition line. */}
-        <TrustBar />
-
-        {/* ══ 2. PRODUCT ════════════════════════════════════════════
+        {/* ══ 1. PRODUCT, THE LANDING VIEW ════════════════════════════════════════════
             Shopify style: the photo on the left with the specification
             under it, the buy box on the right. The home page sells; the
             pack pages under /products exist for search and indexing, not to
@@ -202,7 +192,7 @@ export default function FunnelPage() {
             box spans both rows beside them. */}
         <section
           id="product"
-          className="section scroll-mt-24 !pt-10 sm:!pt-28"
+          className="section scroll-mt-24 !pt-6 sm:!pt-10"
           aria-labelledby="buy-heading"
         >
           <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-12">
@@ -220,6 +210,12 @@ export default function FunnelPage() {
             </div>
           </div>
         </section>
+
+        {/* The reasons to buy here, straight under the buy box. The hero that
+            used to stand above it was removed on 21 Dec 2026: the photo and
+            the pack chooser are now the landing view, so checkout is one
+            click from arrival. */}
+        <TrustBar />
 
       {/* ══ 2b. THE PACK PAGES ════════════════════════════════════
           Not a second buy step — the panel above already sells. This is the
