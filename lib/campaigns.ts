@@ -324,6 +324,14 @@ export async function createStripeOffer(o: OfferInput): Promise<{ couponId: stri
 // ── Sending ────────────────────────────────────────────────────────
 
 const BATCH_SIZE = 100;
+
+/**
+ * Close to what Resend accepts in `to`: one @, no spaces or angle brackets,
+ * a dotted domain whose last label is at least two letters.
+ */
+export function isSendableAddress(email: string): boolean {
+  return /^[^\s@<>,;"]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/.test(email);
+}
 /** Between batches, to stay well inside Resend's default rate limit. */
 const BATCH_PAUSE_MS = 600;
 
@@ -401,6 +409,18 @@ export async function processCampaign(campaignId: string): Promise<void> {
       if (batch.length === 0) {
         await refreshCounts(campaignId);
         return;
+      }
+
+      // Resend validates a batch as a whole: one malformed address (a
+      // customer typed "…@blackburn.co.i" at checkout) rejects all 100 with
+      // "Invalid `to` field". Fail those rows on their own and send the rest.
+      const malformed = batch.filter((r) => !isSendableAddress(r.email));
+      if (malformed.length > 0) {
+        await prisma.campaignRecipient.updateMany({
+          where: { id: { in: malformed.map((r) => r.id) } },
+          data: { status: "failed", error: "Not a valid email address" },
+        });
+        continue;
       }
 
       // Keyed on exactly these recipients, so a retry after a crash between
