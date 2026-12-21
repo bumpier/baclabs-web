@@ -55,9 +55,9 @@ const EXPECTED: Record<string, { total: number; save: number }> = {
   "ten-3": { total: 9870, save: 0 },
   "ten-6": { total: 16840, save: 2900 },
   "ten-12": { total: 33680, save: 7450 },
-  "twenty-3": { total: 17400, save: 0 },
-  "twenty-6": { total: 29000, save: 5800 },
-  "twenty-12": { total: 58000, save: 13250 },
+  "twenty-3": { total: 16800, save: 0 },
+  "twenty-6": { total: 28000, save: 5600 },
+  "twenty-12": { total: 56000, save: 12850 },
 };
 const plans = allPlans();
 check(
@@ -111,7 +111,7 @@ check(
   const OFF: Record<string, number> = {
     "five-3": 5847, "five-6": 10044, "five-12": 20088,
     "ten-3": 9597, "ten-6": 16294, "ten-12": 32588,
-    "twenty-3": 17400, "twenty-6": 29000, "twenty-12": 58000,
+    "twenty-3": 16800, "twenty-6": 28000, "twenty-12": 56000,
   };
   for (const p of allPlans()) {
     check(`choice off: ${p.key} costs ${OFF[p.key]}p`, p.totalMinor === OFF[p.key], String(p.totalMinor));
@@ -218,7 +218,7 @@ check("shipped and delivered can", upgradeEligibility(oneOff({ status: "shipped"
 check("unreadable items cannot", !upgradeEligibility(oneOff({ items: "nope" }), now).eligible);
 const UPGRADE: [string, number, number][] = [
   // The plan's total less box 1 (the pack and its delivery), already paid.
-  ["five", 6, 8550], ["five", 12, 19140], ["ten", 6, 13550], ["ten", 12, 30390], ["twenty", 6, 23200], ["twenty", 12, 52200],
+  ["five", 6, 8550], ["five", 12, 19140], ["ten", 6, 13550], ["ten", 12, 30390], ["twenty", 6, 22400], ["twenty", 12, 50400],
 ];
 for (const [pack, months, price] of UPGRADE) {
   check(`upgrade ${pack} to ${months} months costs ${price}p`, upgradePriceMinor(pack as "five", months as 6) === price);

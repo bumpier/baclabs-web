@@ -157,7 +157,7 @@ for (const b of BUNDLES) {
   check("2 vials + 2 kits = £18.78", total("single", 2, 2) === 1878);
   check("5-pack + 5 kits = £41.45", total("five", 1, 5) === 4145);
   check("10-pack + 10 kits = £68.90", total("ten", 1, 10) === 6890);
-  check("20-pack + 20 kits = £137.80", total("twenty", 1, 20) === 13780);
+  check("20-pack + 20 kits = £135.80", total("twenty", 1, 20) === 13580);
 
   let threw = false;
   try {

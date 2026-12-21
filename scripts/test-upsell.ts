@@ -118,7 +118,7 @@ for (const choice of ["on", "off"]) {
   const ladder: [string, string, string][] = [
     ["single", "five", "step-up"],
     ["five", "ten", "step-up"],
-    ["ten", "twenty", "step-up"],
+    ["ten", "ten", "top-up"],
     ["twenty", "fifty", "step-up"],
     ["fifty", "hundred", "step-up"],
   ];
@@ -144,24 +144,25 @@ process.env.NEXT_PUBLIC_DELIVERY_CHOICE = "on";
   check("1 vial → 5: says delivery is paid either way", c.body.startsWith("You're paying £3.90 delivery either way"), c.body);
 }
 {
-  // The 10-pack (£29) is £11 short of £40. Two loose vials would only reach
-  // £35.80, so no top-up: the offer is the 20-pack (£58), which ships free.
+  // The 10-pack (£29) is £11 short of £40. Four loose £3.40 vials take it to
+  // £42.60, which ships free, and no pack of 14+ vials is cheaper (the
+  // 20-pack is £56), so the offer is the top-up.
   const u = upsellFor(bundleById("ten")!, 1)!;
   const c = upsellCopy(u);
   const topped = bundleById("ten")!.priceMinor + TOP_UP_MAX_VIALS * bundleById("single")!.priceMinor;
-  check("10 + 2 vials (£35.80) still pays for delivery", topped === 3580 && !shipsFree(topped), String(topped));
-  check("10-pack: no top-up offered", u.kind !== "top-up", u.kind);
-  check("10 → 20 unlocks free delivery", u.kind === "step-up" && u.to.bundle.id === "twenty" && u.unlocksFreeDelivery);
-  check("10 → 20: £11.00 away", c.heading === "You're £11.00 away from free next-day delivery", c.heading);
-  // £58.00 delivered free, less £29.00 + £3.90.
-  check("10 → 20: £25.10 more with delivery", u.extraMinor === 2510, String(u.extraMinor));
-  check("10 → 20: button", c.accept === "Make it 20 vials", c.accept);
+  check("10 + 4 vials (£42.60) ships free", topped === 4260 && shipsFree(topped), String(topped));
+  check("10-pack: top-up offered", u.kind === "top-up", u.kind);
+  check("10 + 4 vials unlocks free delivery", u.kind === "top-up" && u.to.extraVials === 4 && u.unlocksFreeDelivery);
+  check("10 + 4 vials: £11.00 away", c.heading === "You're £11.00 away from free next-day delivery", c.heading);
+  // £42.60 delivered free, less £29.00 + £3.90.
+  check("10 + 4 vials: £9.70 more with delivery", u.extraMinor === 970, String(u.extraMinor));
+  check("10 + 4 vials: button", c.accept === "Add 4 vials", c.accept);
 }
 {
   process.env.NEXT_PUBLIC_DELIVERY_CHOICE = "off";
   const u = upsellFor(bundleById("ten")!, 1)!;
-  // £58.00 less £29.00 + the £2.99 single rate.
-  check("10 → 20, choice off: £26.01 more with delivery", u.extraMinor === 2601, String(u.extraMinor));
+  // £42.60 less £29.00 + the £2.99 single rate.
+  check("10 + 4 vials, choice off: £10.61 more with delivery", u.extraMinor === 1061, String(u.extraMinor));
   process.env.NEXT_PUBLIC_DELIVERY_CHOICE = "on";
 }
 {

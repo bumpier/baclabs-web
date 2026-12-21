@@ -94,8 +94,8 @@ export const BUNDLES: readonly Bundle[] = [
   // 2026), and a popularity badge is a factual claim. "Recommended" is the
   // shop's own advice, which needs no sales figure behind it.
   { id: "ten", vials: 10, priceMinor: 2900, label: "Recommended", sku: "baclab-10ml-x10" },
-  { id: "twenty", vials: 20, priceMinor: 5800, label: "", sku: "baclab-10ml-x20" },
-  { id: "fifty", vials: 50, priceMinor: 14250, label: "", sku: "baclab-10ml-x50" },
+  { id: "twenty", vials: 20, priceMinor: 5600, label: "", sku: "baclab-10ml-x20" },
+  { id: "fifty", vials: 50, priceMinor: 13750, label: "", sku: "baclab-10ml-x50" },
   { id: "hundred", vials: 100, priceMinor: 27000, label: "Wholesale", sku: "baclab-10ml-x100" },
 ] as const;
 
@@ -128,9 +128,12 @@ export const MAX_EXTRA_VIALS = 4;
 
 /**
  * Most loose vials the upsell will suggest adding to reach free delivery
- * (lib/upsell.ts). Past two, a bigger pack is the better buy.
+ * (lib/upsell.ts). Four since 21 Dec 2026 (Liam: a pop-up on the 10-pack
+ * saying "add X vials to get free delivery"): the £29 10-pack needs four
+ * £3.40 vials to clear £40. Never more than MAX_EXTRA_VIALS, which checkout
+ * enforces.
  */
-export const TOP_UP_MAX_VIALS = 2;
+export const TOP_UP_MAX_VIALS = 4;
 
 // ── Lab Kit ───────────────────────────────────────────────────────
 // The consumables for one vial, sold as ONE product (26 Oct 2026). The

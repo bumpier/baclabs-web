@@ -24,9 +24,9 @@ import {
  *  - "same-for-less": several packs that add up to a pack we sell (2 × 10
  *    vials), when that one pack costs less. Offered first, because steering
  *    someone past a cheaper way to the same vials is not an upsell.
- *  - "top-up": the same packs plus one or two loose vials, when that takes
+ *  - "top-up": the same packs plus up to TOP_UP_MAX_VIALS loose vials, when that takes
  *    the order to free delivery and no pack holding as many vials is cheaper
- *    to pay for. (At the 21 Dec 2026 prices no pack is within two vials of £40, so this rarely fires.)
+ *    to pay for. The £29 10-pack is £11 short; four £3.40 vials clear it.
  *  - "step-up": the smallest pack holding more vials than the order. It can
  *    cost less too (4 single vials against the 5-pack); the copy says so.
  *
