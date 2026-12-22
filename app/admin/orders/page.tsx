@@ -16,6 +16,8 @@ import { TEXT_SEARCH_MIN, orderSearchWhere } from "@/lib/admin/order-search";
 import { brandChip } from "@/lib/admin/brand-chip";
 import { BrandChip } from "@/components/admin/BrandChip";
 import { providerLabel } from "@/lib/payments/config";
+import { SOLD_STATUSES } from "@/lib/dailyTakings";
+import { earlierOrderCounts } from "@/lib/admin/previous-customers";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +49,7 @@ export default async function AdminOrdersPage({
   const q = ((Array.isArray(rawQuery) ? rawQuery[0] : rawQuery) ?? "").trim().slice(0, 500);
   const search = q ? orderSearchWhere(q) : null;
 
-  const [orders, inventoryMode] = await Promise.all([
+  const [orders, inventoryMode, sold] = await Promise.all([
     prisma.order.findMany({
       // A search (order number, email, name or postcode) looks past the tab
       // and the brand scope, so it finds a customer's orders on every brand,
@@ -69,8 +71,20 @@ export default async function AdminOrdersPage({
       },
     }),
     getInventoryMode(),
+    // Every sale's email, to mark customers who have bought before. One short
+    // row per order sold, as on the finance page.
+    prisma.order.findMany({
+      where: ordersWhere({
+        brand: q ? ALL_BRANDS_SCOPE : brand,
+        status: { in: SOLD_STATUSES },
+        kind: "sale",
+        customerEmail: { not: "" },
+      }),
+      select: { id: true, brand: true, customerEmail: true, paidAt: true, createdAt: true },
+    }),
   ]);
   if (q && orders.length === 1) redirect(`/admin/orders/${orders[0]!.id}`);
+  const earlierOrders = earlierOrderCounts(orders, sold);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -161,8 +175,9 @@ export default async function AdminOrdersPage({
               {orders.map((o) => {
                 const nextStatus = PACKER_NEXT_STATUS[o.status] ?? null;
                 const label = o.shipments[0];
+                const earlier = earlierOrders.get(o.id) ?? 0;
                 return (
-                  <tr key={o.id} className="hover:bg-brand-tint/40">
+                  <tr key={o.id} className={earlier ? "bg-violet-50 hover:bg-violet-100/70" : "hover:bg-brand-tint/40"}>
                     <td className="px-5 py-3">
                       <BrandChip chip={brandChip(o.brand)} />
                     </td>
@@ -174,6 +189,15 @@ export default async function AdminOrdersPage({
                     <td className="px-5 py-3">
                       <span className="font-medium">{o.customerName}</span>
                       <span className="block text-xs text-ink-soft">{o.customerEmail}</span>
+                      {earlier > 0 && (
+                        <Link
+                          href={`/admin/orders?q=${encodeURIComponent(o.customerEmail.trim())}`}
+                          title="See all of this customer’s orders"
+                          className="mt-1 inline-block whitespace-nowrap rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-800 hover:bg-violet-200"
+                        >
+                          Previous customer · {earlier} earlier {earlier === 1 ? "order" : "orders"}
+                        </Link>
+                      )}
                     </td>
                     {!isPacker && (
                       <td className="px-5 py-3 font-medium">
