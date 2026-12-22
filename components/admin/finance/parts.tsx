@@ -73,6 +73,7 @@ export function FinanceWarningsPanel({
 }) {
   const items: { key: string; text: React.ReactNode; rows: LedgerRow[] }[] = [];
   const orders = (n: number) => plural(n, "order");
+  const its = (n: number) => (n === 1 ? "its" : "their");
 
   if (w.awaitingLabel.length) {
     items.push({
@@ -115,14 +116,14 @@ export function FinanceWarningsPanel({
   if (w.sentWithoutLabel.length) {
     items.push({
       key: "unlabelled",
-      text: `${orders(w.sentWithoutLabel.length)} went out without a label bought here, so their postage is not counted.`,
+      text: `${orders(w.sentWithoutLabel.length)} went out without a label bought here, so ${its(w.sentWithoutLabel.length)} postage is not counted.`,
       rows: w.sentWithoutLabel,
     });
   }
   if (w.unreadableItems.length) {
     items.push({
       key: "items",
-      text: `${orders(w.unreadableItems.length)} could not be read: their vials and pack are left out of the counts.`,
+      text: `${orders(w.unreadableItems.length)} could not be read: ${its(w.unreadableItems.length)} vials and pack are left out of the counts.`,
       rows: w.unreadableItems,
     });
   }

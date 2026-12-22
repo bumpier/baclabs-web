@@ -99,14 +99,18 @@ function ProfitTable({
   rows: ProfitRow[];
   total: Omit<ProfitRow, "key" | "href">;
 }) {
-  const head = "px-3 py-3 text-right font-semibold sm:px-4";
-  const cell = "px-3 py-3 text-right tabular-nums sm:px-4";
+  // On a phone the profit has to fit beside the day without scrolling: tight
+  // columns, no costs, and no order count on the narrowest.
+  const pad = "px-1.5 py-3 first:pl-3 last:pr-3 sm:px-4 sm:first:pl-4 sm:last:pr-4";
+  const head = `${pad} text-right font-semibold`;
+  const cell = `${pad} text-right tabular-nums`;
   const wide = "hidden sm:table-cell";
+  const roomy = "hidden min-[380px]:table-cell";
   const figures = (r: Pick<ProfitRow, "totals" | "adMinor">, quiet = false) => {
     const profit = r.totals.profitMinor - r.adMinor;
     return (
       <>
-        <td className={cell}>{r.totals.orders}</td>
+        <td className={`${cell} ${roomy}`}>{r.totals.orders}</td>
         <td className={cell}>{gbp(r.totals.takenMinor)}</td>
         <td className={`${cell} ${wide}`}>{gbp(r.adMinor)}</td>
         <td className={`${cell} ${wide}`}>{gbp(r.totals.takenMinor - r.totals.profitMinor)}</td>
@@ -118,9 +122,9 @@ function ProfitTable({
     <div className="card mt-4 overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line text-xs uppercase tracking-wider text-ink-soft">
-            <th className="px-3 py-3 text-left font-semibold sm:px-4">{first}</th>
-            <th className={head}>Orders</th>
+          <tr className="border-b border-line text-xs uppercase text-ink-soft sm:tracking-wider">
+            <th className={`${pad} text-left font-semibold`}>{first}</th>
+            <th className={`${head} ${roomy}`}>Orders</th>
             <th className={head}>Money in</th>
             <th className={`${head} ${wide}`}>Ads</th>
             <th className={`${head} ${wide}`}>Other costs</th>
@@ -132,7 +136,7 @@ function ProfitTable({
             const quiet = r.totals.orders === 0 && r.totals.profitMinor === 0 && r.adMinor === 0;
             return (
               <tr key={r.key} className={quiet ? "text-ink-soft" : "hover:bg-brand-tint/40"}>
-                <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                <td className={`${pad} whitespace-nowrap`}>
                   <Link href={r.href} className="font-medium text-brand hover:text-brand-deep">
                     {r.label}
                   </Link>
@@ -144,7 +148,7 @@ function ProfitTable({
         </tbody>
         <tfoot>
           <tr className="border-t border-line font-semibold text-brand-deep">
-            <td className="px-3 py-3 text-xs uppercase tracking-wider text-ink-soft sm:px-4">{total.label}</td>
+            <td className={`${pad} text-xs uppercase tracking-wider text-ink-soft`}>{total.label}</td>
             {figures(total)}
           </tr>
         </tfoot>
