@@ -203,7 +203,12 @@ export default function FunnelPage() {
         >
           <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-12">
             <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
-              <ProductMedia />
+              {/* `priority`: this photo is the largest thing in the landing
+                  view on a phone, so it is the page's LCP element. Without
+                  it next/image marks it loading="lazy" and the browser
+                  waits for layout before it even requests the file
+                  (Lighthouse, 22 Dec 2026: LCP 4.6s with the lazy image). */}
+              <ProductMedia priority />
             </div>
             <div
               id="buy"

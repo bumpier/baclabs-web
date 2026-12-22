@@ -91,7 +91,7 @@ export default function QualityPage() {
     <div className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
       <JsonLd data={pageBreadcrumbSchema("Quality and documentation", "/quality-and-documentation")} />
 
-      <h1 className="text-3xl sm:text-4xl">Quality and documentation</h1>
+      <h1 className="text-3xl sm:text-4xl">Bacteriostatic water quality and documentation</h1>
       <p className="measure mt-4 text-lg text-ink-soft">
         What is published for this product, what a certificate of analysis actually records, and
         what each test on one does and does not demonstrate. Read it before you ask a supplier for

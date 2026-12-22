@@ -80,11 +80,36 @@ export async function generateMetadata({
   const pack = packBySlug(slug);
   if (!pack) return {};
 
-  return pageMetadata({
+  const meta = pageMetadata({
     title: pack.metaTitle,
     description: pack.metaDescription,
     path: packPath(pack),
   });
+  // The per-vial price goes in the title, straight after the pack's name.
+  // Google's product snippet already prints the pack total under the result;
+  // the price of one vial is the figure a buyer compares shops on, and the
+  // snippet does not carry it. The pack pages drew over 1,100 impressions
+  // and three clicks between September and December 2026.
+  //
+  // Derived from the bundle, never typed, so re-pricing a tier moves its
+  // title too. `absolute` drops the " | BacLab" suffix: with the price the
+  // title already runs to 60-odd characters, and Google prints the site
+  // name above every result on its own.
+  const bundle = bundleForPack(pack);
+  const price =
+    bundle.vials === 1
+      ? formatMinor(bundle.priceMinor)
+      : `${formatMinor(metricsFor(bundle).perVialMinor)} a vial`;
+  const [lead, tail] = pack.metaTitle.split(" — ");
+  const title = tail
+    ? `${lead}, ${price} — ${tail.replace(/ vials$/, "")}`
+    : `${pack.metaTitle}, ${price}`;
+  return {
+    ...meta,
+    title: { absolute: title },
+    openGraph: { ...meta.openGraph, title: `${title} | ${brand.name}` },
+    twitter: { ...meta.twitter, title: `${title} | ${brand.name}` },
+  };
 }
 
 export default async function PackPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -125,6 +150,11 @@ export default async function PackPage({ params }: { params: Promise<{ slug: str
       sku: bundle.sku,
       price: (bundle.priceMinor / 100).toFixed(2),
       priceCurrency: "GBP",
+      // The date this price took effect, beside the date it is quoted until.
+      // Google asks for both ends of the period (Search Console raised
+      // "Missing field validFrom" on every pack page, 22 Dec 2026). It is
+      // the real date the prices last changed, never a build timestamp.
+      validFrom: PRICES_UPDATED,
       priceValidUntil: priceValidUntil(),
       url,
       itemCondition: "https://schema.org/NewCondition",
@@ -660,6 +690,18 @@ function RelatedSection({ pack }: { pack: PackPage }) {
           </span>
           <Link href="/faq" className="link">
             Questions
+          </Link>
+          <span aria-hidden="true" className="mx-2">
+            &middot;
+          </span>
+          <Link href="/delivery" className="link">
+            Delivery times and costs
+          </Link>
+          <span aria-hidden="true" className="mx-2">
+            &middot;
+          </span>
+          <Link href="/calculator" className="link">
+            Dilution calculator
           </Link>
         </p>
       </div>

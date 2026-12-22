@@ -31,7 +31,7 @@ const LOWEST_PER_VIAL = formatMinor(Math.min(...BUNDLES.map(perVialMinor)));
 // delivery" ranks ~4 with no title or description mentioning it (Search
 // Console, Sept–Dec 2026).
 const NEXT_DAY = nextDayOffered();
-const DESCRIPTION = `BAC water (bacteriostatic water) in a sealed multi-dose ${PRODUCT.size}, ${PRICE} — down to ${LOWEST_PER_VIAL} a vial in bulk. UK stock${
+const DESCRIPTION = `BAC water (bacteriostatic water) in a sealed ${PRODUCT.size}, ${PRICE} — down to ${LOWEST_PER_VIAL} a vial in bulk. UK stock${
   NEXT_DAY ? ", next day delivery" : ""
 }, for laboratory and research use.`;
 
@@ -39,7 +39,12 @@ const DESCRIPTION = `BAC water (bacteriostatic water) in a sealed multi-dose ${P
 // #1 result for both "bac water uk" and "bacteriostatic water uk" leads with
 // it, Dec 2026); the full name follows for the long form. The price is ours
 // alone, and is the CTR hook.
-const TITLE = `BAC Water UK | ${PRODUCT.name} ${PRODUCT.size}, ${PRICE}${NEXT_DAY ? ", Next Day" : ""}`;
+//
+// "Next Day" sits beside the lead rather than at the end: with the brand
+// suffix the title runs to 71 characters, and Google cuts a title from the
+// right. In this order the part it drops is " | BacLab", which it prints
+// above the result anyway, and not the delivery claim people search for.
+const TITLE = `BAC Water UK${NEXT_DAY ? ", Next Day" : ""} | ${PRODUCT.name} ${PRODUCT.size}, ${PRICE}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

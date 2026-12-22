@@ -29,11 +29,15 @@ function anchor(heading: string): string {
 
 export function LegalPage({
   title,
+  heading,
   path,
   intro,
   sections,
 }: {
+  /** The page's short name: the breadcrumb label, and the h1 unless `heading` is given. */
   title: string;
+  /** The h1, where it should say more than the short name does. */
+  heading?: string;
   /** Canonical path of the page, e.g. "/returns". Feeds the breadcrumb data. */
   path: string;
   intro?: string;
@@ -44,7 +48,7 @@ export function LegalPage({
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
       <JsonLd data={breadcrumbSchema(title, path)} />
-      <h1 className="text-3xl">{title}</h1>
+      <h1 className="text-3xl">{heading ?? title}</h1>
       {intro ? <p className="measure mt-3 text-base text-ink-soft">{intro}</p> : null}
       <p className="mt-3 text-sm text-ink-soft">
         Last updated {LEGAL_LAST_UPDATED}. These terms are between you and{" "}

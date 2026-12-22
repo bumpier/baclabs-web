@@ -121,7 +121,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // of those paths, including the hub entries that come from LEARN_LINKS.
   const live = isBlogMigrated() ? paths.filter((e) => !isMigratedPath(String(e.url))) : paths;
 
-  const home: MetadataRoute.Sitemap = [{ url: site, changeFrequency: "weekly", priority: 1 }];
+  // The home page prints every price, so it last changed when they did: the
+  // same real date its WebPage structured data gives as dateModified.
+  const home: MetadataRoute.Sitemap = [
+    { url: site, lastModified: PRICES_UPDATED, changeFrequency: "weekly", priority: 1 },
+  ];
 
   const legal: MetadataRoute.Sitemap = LEGAL_LINKS.map((l) => ({
     url: `${site}${l.href}`,

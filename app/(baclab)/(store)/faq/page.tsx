@@ -21,7 +21,7 @@ export default function FaqPage() {
       <JsonLd data={pageBreadcrumbSchema("FAQ", "/faq")} />
       <JsonLd data={faqPageSchema(FAQ_ALL)} />
 
-      <h1 className="text-3xl sm:text-4xl">Questions and answers</h1>
+      <h1 className="text-3xl sm:text-4xl">BAC water questions and answers</h1>
       <p className="measure mt-3 text-base text-ink-soft">
         Everything we are asked about the product and about ordering it, in one place. If yours is
         not here,{" "}

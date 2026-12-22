@@ -14,13 +14,16 @@ import {
 import { formatCutoffHour } from "@/lib/delivery-date";
 import { DAMAGE_REPORT_DAYS } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo";
+import { deliveryCostSentence } from "@/lib/buying-answers";
 
 export const metadata: Metadata = pageMetadata({
   // "bac water next day delivery" is a real buyer search (Search Console,
   // Sept–Dec 2026). Named only while checkout can sell next day.
   title: nextDayOffered() ? "BAC water delivery — UK next day and tracked" : "BAC water delivery — UK tracked",
-  description:
-    "Where BacLab delivers, what delivery costs, when orders are dispatched and how long they take to arrive.",
+  // The prices themselves, from config: the old description said the page
+  // covers "what delivery costs" without saying what it costs, which is the
+  // one thing a searcher wants from the result.
+  description: `BAC water delivery from UK stock. ${deliveryCostSentence()}`,
   path: "/delivery",
 });
 
@@ -205,6 +208,7 @@ export default function DeliveryPage() {
     <LegalPage
       path="/delivery"
       title="Delivery"
+      heading="BAC water delivery in the UK"
       intro="Where we deliver, what it costs, when your order leaves us and how long it takes to arrive."
       sections={sections}
     />

@@ -70,8 +70,13 @@ export function returnPolicySchema(brandId: string = DEFAULT_BRAND): Record<stri
     returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
     merchantReturnDays: RETURNS.windowDays,
     returnMethod: "https://schema.org/ReturnByMail",
+    // ReturnFeesCustomerResponsibility, not ReturnShippingFees: the customer
+    // posts the goods back at their own cost (/returns). ReturnShippingFees
+    // means a fee WE charge, and Google then asks for its amount in
+    // returnShippingFeesAmount, which is the warning Search Console raised
+    // on every pack page (22 Dec 2026).
     returnFees: RETURNS.customerPaysReturn
-      ? "https://schema.org/ReturnShippingFees"
+      ? "https://schema.org/ReturnFeesCustomerResponsibility"
       : "https://schema.org/FreeReturn",
     refundType: "https://schema.org/FullRefund",
     merchantReturnLink: `${schemaSite(brandId).origin}${RETURNS.path}`,

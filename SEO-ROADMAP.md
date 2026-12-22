@@ -1,0 +1,35 @@
+# SEO roadmap: baclab.co.uk
+
+## On deploy day
+
+1. Deploy, then run `npm run seo:audit -- --url https://baclab.co.uk`.
+2. Run `npm run indexnow` to tell Bing about the changes.
+3. In Search Console, request indexing for the home page, /calculator, /about and the pack pages.
+4. In Search Console, press "Validate fix" on the two Merchant listing warnings.
+
+## First 30 days
+
+- Finish Merchant Center using the registered address.
+- Decide on the "Cheapest price in the UK" and "30% off" claims.
+- Send over the certificate of analysis, batch number and manufacturer name so they can be published.
+- Set up Bing Webmaster Tools.
+- In Cloudflare, send http://www.baclab.co.uk straight to https://baclab.co.uk.
+
+## 30 to 90 days
+
+- Compare Search Console with the table in SEO-AUDIT.md. Look at the calculator's click rate and at which page Google shows for "bacteriostatic water uk".
+- If several pages still compete for that search, point more internal links at the home page and make the bulk page more clearly about wholesale. Do not delete pages.
+- Add product photos and start collecting product reviews.
+- Add shop links to the most-read blog guides.
+
+## 90 days onward
+
+- Approach labs, suppliers and university resource pages about the calculator and safety data sheet, which are the most linkable pages.
+- Add another tool or page only when Search Console shows demand for it.
+
+## Before every release
+
+    npm run build
+    npm run seo:audit
+
+The audit fails on broken links, missing or duplicate titles, wrong canonicals, blocked pages, invalid structured data, feed prices that differ from the page, and wording that breaks the content rules. Add `--strict` to fail on warnings too.

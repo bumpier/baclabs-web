@@ -82,6 +82,15 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
         q: "Is BAC water just saline?",
         a: "No. Saline is a salt solution. BAC water is sterile water with a bacteriostatic preservative and no added salt, so the two are different products and are labelled separately.",
       },
+      // Search Console, Sept to Dec 2026: the home page is shown for "bac
+      // water 2ml", "bacteriostatic water 2ml vials", "30 ml bacteriostatic
+      // water" and "bac water 50ml", sizes this shop does not sell. The honest
+      // answer is the useful one: one size, and how many vials make the
+      // volume asked for.
+      {
+        q: "What sizes of bacteriostatic water do you sell?",
+        a: `One size: a sealed ${PRODUCT.size}. We do not sell 2ml, 3ml, 30ml or 50ml vials or ampoules. For a larger volume, order more vials: three are ${VIAL_ML * 3}ml in total, five are ${VIAL_ML * 5}ml and ten are ${VIAL_ML * 10}ml, and the price per vial falls with every larger pack.`,
+      },
       {
         q: "What does bacteriostatic water look like?",
         a: `${FACTS.appearance}. If a vial is cloudy, discoloured or contains particles it should not be used, whatever the date.`,
@@ -141,6 +150,14 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       {
         q: "How do I order?",
         a: `Choose a pack size on the product page and go to checkout. You can order up to ${MAX_QUANTITY} of any pack in one order.`,
+      },
+      // "bac water near me", "can you buy bac water in stores", "where can i
+      // buy bacteriostatic water locally" (Search Console, Sept to Dec 2026).
+      // We answer for this shop only: what other retailers stock is theirs
+      // to say.
+      {
+        q: "Can I buy BAC water in a shop, or only online?",
+        a: `${brand.name} sells online only. There is no shop counter or collection point, and every order is posted from UK stock to a UK address. You do not need to find a local stockist: an order placed here is delivered to your door.`,
       },
       {
         q: "How do I pay, and is it secure?",

@@ -35,7 +35,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
       <JsonLd data={breadcrumbSchema("Contact", "/contact")} />
-      <h1 className="text-3xl">Contact</h1>
+      <h1 className="text-3xl">Contact {brand.name}</h1>
       <p className="measure mt-3 text-base text-ink-soft">
         Questions about an order, delivery or a return, complaints, product questions before you
         buy, and wholesale enquiries. Send us a message here, or email{" "}

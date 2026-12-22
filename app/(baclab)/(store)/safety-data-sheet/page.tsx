@@ -66,7 +66,7 @@ export default function SafetyDataSheetPage() {
           Guides
         </Link>
       </nav>
-      <h1 className="mt-4 text-3xl sm:text-4xl">Safety data sheet</h1>
+      <h1 className="mt-4 text-3xl sm:text-4xl">Bacteriostatic water safety data sheet (SDS)</h1>
       <p className="measure mt-3 text-base text-ink-soft">
         {PRODUCT.name}, {VIAL_ML} mL. {PRODUCT.composition} Sixteen sections in the UK REACH
         format. Revision {SDS_VERSION}, {SDS_REVISION}.

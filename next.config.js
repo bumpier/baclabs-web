@@ -175,9 +175,12 @@ const nextConfig = {
       { source: "/guides/benzyl-alcohol-in-bacteriostatic-water", destination: "/guides/what-is-bacteriostatic-water", permanent: true },
       // Guide retired 1 Dec 2026. The WordPress copy is redirected at Cloudflare.
       { source: "/guides/is-bacteriostatic-water-a-medicine-uk", destination: "/guides/what-is-bacteriostatic-water", permanent: true },
-      // There is no /delivery page — the delivery terms sit in the trust bar
-      // and purchase block on the home page, so that is where /shipping goes.
-      { source: "/shipping", destination: "/", permanent: true },
+      // /delivery is the page that answers what /shipping asks.
+      { source: "/shipping", destination: "/delivery", permanent: true },
+      // The icon is app/icon.svg, named in every page's <head>, but feed
+      // readers, link previews and some crawlers ask for /favicon.ico
+      // without reading the page. It was a 404; the PNG icon answers it.
+      { source: "/favicon.ico", destination: "/apple-icon", permanent: false },
     ];
     // Each brand's www host to its apex, for a brand that lists both.
     const brandWww = Object.values(BRAND_HOSTS).flatMap((list) =>

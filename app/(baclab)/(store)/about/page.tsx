@@ -14,7 +14,7 @@ export const dynamic = "force-static";
 
 export const metadata: Metadata = pageMetadata({
   title: `About ${brand.name} — UK BAC water supplier`,
-  description: `Who ${brand.name} is: a UK online shop selling one product, BAC water (bacteriostatic water) in sealed ${PRODUCT.size}s, from UK stock. Company details, how orders are handled and how to reach us.`,
+  description: `Who ${brand.name} is: a UK online shop selling BAC water (bacteriostatic water) in sealed ${PRODUCT.size}s from UK stock. Company details and how to reach us.`,
   path: "/about",
 });
 

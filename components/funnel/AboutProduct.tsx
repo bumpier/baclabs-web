@@ -44,6 +44,10 @@ export function AboutProduct() {
         <Link href={contentHref("/guides/bacteriostatic-water-vs-sterile-water")} className="link">
           How it compares with sterile water and saline
         </Link>
+        {" · "}
+        <Link href="/calculator" className="link">
+          Dilution and concentration calculator
+        </Link>
       </p>
     </div>
   );
