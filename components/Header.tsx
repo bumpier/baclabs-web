@@ -45,7 +45,7 @@ const NAV = [
  * Neither reveal changes layout: both boxes are always reserved, so nothing
  * shifts and nothing blocks a click mid-transition.
  */
-export function Header({ guidesHref }: { guidesHref: string }) {
+export function Header({ guidesHref, buyHref = "/#buy" }: { guidesHref: string; buyHref?: string }) {
   const revealed = useHeroCtaPassed();
   // Required, not defaulted: a forgotten prop would quietly send every
   // visitor through a 301 instead of straight to the guides.
@@ -111,7 +111,7 @@ export function Header({ guidesHref }: { guidesHref: string }) {
 
         <div className="flex items-center gap-2">
           <a
-            href="/#buy"
+            href={buyHref}
             className="btn-cta reveal-cta hidden !min-h-[44px] !w-auto !px-5 !text-sm sm:inline-flex"
             data-shown={revealed ? "true" : "false"}
             // Hidden from assistive tech and from tab order until it is actually
@@ -168,7 +168,7 @@ export function Header({ guidesHref }: { guidesHref: string }) {
             </ul>
             <div className="shell-wide py-4">
               <a
-                href="/#buy"
+                href={buyHref}
                 onClick={() => close(false)}
                 tabIndex={open ? undefined : -1}
                 className="btn-cta sm:max-w-xs"
