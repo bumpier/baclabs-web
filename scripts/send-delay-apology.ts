@@ -46,7 +46,7 @@ const SOLD = ["paid", "packed", "shipped", "delivered"];
 /** The deadline the email gives. */
 const CHASE_AFTER = "Monday 19 October";
 /** Shown on the live site; the contact-form inbox (Cloudflare Email Routing). */
-const CONTACT = brand.contact.email || "contact@baclab.co.uk";
+const CONTACT = brand.contact.email || "hello@baclab.co.uk";
 /** Resend allows 2 requests a second by default. */
 const GAP_MS = 600;
 

@@ -89,7 +89,7 @@ export const brand = {
      * `email` above, which also feeds the footer, the home page and the
      * structured data: this one is meant for those two pages only.
      */
-    published: "contact@baclab.co.uk",
+    published: "hello@baclab.co.uk",
     // A customer service number, as you want it printed ("020 7946 0000").
     // Shown in the footer, on /contact and in the structured data. Leave ""
     // to omit it everywhere. Google's advertiser and Merchant Center checks
