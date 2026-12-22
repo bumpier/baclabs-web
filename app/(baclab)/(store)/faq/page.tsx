@@ -10,7 +10,7 @@ import { faqPageSchema, pageBreadcrumbSchema } from "@/lib/guide-seo";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Bacteriostatic water FAQ",
+  title: "BAC water FAQ — bacteriostatic water questions",
   description: "Every question we are asked about bacteriostatic water: what it is, storage and shelf life, ordering, delivery, bulk packs and returns. Straight answers.",
   path: "/faq",
 });

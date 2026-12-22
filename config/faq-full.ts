@@ -75,6 +75,17 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
         q: "Is bac water the same thing as bacteriostatic water?",
         a: "Yes. Bac water, bacteriostatic mixing water and mixing water are all names for the same thing: sterile water with a bacteriostatic preservative.",
       },
+      // The two "People also ask" questions Google shows for "bac water uk"
+      // and "bacteriostatic water uk" (22 Dec 2026) that this page did not
+      // already answer. Buyer questions only: no usage or clinical framing.
+      {
+        q: "Can you buy bacteriostatic water in the UK?",
+        a: `Yes. ${brand.name} sells BAC water in sealed ${PRODUCT.size}s from UK stock, from a single vial up to packs of ${Math.max(...BUNDLES.map((b) => b.vials))}, as a laboratory and research diluent.`,
+      },
+      {
+        q: "Is BAC water just saline?",
+        a: "No. Saline is a salt solution. BAC water is sterile water with a bacteriostatic preservative and no added salt, so the two are different products and are labelled separately.",
+      },
       {
         q: "What does bacteriostatic water look like?",
         a: `${FACTS.appearance}. If a vial is cloudy, discoloured or contains particles it should not be used, whatever the date.`,

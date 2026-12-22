@@ -71,7 +71,7 @@ const NEXT_DAY_OVER_MINOR =
     : undefined;
 
 export const metadata: Metadata = pageMetadata({
-  title: "Bulk bacteriostatic water UK",
+  title: "Bulk BAC water UK — bacteriostatic water in bulk",
   description: `Bulk and wholesale ${PRODUCT.size}s of bacteriostatic water, ${formatMinor(
     CHEAPEST.priceMinor
   )} for ${CHEAPEST.vials} vials — ${formatMinor(
