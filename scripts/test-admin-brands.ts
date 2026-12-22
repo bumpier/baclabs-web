@@ -238,19 +238,29 @@ async function main() {
   // ── CSVs: the old columns, unchanged and in order, then brand.
   const OLD_PERIOD = "period,from,to,orders,vials,welcome_vials,gift_vials,order_value,delivery,taken,discounts,vat,postage,postage_cancelled_orders,packages,fulfilment,after_shipping_costs,cancelled_orders,cancelled_value";
   const OLD_ORDER = "order_id,kind,paid_at,day,status,customer_name,customer_email,customer,pack,vials,welcome_vials,gift_vials,delivery_option,order_value,delivery,taken,discount,vat,postage,postage_status,packages,fulfilment,after_shipping_costs";
-  check("period CSV keeps its columns, then brand", PERIOD_CSV_HEADER.join(",") === `${OLD_PERIOD},brand`);
-  check("order CSV keeps its columns, then brand, then the payment provider", ORDER_CSV_HEADER.join(",") === `${OLD_ORDER},brand,payment_provider`);
+  const NEW_COSTS = "product_cost,packaging,profit_before_ads";
+  check("period CSV keeps its columns, then brand, then the product costs", PERIOD_CSV_HEADER.join(",") === `${OLD_PERIOD},brand,${NEW_COSTS}`);
+  check(
+    "order CSV keeps its columns, then brand, the payment provider, the product costs",
+    ORDER_CSV_HEADER.join(",") === `${OLD_ORDER},brand,payment_provider,${NEW_COSTS}`
+  );
+  const orderCol = (name: (typeof ORDER_CSV_HEADER)[number]) => ORDER_CSV_HEADER.indexOf(name);
+  const periodCol = (name: (typeof PERIOD_CSV_HEADER)[number]) => PERIOD_CSV_HEADER.indexOf(name);
   const line = orderCsvLine(rows[1]!);
   check("an order line has a cell per column", line.length === ORDER_CSV_HEADER.length);
-  check("an order line ends with its brand and provider", line[line.length - 2] === TEST_BRAND_ID && line[line.length - 1] === "" && line[0] === "f1");
-  check("an order line names its provider", orderCsvLine({ ...rows[1]!, provider: "paypal" }).at(-1) === "paypal");
+  check("an order line names its brand and provider", line[orderCol("brand")] === TEST_BRAND_ID && line[orderCol("payment_provider")] === "" && line[0] === "f1");
+  check("an order line names its provider", orderCsvLine({ ...rows[1]!, provider: "paypal" })[orderCol("payment_provider")] === "paypal");
+  check(
+    "an order line ends with its product cost, packaging and profit before ads",
+    line.slice(-3).join() === [rows[1]!.productMinor, rows[1]!.packagingMinor, rows[1]!.profitMinor].map((m) => (m / 100).toFixed(2)).join()
+  );
   const buckets = bucket(rows, "2026-10-06", "2026-10-06", "day");
   const pLine = periodCsvLine(buckets[0]!, "all");
   check("a period line has a cell per column", pLine.length === PERIOD_CSV_HEADER.length);
-  check("a period line ends with the scope", pLine[pLine.length - 1] === "all" && periodCsvLine(buckets[0]!, TEST_BRAND_ID).at(-1) === TEST_BRAND_ID);
+  check("a period line names the scope", pLine[periodCol("brand")] === "all" && periodCsvLine(buckets[0]!, TEST_BRAND_ID)[periodCol("brand")] === TEST_BRAND_ID);
   const csv = toCsv(ORDER_CSV_HEADER, [line]);
-  check("the CSV header row ends with brand and payment_provider", csv.split("\r\n")[0]!.endsWith(",brand,payment_provider"));
-  check("the CSV data row ends with the quoted brand and provider", csv.split("\r\n")[1]!.endsWith(`,"${TEST_BRAND_ID}",""`));
+  check("the CSV header row ends with the newest columns", csv.split("\r\n")[0]!.endsWith(`,brand,payment_provider,${NEW_COSTS}`));
+  check("the CSV data row quotes the brand and provider", csv.split("\r\n")[1]!.includes(`,"${TEST_BRAND_ID}","",`));
   check("CSV cells still defuse formulas", csvCell("=SUM(A1)") === `"'=SUM(A1)"` && csvCell("-3.10") === `"-3.10"`);
 
   // ── Packing: brand by brand, oldest first within each, each slip in its order's brand.

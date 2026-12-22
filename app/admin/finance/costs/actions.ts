@@ -15,7 +15,7 @@ function revalidateFinance() {
 
 async function saveRate(kind: CostKind, key: string, formData: FormData): Promise<FormState> {
   const amountMinor = parsePounds(String(formData.get("amount") ?? ""));
-  if (amountMinor === null) return { error: "Enter a price in pounds, e.g. 3.10" };
+  if (amountMinor === null) return { error: "Enter a price in pounds, e.g. 3.10, or 0.25 for 25p" };
   const rawFrom = String(formData.get("from") ?? "").trim();
   const effectiveFrom = rawFrom ? parseDayKey(rawFrom) : FROM_THE_START;
   if (!effectiveFrom) return { error: "That date is not a real day" };
@@ -35,6 +35,16 @@ async function saveRate(kind: CostKind, key: string, formData: FormData): Promis
         ? "Saved. It applies to every order, back to the first."
         : `Saved. It applies to orders from ${effectiveFrom}; earlier days keep the price before it.`,
   };
+}
+
+export async function saveProductRateAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdminRole("ADMIN");
+  return saveRate("product", "", formData);
+}
+
+export async function savePackagingRateAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdminRole("ADMIN");
+  return saveRate("packaging", "", formData);
 }
 
 export async function saveFulfilmentRateAction(_prev: FormState, formData: FormData): Promise<FormState> {

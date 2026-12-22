@@ -1,5 +1,6 @@
 /**
- * What the shop pays to send an order out, by date, for /admin/finance.
+ * What the shop pays for each order, by date, for /admin/finance: the vials
+ * in it, the box it goes in, the fulfilment fee and the postage.
  *
  * Every price has the day it took effect, so typing in a new one never
  * rewrites the days before it: a cost is priced by the latest rate taking
@@ -8,11 +9,17 @@
  * be tested on their own (scripts/test-finance.ts).
  */
 
-export type CostKind = "fulfilment" | "postage";
+/**
+ *  - "product":    one vial, from the supplier.
+ *  - "packaging":  the box and packing for one package.
+ *  - "fulfilment": per package, to the fulfilment company.
+ *  - "postage":    per label, keyed by SmartTrack service code.
+ */
+export type CostKind = "product" | "packaging" | "fulfilment" | "postage";
 
 export interface Rate {
   kind: string;
-  /** postage: the SmartTrack service code. "" for fulfilment. */
+  /** postage: the SmartTrack service code. "" for every other kind. */
   key: string;
   amountMinor: number;
   /** A UK day, "2026-10-01". */
@@ -27,6 +34,9 @@ export const FROM_THE_START = "1970-01-01";
  * Postage has no default — a missing price is shown as missing, not guessed.
  */
 export const DEFAULT_FULFILMENT_MINOR = 100;
+
+/** What one vial costs from the supplier until a price is typed in: 25p. */
+export const DEFAULT_PRODUCT_MINOR = 25;
 
 /** The UK standard rate, which everything the shop sells is assumed to carry. */
 export const VAT_RATE_PERCENT = 20;
@@ -44,6 +54,16 @@ export function rateOn(rates: readonly Rate[], kind: CostKind, key: string, day:
 /** The fulfilment charge per package on `day`. */
 export function fulfilmentRateOn(rates: readonly Rate[], day: string): number {
   return rateOn(rates, "fulfilment", "", day) ?? DEFAULT_FULFILMENT_MINOR;
+}
+
+/** What one vial cost on `day`. */
+export function productRateOn(rates: readonly Rate[], day: string): number {
+  return rateOn(rates, "product", "", day) ?? DEFAULT_PRODUCT_MINOR;
+}
+
+/** The packaging for one package on `day`: nothing until a price is typed in. */
+export function packagingRateOn(rates: readonly Rate[], day: string): number {
+  return rateOn(rates, "packaging", "", day) ?? 0;
 }
 
 /** Whether a sale on `day` carries VAT. `registeredFrom` "" or null = not registered. */

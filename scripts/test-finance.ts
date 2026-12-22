@@ -26,7 +26,7 @@ import {
   spreadEntry,
   type AdSpendEntry,
 } from "@/lib/finance/ad-spend";
-import { DEFAULT_FULFILMENT_MINOR, parsePounds, rateOn, vatInside, type Rate } from "@/lib/finance/rates";
+import { DEFAULT_FULFILMENT_MINOR, DEFAULT_PRODUCT_MINOR, parsePounds, rateOn, vatInside, type Rate } from "@/lib/finance/rates";
 import { dayKeysBetween, daysInRange, formatMonth, monthKey, shopRangeBounds, weekKey } from "@/lib/saleTime";
 
 let failures = 0;
@@ -104,6 +104,41 @@ check(
   String(plain.afterCostsMinor)
 );
 check("no discount when charged in full", plain.discountMinor === 0);
+check("vials cost 25p each until a price is saved", DEFAULT_PRODUCT_MINOR === 25 && plain.productMinor === 5 * 25);
+check("packaging costs nothing until a price is saved", plain.packagingMinor === 0);
+check(
+  "profit before ads is after shipping costs less the vials and the packaging",
+  plain.profitMinor === plain.afterCostsMinor - 125,
+  String(plain.profitMinor)
+);
+{
+  const costed = ctx({
+    rates: [
+      ...rates,
+      { kind: "product", key: "", amountMinor: 30, effectiveFrom: "2026-10-06" },
+      { kind: "product", key: "", amountMinor: 99, effectiveFrom: "2026-10-07" },
+      { kind: "packaging", key: "", amountMinor: 45, effectiveFrom: "1970-01-01" },
+    ],
+  });
+  const row = ledgerRow(order(), costed);
+  check("a saved vial price applies from its day, not before", row.productMinor === 5 * 30, String(row.productMinor));
+  check("packaging is charged per package", row.packagingMinor === 45);
+  check("profit takes both off", row.profitMinor === 2589 - 330 - 120 - 150 - 45, String(row.profitMinor));
+  const free = ledgerRow(
+    order({ items: JSON.stringify([{ qty: 5, bundleId: "five" }, { qty: 1, welcome: true }, { qty: 2, gift: true }]) }),
+    costed
+  );
+  check("free vials cost the same as sold ones", free.productMinor === 8 * 30, String(free.productMinor));
+  const gone = ledgerRow(order({ status: "cancelled" }), costed);
+  check("a cancelled order costs no vials or packaging", gone.productMinor === 0 && gone.packagingMinor === 0);
+  check("…and loses only its postage", gone.profitMinor === -330 && gone.afterCostsMinor === -330);
+  const sum = summarise([row, free, gone]);
+  check(
+    "totals add the product costs up, cancelled postage off the profit",
+    sum.productMinor === 13 * 30 && sum.packagingMinor === 90 && sum.profitMinor === row.profitMinor + free.profitMinor - 330,
+    JSON.stringify([sum.productMinor, sum.packagingMinor, sum.profitMinor])
+  );
+}
 check("vials and the pack are read from the items", plain.vials === 5 && plain.welcomeVials === 0 && plain.pack === "five");
 check("the customer's first order is new", plain.customer === "new");
 

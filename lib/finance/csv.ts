@@ -6,7 +6,8 @@ import { formatSaleDateTime } from "@/lib/saleTime";
  * The finance CSVs behind /admin/finance/export: one row per day/week/month
  * (period) or one row per order (order). Columns are only ever added at the
  * end, so a spreadsheet built on an older export keeps its columns: `brand`
- * came last when brands arrived, then the order's `payment_provider`.
+ * came last when brands arrived, then the order's `payment_provider`, then
+ * the product and packaging costs with the profit before ads.
  */
 
 /**
@@ -43,6 +44,9 @@ export const PERIOD_CSV_HEADER = [
   "cancelled_value",
   // The brand scope the totals cover: "all" or one brand id.
   "brand",
+  "product_cost",
+  "packaging",
+  "profit_before_ads",
 ] as const;
 
 export function periodCsvLine(b: Bucket, brand: BrandScope): string[] {
@@ -68,6 +72,9 @@ export function periodCsvLine(b: Bucket, brand: BrandScope): string[] {
     String(t.cancelledOrders),
     money(t.cancelledMinor),
     brand,
+    money(t.productMinor),
+    money(t.packagingMinor),
+    money(t.profitMinor),
   ];
 }
 
@@ -99,6 +106,9 @@ export const ORDER_CSV_HEADER = [
   "brand",
   // Who took the payment: "stripe", the crypto gateway or "paypal".
   "payment_provider",
+  "product_cost",
+  "packaging",
+  "profit_before_ads",
 ] as const;
 
 export function orderCsvLine(r: LedgerRow): string[] {
@@ -129,6 +139,9 @@ export function orderCsvLine(r: LedgerRow): string[] {
     money(r.afterCostsMinor),
     r.brand,
     r.provider,
+    money(r.productMinor),
+    money(r.packagingMinor),
+    money(r.profitMinor),
   ];
 }
 

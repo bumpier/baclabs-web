@@ -3,40 +3,51 @@ import type { CostRate } from "@prisma/client";
 import { requireAdminRole } from "@/lib/adminAuth";
 import { prisma } from "@/lib/db";
 import { vatRegisteredFrom } from "@/lib/finance/query";
-import { DEFAULT_FULFILMENT_MINOR, FROM_THE_START, VAT_RATE_PERCENT, rateOn } from "@/lib/finance/rates";
+import {
+  DEFAULT_FULFILMENT_MINOR,
+  DEFAULT_PRODUCT_MINOR,
+  FROM_THE_START,
+  VAT_RATE_PERCENT,
+  rateOn,
+} from "@/lib/finance/rates";
 import { shopDayKey } from "@/lib/saleTime";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { gbp, shortDay } from "@/components/admin/finance/parts";
 import {
   deleteCostRateAction,
   saveFulfilmentRateAction,
+  savePackagingRateAction,
   savePostageRateAction,
+  saveProductRateAction,
   saveVatAction,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
 
+/** A small price the way it is said: "25p", "£1.20". */
+const price = (minor: number) => (minor < 100 ? `${minor}p` : gbp(minor));
+
 const fromLabel = (day: string) => (day === FROM_THE_START ? "from the start" : `from ${shortDay(day)}`);
 
-function RateFields({ idPrefix }: { idPrefix: string }) {
+function RateFields({ idPrefix, placeholder = "1.00" }: { idPrefix: string; placeholder?: string }) {
   return (
     <>
       <div>
         <label htmlFor={`${idPrefix}-amount`} className="label">
-          Price (£)
+          New price (£)
         </label>
         <input
           id={`${idPrefix}-amount`}
           name="amount"
           inputMode="decimal"
-          placeholder="1.00"
+          placeholder={placeholder}
           required
           className="field w-28"
         />
       </div>
       <div>
         <label htmlFor={`${idPrefix}-from`} className="label">
-          From (blank = always)
+          Starting from (blank = always)
         </label>
         <input id={`${idPrefix}-from`} name="from" type="date" className="field" />
       </div>
@@ -52,7 +63,7 @@ function History({ rates, today }: { rates: CostRate[]; today: string }) {
       {rates.map((r) => (
         <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="tabular-nums">
-            {gbp(r.amountMinor)} {fromLabel(r.effectiveFrom)}
+            {price(r.amountMinor)} {fromLabel(r.effectiveFrom)}
             {r.effectiveFrom > today && <span className="ml-1 text-ink-soft">(not yet)</span>}
           </span>
           <ActionForm
@@ -60,13 +71,68 @@ function History({ rates, today }: { rates: CostRate[]; today: string }) {
             submitLabel="Remove"
             className="flex items-center gap-2"
             submitClassName="text-xs font-semibold text-red-600 hover:text-red-700"
-            confirm={`Remove ${gbp(r.amountMinor)} ${fromLabel(r.effectiveFrom)}? Days it covered go back to the price before it.`}
+            confirm={`Remove ${price(r.amountMinor)} ${fromLabel(r.effectiveFrom)}? Days it covered go back to the price before it.`}
           >
             <input type="hidden" name="id" value={r.id} />
           </ActionForm>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** One price paid per vial or per parcel: what it is now, what it has been, and a box for a new one. */
+function UnitCost({
+  id,
+  title,
+  about,
+  unit,
+  now,
+  fallback,
+  rates,
+  today,
+  action,
+  placeholder,
+}: {
+  id: string;
+  title: string;
+  about: string;
+  unit: string;
+  /** The saved price in force today, or null when none is. */
+  now: number | null;
+  /** What is used while nothing is saved, or null when that is nothing at all. */
+  fallback: number | null;
+  rates: CostRate[];
+  today: string;
+  action: Parameters<typeof ActionForm>[0]["action"];
+  placeholder: string;
+}) {
+  const shown = now ?? fallback;
+  return (
+    <section className="card mt-4 p-6">
+      <h2 className="font-display text-lg font-medium text-brand-deep">{title}</h2>
+      <p className="mt-1 text-sm text-ink-soft">{about}</p>
+      {shown === null ? (
+        <p className="mt-4 text-sm font-semibold text-red-600">No price set, so none is taken off the profit.</p>
+      ) : (
+        <p className="mt-4 font-display text-2xl font-medium text-brand-deep">
+          {price(shown)}{" "}
+          <span className="font-sans text-sm text-ink-soft">
+            {unit}
+            {now === null ? " (the starting price; none saved yet)" : ""}
+          </span>
+        </p>
+      )}
+      <History rates={rates} today={today} />
+      <ActionForm
+        action={action}
+        submitLabel="Save price"
+        submitClassName="btn-secondary"
+        className="mt-5 flex flex-wrap items-end gap-3"
+      >
+        <RateFields idPrefix={id} placeholder={placeholder} />
+      </ActionForm>
+    </section>
   );
 }
 
@@ -86,8 +152,7 @@ export default async function AdminCostsPage() {
     vatRegisteredFrom(),
   ]);
 
-  const fulfilment = rates.filter((r) => r.kind === "fulfilment");
-  const fulfilmentNow = rateOn(rates, "fulfilment", "", today);
+  const ofKind = (kind: string) => rates.filter((r) => r.kind === kind);
   const labelCount = new Map<string, number>();
   for (const l of labelled) labelCount.set(l.serviceCode, (labelCount.get(l.serviceCode) ?? 0) + l._count._all);
 
@@ -112,42 +177,70 @@ export default async function AdminCostsPage() {
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <p className="eyebrow">Finance</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-3xl font-medium tracking-tight text-brand-deep">Costs</h1>
+        <h1 className="font-display text-3xl font-medium tracking-tight text-brand-deep">What things cost</h1>
         <Link href="/admin/finance" className="btn-secondary">
           ← Finance
         </Link>
       </div>
-      <p className="mt-4 max-w-3xl text-sm text-ink-soft">
-        What it costs to send an order out. Each price has the day it starts, so a new price changes the days from
-        then on and leaves earlier ones alone. Enter what you pay{vatFrom ? ", less any VAT you reclaim" : ""}.
-      </p>
+      <div className="mt-4 max-w-3xl space-y-2 text-sm text-ink-soft">
+        <p>
+          Type in what you pay for each thing. The Finance page takes these off the money coming in to work out the
+          profit. Ad spend is typed in on the{" "}
+          <Link href="/admin/finance#ads" className="link">
+            Finance page
+          </Link>
+          .
+        </p>
+        <p>
+          To change a price for every order, leave the date empty. If your supplier put the price up, pick the day the
+          new price started and earlier days keep the old one. For pence, type 0.25 for 25p.
+          {vatFrom ? " Enter prices less any VAT you reclaim." : ""}
+        </p>
+      </div>
 
-      <section className="card mt-8 p-6">
-        <h2 className="font-display text-lg font-medium text-brand-deep">Fulfilment fee</h2>
-        <p className="mt-1 text-sm text-ink-soft">
-          Charged per package. An order with two labels is two packages; a cancelled order is none.
-        </p>
-        <p className="mt-4 font-display text-2xl font-medium text-brand-deep">
-          {gbp(fulfilmentNow ?? DEFAULT_FULFILMENT_MINOR)}{" "}
-          <span className="font-sans text-sm text-ink-soft">
-            per package{fulfilmentNow === null ? " (the default; no price saved)" : ""}
-          </span>
-        </p>
-        <History rates={fulfilment} today={today} />
-        <ActionForm
+      <div className="mt-4">
+        <UnitCost
+          id="product"
+          title="Vials"
+          about="What one vial costs you from the supplier. Counted on every vial sent, free ones included."
+          unit="a vial"
+          now={rateOn(rates, "product", "", today)}
+          fallback={DEFAULT_PRODUCT_MINOR}
+          rates={ofKind("product")}
+          today={today}
+          action={saveProductRateAction}
+          placeholder="0.25"
+        />
+        <UnitCost
+          id="packaging"
+          title="Packaging"
+          about="The box, padding and anything else that goes round one parcel. Counted once per parcel."
+          unit="a parcel"
+          now={rateOn(rates, "packaging", "", today)}
+          fallback={null}
+          rates={ofKind("packaging")}
+          today={today}
+          action={savePackagingRateAction}
+          placeholder="0.40"
+        />
+        <UnitCost
+          id="fulfilment"
+          title="Fulfilment"
+          about="What the fulfilment company charges to pack and send one parcel. An order with two labels is two parcels; a cancelled order is none."
+          unit="a parcel"
+          now={rateOn(rates, "fulfilment", "", today)}
+          fallback={DEFAULT_FULFILMENT_MINOR}
+          rates={ofKind("fulfilment")}
+          today={today}
           action={saveFulfilmentRateAction}
-          submitLabel="Save price"
-          submitClassName="btn-secondary"
-          className="mt-5 flex flex-wrap items-end gap-3"
-        >
-          <RateFields idPrefix="fulfilment" />
-        </ActionForm>
-      </section>
+          placeholder="1.00"
+        />
+      </div>
 
       <section className="card mt-4 p-6">
-        <h2 className="font-display text-lg font-medium text-brand-deep">Postage by service</h2>
+        <h2 className="font-display text-lg font-medium text-brand-deep">Postage (delivery)</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          What one label costs on each service, counted on every live label. Voided labels are taken to be
+          What one postage label costs you on each delivery service, counted on every label bought. Voided labels are taken to be
           refunded and cost nothing; test (UAT) labels are never counted. Services come from the{" "}
           <Link href="/admin/shipping" className="link">
             Shipping

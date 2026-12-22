@@ -111,6 +111,8 @@ export async function loadFinance(
     packs: packMix(rows),
     customers: customerMix(rows),
     warnings: warnings(rows),
+    /** Every price saved on /admin/finance/costs, to show what is in force. */
+    rates,
     vatFrom,
     serviceNames: new Map(services.map((s) => [s.code, s.name])),
   };

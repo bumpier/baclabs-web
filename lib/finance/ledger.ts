@@ -15,7 +15,15 @@ import {
   shopDayKey,
   weekKey,
 } from "@/lib/saleTime";
-import { fulfilmentRateOn, rateOn, vatApplies, vatInside, type Rate } from "@/lib/finance/rates";
+import {
+  fulfilmentRateOn,
+  packagingRateOn,
+  productRateOn,
+  rateOn,
+  vatApplies,
+  vatInside,
+  type Rate,
+} from "@/lib/finance/rates";
 
 /**
  * One order's money, in and out, for /admin/finance and /admin/takings.
@@ -23,7 +31,9 @@ import { fulfilmentRateOn, rateOn, vatApplies, vatInside, type Rate } from "@/li
  * In: what the customer was charged, split into goods and delivery, with the
  * VAT inside it once the shop is registered. Out: the postage on its labels
  * and the fulfilment company's charge per package. What is left is "after
- * shipping costs" — not profit: product cost and card fees are not recorded.
+ * shipping costs". Take off what the vials and the packaging cost as well and
+ * it is the order's profit, before ad spend (which belongs to a day, not an
+ * order: lib/finance/ad-spend.ts) and before card fees, which are not recorded.
  *
  * Every cost lands on the day the order was paid for, so a day's costs sit
  * against that day's takings. Pure: the caller loads the orders, rates and
@@ -102,6 +112,12 @@ export interface LedgerRow {
   fulfilmentMinor: number;
   /** takenMinor less VAT, postage and fulfilment; a cancelled order's is minus its postage. */
   afterCostsMinor: number;
+  /** What the vials in it cost: every vial sent, free ones included. 0 when cancelled. */
+  productMinor: number;
+  /** The packaging for its packages. */
+  packagingMinor: number;
+  /** afterCostsMinor less product and packaging: profit before ad spend and card fees. */
+  profitMinor: number;
   vials: number;
   welcomeVials: number;
   /** Free vials staff promised (lib/vial-gifts.ts); like welcomeVials, part of vials. */
@@ -198,6 +214,11 @@ export function ledgerRow(order: LedgerOrder, ctx: LedgerContext): LedgerRow {
     if (l.gift === true) giftVials += qty;
   }
 
+  // Nothing went out on a cancelled order, and an upgrade is money, not a parcel.
+  const productMinor = cancelled || kind === "plan_upgrade" ? 0 : vials * productRateOn(ctx.rates, day);
+  const packagingMinor = packages * packagingRateOn(ctx.rates, day);
+  const afterCostsMinor = cancelled ? -postageMinor : takenMinor - vatMinor - postageMinor - fulfilmentMinor;
+
   const brand = order.brand ?? DEFAULT_BRAND;
   const email = order.customerEmail.trim().toLowerCase();
   const customer: CustomerKind = kind !== "sale" || !email
@@ -228,7 +249,10 @@ export function ledgerRow(order: LedgerOrder, ctx: LedgerContext): LedgerRow {
     unpricedServices,
     packages,
     fulfilmentMinor,
-    afterCostsMinor: cancelled ? -postageMinor : takenMinor - vatMinor - postageMinor - fulfilmentMinor,
+    afterCostsMinor,
+    productMinor,
+    packagingMinor,
+    profitMinor: afterCostsMinor - productMinor - packagingMinor,
     vials,
     welcomeVials,
     giftVials,
@@ -285,6 +309,10 @@ export interface FinanceTotals {
   /** Postage on labels still live on cancelled orders: paid, with nothing sold. */
   cancelledLabelMinor: number;
   afterCostsMinor: number;
+  productMinor: number;
+  packagingMinor: number;
+  /** Profit before ad spend and card fees: afterCostsMinor less product and packaging. */
+  profitMinor: number;
   /** takenMinor / orders, or 0 with no orders. */
   averageMinor: number;
   vials: number;
@@ -307,6 +335,9 @@ export function summarise(rows: readonly LedgerRow[]): FinanceTotals {
     fulfilmentMinor: 0,
     cancelledLabelMinor: 0,
     afterCostsMinor: 0,
+    productMinor: 0,
+    packagingMinor: 0,
+    profitMinor: 0,
     averageMinor: 0,
     vials: 0,
     welcomeVials: 0,
@@ -320,6 +351,7 @@ export function summarise(rows: readonly LedgerRow[]): FinanceTotals {
       t.cancelledMinor += r.takenMinor;
       t.cancelledLabelMinor += r.postageMinor;
       t.afterCostsMinor -= r.postageMinor;
+      t.profitMinor -= r.postageMinor;
       continue;
     }
     if (r.kind === "sale") t.orders += 1;
@@ -332,6 +364,9 @@ export function summarise(rows: readonly LedgerRow[]): FinanceTotals {
     t.packages += r.packages;
     t.fulfilmentMinor += r.fulfilmentMinor;
     t.afterCostsMinor += r.afterCostsMinor;
+    t.productMinor += r.productMinor;
+    t.packagingMinor += r.packagingMinor;
+    t.profitMinor += r.profitMinor;
     t.vials += r.vials;
     t.welcomeVials += r.welcomeVials;
     t.giftVials += r.giftVials;
