@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAdminSession, requireAdminRole } from "@/lib/adminAuth";
 import { prisma } from "@/lib/db";
 import { FROM_THE_START, parsePounds, type CostKind } from "@/lib/finance/rates";
+import { shortDay } from "@/components/admin/finance/parts";
 import type { FormState } from "@/lib/form-state";
 import { parseDayKey } from "@/lib/saleTime";
 import { SETTING_KEYS, writeSetting } from "@/lib/settings";
@@ -28,12 +29,20 @@ async function saveRate(kind: CostKind, key: string, formData: FormData): Promis
     update: { amountMinor, actor },
     create: { kind, key, amountMinor, effectiveFrom, actor },
   });
+  // A price saved for a later day still takes over on that day.
+  const next = await prisma.costRate.findFirst({
+    where: { kind, key, effectiveFrom: { gt: effectiveFrom } },
+    orderBy: { effectiveFrom: "asc" },
+  });
   revalidateFinance();
+  const until = next ? ` until ${shortDay(next.effectiveFrom)}, when the price saved for that day takes over` : "";
   return {
     success:
       effectiveFrom === FROM_THE_START
-        ? "Saved. It applies to every order, back to the first."
-        : `Saved. It applies to orders from ${effectiveFrom}; earlier days keep the price before it.`,
+        ? next
+          ? `Saved. It applies from the first order${until}.`
+          : "Saved. It applies to every order, back to the first."
+        : `Saved. It applies from ${shortDay(effectiveFrom)}${until}; earlier days keep the price before it.`,
   };
 }
 

@@ -23,7 +23,8 @@ export interface FinancePoint {
   label: string;
   goods: number;
   delivery: number;
-  afterCosts: number;
+  /** After every cost the page takes off, ad spend included. */
+  profit: number;
   postage: number;
   fulfilment: number;
 }
@@ -65,17 +66,17 @@ function Frame({ data, children }: { data: FinancePoint[]; children: React.React
   );
 }
 
-/** Takings split into goods and delivery, with what is left after shipping costs. */
+/** Money in, split into goods and delivery, with the profit left of it. */
 export function TakingsChart({ data }: { data: FinancePoint[] }) {
   return (
     <>
       <Frame data={data}>
         <Tooltip formatter={(v: unknown, name: unknown) => [pounds(v), String(name)]} />
-        <Bar dataKey="goods" name="Order value" stackId="taken" fill={CHART[0]} />
-        <Bar dataKey="delivery" name="Delivery" stackId="taken" fill={CHART[1]} radius={[3, 3, 0, 0]} />
+        <Bar dataKey="goods" name="Sales before delivery" stackId="taken" fill={CHART[0]} />
+        <Bar dataKey="delivery" name="Delivery charged" stackId="taken" fill={CHART[1]} radius={[3, 3, 0, 0]} />
         <Line
-          dataKey="afterCosts"
-          name="After shipping costs"
+          dataKey="profit"
+          name="Profit"
           type="monotone"
           stroke={CHART[3]}
           strokeWidth={2}
@@ -84,9 +85,9 @@ export function TakingsChart({ data }: { data: FinancePoint[] }) {
       </Frame>
       <Key
         items={[
-          { label: "Order value excl. delivery", color: CHART[0] },
+          { label: "Sales before delivery", color: CHART[0] },
           { label: "Delivery charged", color: CHART[1] },
-          { label: "After shipping costs", color: CHART[3], line: true },
+          { label: "Profit", color: CHART[3], line: true },
         ]}
       />
     </>

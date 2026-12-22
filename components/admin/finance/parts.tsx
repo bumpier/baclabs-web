@@ -9,6 +9,8 @@ import type { FinanceWarnings, LedgerRow } from "@/lib/finance/ledger";
  */
 
 export const gbp = (minor: number) => formatPrice(minor / 100, "GBP");
+/** A cost the way it is said: "25p", "£1.20". */
+export const price = (minor: number) => (minor < 100 ? `${minor}p` : gbp(minor));
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 const dayFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });

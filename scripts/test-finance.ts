@@ -17,16 +17,32 @@ import {
   type LedgerOrder,
   type LedgerShipment,
 } from "@/lib/finance/ledger";
-import { exportRange, granularityFor, parseExportRange, presetRange, previousRange, resolveRange } from "@/lib/finance/range";
+import {
+  exportRange,
+  granularityFor,
+  parseExportRange,
+  presetRange,
+  previousRange,
+  resolveRange,
+  sinceFirstOrder,
+} from "@/lib/finance/range";
 import {
   adSpendBetween,
+  adSpendByBrand,
   adSpendByDay,
   entryShareBetween,
-  returnOnAdSpend,
   spreadEntry,
   type AdSpendEntry,
 } from "@/lib/finance/ad-spend";
-import { DEFAULT_FULFILMENT_MINOR, DEFAULT_PRODUCT_MINOR, parsePounds, rateOn, vatInside, type Rate } from "@/lib/finance/rates";
+import {
+  DEFAULT_FULFILMENT_MINOR,
+  DEFAULT_PRODUCT_MINOR,
+  parsePounds,
+  rateOn,
+  serviceLabels,
+  vatInside,
+  type Rate,
+} from "@/lib/finance/rates";
 import { dayKeysBetween, daysInRange, formatMonth, monthKey, shopRangeBounds, weekKey } from "@/lib/saleTime";
 
 let failures = 0;
@@ -419,7 +435,49 @@ check(
   check("ad spend: a range cutting an entry takes its share", total.meta === 286, String(total.meta));
   check("ad spend: platforms stay apart, unknown ones are ignored", total.google === 500);
   check("ad spend: share of an entry in a range", entryShareBetween(week, "2026-12-06", "2026-12-31") === 286);
-  check("ad spend: return on ad spend", returnOnAdSpend(4200, 1000) === "4.2×" && returnOnAdSpend(4200, 0) === null);
+
+  const byBrand = adSpendByBrand(
+    [...entries, { ...week, brand: "gym", amountMinor: 700 }, { ...week, brand: "gone", amountMinor: 70 }],
+    ["baclab", "gym", "beauty"],
+    "2026-12-01",
+    "2026-12-31"
+  );
+  check("ad spend by brand: each brand gets its own", byBrand.get("gym") === 700 && byBrand.get("beauty") === 0);
+  check(
+    "ad spend by brand: an unlisted brand counts as BacLab's, an unknown platform not at all",
+    byBrand.get("baclab") === 1003 + 500 + 70 && byBrand.size === 3,
+    JSON.stringify([...byBrand])
+  );
+  check(
+    "ad spend by brand: a range takes its share",
+    adSpendByBrand([week], ["baclab"], "2026-12-03", "2026-12-04").get("baclab") === 286
+  );
+}
+
+// ── Days from before the first order on record
+{
+  const first = "2026-11-06";
+  const cut = sinceFirstOrder({ from: "2026-01-01", to: "2026-12-22" }, first);
+  check("a range starts no earlier than the first order", cut.cut && cut.from === first && cut.to === "2026-12-22");
+  const whole = sinceFirstOrder({ from: "2026-11-06", to: "2026-12-22" }, first);
+  check("…and is left alone once it is all on record", !whole.cut && whole.from === first && whole.to === "2026-12-22");
+  const before = sinceFirstOrder({ from: "2026-10-01", to: "2026-10-31" }, first);
+  check("a range wholly before it never runs backwards", before.cut && before.from === first && before.to === first);
+  const none = sinceFirstOrder({ from: "2026-01-01", to: "2026-12-22" }, null);
+  check("with no orders at all nothing is cut", !none.cut && none.from === "2026-01-01");
+}
+
+// ── Delivery services by the shop's name for them
+{
+  const names = serviceLabels([
+    { code: "STNINRM48", name: "ROYAL MAIL TRACKED 48 NEX", deliveryOption: "standard" },
+    { code: "A1", name: "AMAZON SMALL", deliveryOption: "next_day" },
+    { code: "A2", name: "AMAZON MEDIUM", deliveryOption: "next_day" },
+    { code: "INP", name: "INPOST SMALL", deliveryOption: "" },
+  ]);
+  check("a linked service takes its delivery option's carrier", names.get("STNINRM48") === "Royal Mail Tracked 48", names.get("STNINRM48"));
+  check("two services on one option keep their own names", names.get("A1") === "AMAZON SMALL" && names.get("A2") === "AMAZON MEDIUM");
+  check("an unlinked service keeps its own name", names.get("INP") === "INPOST SMALL");
 }
 
 if (failures > 0) {

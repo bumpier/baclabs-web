@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND } from "@/brands/types";
 import { dayKeysBetween } from "@/lib/saleTime";
 
 /**
@@ -79,15 +80,28 @@ export function adSpendBetween(byDay: ReadonlyMap<string, AdSpendByPlatform>, fr
   return sum;
 }
 
-/** Takings for every pound of ad spend, "4.2×", or null with no ad spend. */
-export function returnOnAdSpend(takenMinor: number, adMinor: number): string | null {
-  if (adMinor <= 0) return null;
-  return `${(takenMinor / adMinor).toFixed(1)}×`;
-}
-
 /** How much of one entry falls on the days `from` to `to`. */
 export function entryShareBetween(entry: AdSpendEntry, from: string, to: string): number {
   let sum = 0;
   for (const [day, minor] of spreadEntry(entry)) if (day >= from && day <= to) sum += minor;
   return sum;
+}
+
+/**
+ * Ad spend on the days `from` to `to`, one figure for each of `brandIds`. A
+ * brand not in the list counts as BacLab's, as brandMix() counts its orders.
+ */
+export function adSpendByBrand(
+  entries: readonly AdSpendEntry[],
+  brandIds: readonly string[],
+  from: string,
+  to: string
+): Map<string, number> {
+  const byBrand = new Map<string, number>(brandIds.map((id) => [id, 0]));
+  for (const e of entries) {
+    if (!isAdPlatform(e.platform)) continue;
+    const id = byBrand.has(e.brand) ? e.brand : DEFAULT_BRAND;
+    byBrand.set(id, (byBrand.get(id) ?? 0) + entryShareBetween(e, from, to));
+  }
+  return byBrand;
 }

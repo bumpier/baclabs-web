@@ -147,7 +147,7 @@ sessions ask for no terms acceptance. On a test-mode session, check that:
     order. A bug in whichever checkout built it.
 - **Fees:** Stripe's UK pricing (https://stripe.com/gb/pricing) applies
   per payment, the same as BacLab's. Finance does not record processing
-  fees for any provider: "after shipping costs" is not profit.
+  fees for any provider: its profit is before card fees.
 
 ## Switching a brand to PayPal later
 

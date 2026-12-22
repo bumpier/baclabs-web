@@ -105,6 +105,18 @@ export function exportRange(id: ExportRangeId, today: string, firstSaleDay: stri
   }
 }
 
+/**
+ * The range with any days before the shop's first order on record left off.
+ * Ad spend can be typed in for days whose orders are no longer on record;
+ * counted, those days would read as a loss when only the orders are missing.
+ * `cut` says days were left off. A range wholly before the first order
+ * becomes that order's day.
+ */
+export function sinceFirstOrder({ from, to }: DayRange, firstOrderDay: string | null): DayRange & { cut: boolean } {
+  if (!firstOrderDay || from >= firstOrderDay) return { from, to, cut: false };
+  return { from: firstOrderDay, to: to < firstOrderDay ? firstOrderDay : to, cut: true };
+}
+
 /** The same number of days immediately before, for "vs previous period". */
 export function previousRange({ from, to }: DayRange): DayRange {
   const days = daysInRange(from, to);

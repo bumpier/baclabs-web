@@ -17,7 +17,8 @@ function revalidateFinance() {
  * Ad spend for one day or a run of days, from Meta's and Google's own
  * reports: one amount box per platform, either or both filled in. Saving the
  * same platform, brand and days again replaces the figure — a correction —
- * so typing a day in twice never counts it twice.
+ * so typing a day in twice never counts it twice. An empty box is left as it
+ * was; a 0 is saved, for a day with no ads or to clear a wrong figure.
  */
 export async function saveAdSpendAction(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdminRole("ADMIN");
@@ -40,9 +41,9 @@ export async function saveAdSpendAction(_prev: FormState, formData: FormData): P
     if (!raw) continue;
     const amountMinor = parsePounds(raw);
     if (amountMinor === null) return { error: `${p.label}: enter the amount in pounds, e.g. 125.40` };
-    if (amountMinor > 0) spends.push({ platform: p.id, amountMinor });
+    spends.push({ platform: p.id, amountMinor });
   }
-  if (spends.length === 0) return { error: "Type in what was spent on Meta, Google or both" };
+  if (spends.length === 0) return { error: "Type in what was spent on Meta, Google or both. Type 0 if it was nothing." };
   const note = String(formData.get("note") ?? "").trim().slice(0, 200);
 
   const session = await getAdminSession();

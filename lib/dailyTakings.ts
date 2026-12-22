@@ -11,8 +11,8 @@ import { saleTime, shopDayBounds } from "@/lib/saleTime";
  * dashboard's "Taken today" card.
  *
  * Money taken is what customers were charged — delivery included, promotion
- * codes applied — not the goods total, and not profit: the shop records no
- * costs. An order belongs to the day its payment went through.
+ * codes applied — not the goods total, and not profit, which /admin/finance
+ * works out. An order belongs to the day its payment went through.
  */
 
 /** Paid for, and still standing. */

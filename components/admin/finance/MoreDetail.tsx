@@ -12,8 +12,7 @@ export function MoreDetail({ title, hint, children }: { title: string; hint: str
   return (
     <details className="mt-10" onToggle={(e) => e.currentTarget.open && setOpened(true)}>
       <summary className="card cursor-pointer p-5 font-display text-lg font-medium text-brand-deep">
-        {title}
-        <span className="ml-2 font-sans text-sm font-normal text-ink-soft">{hint}</span>
+        {title} <span className="ml-1 font-sans text-sm font-normal text-ink-soft">{hint}</span>
       </summary>
       {opened && children}
     </details>

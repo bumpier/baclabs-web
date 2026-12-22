@@ -8,6 +8,7 @@
  * /admin/finance/costs. Nothing here touches the database, so the rules can
  * be tested on their own (scripts/test-finance.ts).
  */
+import { deliveryOptionById } from "@/config/funnel";
 
 /**
  *  - "product":    one vial, from the supplier.
@@ -64,6 +65,23 @@ export function productRateOn(rates: readonly Rate[], day: string): number {
 /** The packaging for one package on `day`: nothing until a price is typed in. */
 export function packagingRateOn(rates: readonly Rate[], day: string): number {
   return rateOn(rates, "packaging", "", day) ?? 0;
+}
+
+/**
+ * Each postal service by the name the shop uses for it: the carrier on the
+ * delivery option it is linked to ("Royal Mail Tracked 48"), rather than the
+ * carrier's own "ROYAL MAIL TRACKED 48 NEX". A service with no option, or
+ * sharing one with another, keeps its own name so no two read the same.
+ */
+export function serviceLabels(
+  services: readonly { code: string; name: string; deliveryOption: string }[]
+): Map<string, string> {
+  return new Map(
+    services.map((s) => {
+      const shared = services.filter((o) => o.deliveryOption === s.deliveryOption).length > 1;
+      return [s.code, (!shared && deliveryOptionById(s.deliveryOption)?.carrier) || s.name];
+    })
+  );
 }
 
 /** Whether a sale on `day` carries VAT. `registeredFrom` "" or null = not registered. */

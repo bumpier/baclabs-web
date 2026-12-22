@@ -13,8 +13,9 @@ import {
   summarise,
   warnings,
 } from "@/lib/finance/ledger";
-import { adSpendBetween, adSpendByDay } from "@/lib/finance/ad-spend";
+import { adSpendBetween, adSpendByBrand, adSpendByDay } from "@/lib/finance/ad-spend";
 import { granularityFor, previousRange, type DayRange } from "@/lib/finance/range";
+import { serviceLabels } from "@/lib/finance/rates";
 import { readSetting, SETTING_KEYS } from "@/lib/settings";
 import { daysInRange, parseDayKey, shopDayKey, shopRangeBounds } from "@/lib/saleTime";
 
@@ -37,6 +38,12 @@ export async function firstSaleDay(brand: BrandScope = ALL_BRANDS_SCOPE): Promis
   const times = [_min.paidAt, _min.createdAt].filter((d): d is Date => d !== null);
   if (times.length === 0) return null;
   return shopDayKey(new Date(Math.min(...times.map((d) => d.getTime()))));
+}
+
+/** The latest day with ad spend typed in for a brand, or null before there is any. */
+export async function lastAdSpendDay(brandId: string): Promise<string | null> {
+  const { _max } = await prisma.adSpend.aggregate({ where: { brand: brandId }, _max: { toDay: true } });
+  return _max.toDay;
 }
 
 /**
@@ -68,7 +75,7 @@ export async function loadFinance(
       where: ordersWhere({ brand, status: { in: SOLD_STATUSES }, kind: "sale", customerEmail: { not: "" } }),
       select: { id: true, brand: true, customerEmail: true, paidAt: true, createdAt: true },
     }),
-    prisma.postalService.findMany({ select: { code: true, name: true } }),
+    prisma.postalService.findMany({ select: { code: true, name: true, deliveryOption: true } }),
     // Ad spend entries touching either period, in the brand scope.
     prisma.adSpend.findMany({
       where: {
@@ -80,6 +87,7 @@ export async function loadFinance(
     }),
   ]);
   const adByDay = adSpendByDay(adEntries, adFrom, to);
+  const brandIds = allBrands().map((b) => b.id);
 
   const ctx = { rates, vatFrom, firstOrderByEmail: firstOrders(sold) };
   const all = orders.map((o) => ledgerRow(o, ctx)).sort((a, b) => a.saleTime.getTime() - b.saleTime.getTime());
@@ -100,13 +108,15 @@ export async function loadFinance(
     ads: {
       total: adSpendBetween(adByDay, from, to),
       byDay: adByDay,
+      /** Pence by brand id, to set against `brands` below. */
+      byBrand: adSpendByBrand(adEntries, brandIds, from, to),
       /** The entries touching these days, newest first, to list and remove. */
       entries: adEntries.filter((e) => e.toDay >= from),
     },
     granularity,
     buckets: bucket(rows, from, to, granularity),
     // Every brand at once: each brand's own figures too. [] for one brand.
-    brands: brand === ALL_BRANDS_SCOPE ? brandMix(rows, allBrands().map((b) => b.id)) : [],
+    brands: brand === ALL_BRANDS_SCOPE ? brandMix(rows, brandIds) : [],
     delivery: deliveryMix(rows),
     packs: packMix(rows),
     customers: customerMix(rows),
@@ -114,7 +124,7 @@ export async function loadFinance(
     /** Every price saved on /admin/finance/costs, to show what is in force. */
     rates,
     vatFrom,
-    serviceNames: new Map(services.map((s) => [s.code, s.name])),
+    serviceNames: serviceLabels(services),
   };
 }
 
