@@ -1,4 +1,4 @@
-import { reviewCards, TRUSTPILOT_PROFILE_URL } from "@/lib/trustpilot-reviews";
+import { reviewCards } from "@/lib/trustpilot-reviews";
 import { TrustpilotLogoLink } from "@/components/funnel/TrustpilotLogoLink";
 
 /**
@@ -8,9 +8,10 @@ import { TrustpilotLogoLink } from "@/components/funnel/TrustpilotLogoLink";
  *
  * Renders NOTHING when the list is empty.
  *
- * The heading line says plainly that these are selected 4 and 5-star reviews
- * and links to all of them on Trustpilot, so the selection is never presented
- * as the overall picture.
+ * The "selection of our 4 and 5-star reviews" line under the heading was
+ * removed at the owner's request (22 Dec 2026). The Trustpilot logo beside
+ * the heading and each card's "On Trustpilot" link still lead to the full
+ * profile.
  */
 
 /** Trustpilot's own star colours: 5 stars dark green, 4 light green. */
@@ -45,17 +46,9 @@ export function TrustpilotReviewCards() {
   return (
     <section className="section" aria-labelledby="tp-cards-heading">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <div>
-          <h2 id="tp-cards-heading" className="text-2xl">
-            What buyers say on Trustpilot
-          </h2>
-          <p className="mt-2 text-sm text-ink-soft">
-            A selection of our 4 and 5-star reviews.{" "}
-            <a href={TRUSTPILOT_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="link">
-              Read every review on Trustpilot
-            </a>
-          </p>
-        </div>
+        <h2 id="tp-cards-heading" className="text-2xl">
+          What buyers say on Trustpilot
+        </h2>
         <TrustpilotLogoLink />
       </div>
 
