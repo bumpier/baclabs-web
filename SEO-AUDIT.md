@@ -1,7 +1,7 @@
 # SEO audit: baclab.co.uk
 
 22 December 2026. What was checked, what was wrong, and what happened to each problem.
-"Fixed" means fixed in code and tested on a local production build. It is not live until deployed.
+"Fixed" means fixed and live on baclab.co.uk since 22 December 2026 (commit d6b607a).
 
 ## The short version
 
@@ -32,7 +32,7 @@ Google Search Console, 19 September to 19 December 2026, shop pages only.
 
 | Severity | Problem | Status |
 |---|---|---|
-| High | Phones could scroll the home page 304px sideways, because of hidden labels in the review carousel. This is on the live site now. | Fixed |
+| High | Phones could scroll the home page 304px sideways, because of hidden labels in the review carousel. | Fixed |
 | High | Structured data said we charge a return fee without giving the amount. Customers actually pay their own return postage. Search Console raises a warning on pack pages. | Fixed |
 | High | The home page product photo was lazy-loaded, although it is the largest item on a phone screen. | Fixed |
 | High | The calculator title did not mention the sums people search for. | Fixed |
@@ -42,6 +42,7 @@ Google Search Console, 19 September to 19 December 2026, shop pages only.
 | Medium | Generic headings on the delivery, FAQ, SDS, quality and contact pages. | Fixed |
 | Medium | The calculator was only linked from the footer. | Fixed |
 | Low | /favicon.ico returned 404; /shipping went to the home page; the About description was too long; the home page had no sitemap date. | Fixed |
+| Medium | Cloudflare rewrites our email address inside pages. The FAQ page throws a React error on every load because of it, crawlers that do not run scripts see "[email protected]" where the address should be, and pages gain a link that returns 404. This was there before these changes and only shows on the live site. | Open: Cloudflare setting, see SEO-ROADMAP.md |
 | Medium | Each page carries its CSS twice, a side effect of a Next.js setting. | Tested and kept, see SEO-RESULTS.md |
 | Medium | On the FAQ page the cookie banner is the largest item and paints late. | Open |
 | Medium | Google Tag Manager is the heaviest third-party script (161 KB). | Kept: ad tracking needs it |
@@ -50,7 +51,7 @@ Google Search Console, 19 September to 19 December 2026, shop pages only.
 
 ## What was already right
 
-All 21 sitemap pages load, can be indexed, point to themselves as canonical and have one main heading. There are no broken internal links or orphan pages. Unknown addresses return a true 404. Images have alt text and sizes. Structured data parses. The product feed matches page prices.
+All 21 sitemap pages load, can be indexed, point to themselves as canonical and have one main heading. Our own code has no broken internal links or orphan pages. Unknown addresses return a true 404. Images have alt text and sizes. Structured data parses. The product feed matches page prices.
 
 ## Limits
 

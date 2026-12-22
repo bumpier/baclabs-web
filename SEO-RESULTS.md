@@ -1,6 +1,6 @@
 # SEO results: baclab.co.uk
 
-22 December 2026. All results are from local production builds. Nothing here is deployed yet, so there is no ranking or traffic change to report.
+22 December 2026. Live on baclab.co.uk since 13:01 that day (commit d6b607a). Speed figures are from local production builds. It is too early for any ranking or traffic change to report.
 
 ## Implemented
 
@@ -9,7 +9,7 @@
 - **Home page:** product photo loads first, the sideways scroll on phones is gone, the title puts "Next Day" earlier, and there is a new link to the calculator.
 - **Info pages:** specific headings; delivery prices in the delivery description; two new FAQ answers (sizes sold, online only).
 - **Technical:** /favicon.ico works, /shipping goes to /delivery, and the home page has a sitemap date.
-- **Tools:** `npm run seo:audit`, `npm run test:dilution`, and `npm run indexnow` (only its dry run has been used).
+- **Tools:** `npm run seo:audit`, `npm run test:dilution`, and `npm run indexnow` (used after the deploy: Bing's service accepted the 14 changed pages).
 
 ## Speed: before and after
 
@@ -37,6 +37,7 @@ Only the home page gain has a clear cause, the photo change. The others are with
 | Nine test and content scripts, including feed, pricing, sale and upsell | Pass |
 | Layout of ten pages at 320, 390, 768 and 1280px | No page errors. Only the home page overflowed; it no longer scrolls sideways at 390px in the final build |
 | Checkout from the home and 10-vial pages | Sends the correct order; stopped before payment |
+| Live site after the deploy | No sideways scroll on the five pages checked at 390px. Checkout sends the correct order (stopped before payment). New titles, redirects, price dates and returns data are being served. The audit reports 1 error, caused by the Cloudflare email setting, and the FAQ page shows the related React error |
 | Lint | Not run: the project has no lint setup |
 
 ## Second review
