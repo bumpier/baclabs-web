@@ -180,7 +180,7 @@ export const PACK_PAGES: readonly PackPage[] = [
     slug: "bacteriostatic-water-10ml-5-vials",
     h1: `Bacteriostatic water, 5 × ${PRODUCT.size}`,
     metaTitle: `BAC water 5 pack — 5 × ${VIAL_ML}ml bacteriostatic water vials`,
-    metaDescription: `Five sealed ${PRODUCT.size}s of bacteriostatic water in one pack — our most-ordered quantity. Sterile water with a bacteriostatic preservative, for laboratory and research use.`,
+    metaDescription: `Five sealed ${PRODUCT.size}s of BAC water in one pack — our most-ordered quantity. Sterile water with a bacteriostatic preservative, for laboratory use.`,
     query: "bacteriostatic water 5 pack / 5 vials",
     shortLabel: "5 vials",
     lede: `Five sealed ${PRODUCT.size}s in one pack. This is the quantity most people settle on after their first order: enough that you are not re-ordering constantly, small enough that every vial gets used well inside its in-use window.`,

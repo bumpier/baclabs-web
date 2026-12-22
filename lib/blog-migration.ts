@@ -57,5 +57,19 @@ export function contentHref(path: string): string {
   const origin = blogOrigin();
   if (!origin || !isMigratedPath(path)) return path;
   if (path === "/blog") return `${origin}/#latest`;
-  return `${origin}${path}`;
+  return blogUrl(path) ?? path;
+}
+
+/**
+ * Where a moved path lives on the blog, in the exact form WordPress serves
+ * it: with the trailing slash it enforces, so a redirect lands in one hop
+ * instead of two, and with /blog (whose WordPress URL 404s) sent to the blog
+ * home page that lists the posts. Null when the blog has not moved or the
+ * path is not one of its paths.
+ */
+export function blogUrl(path: string, search = ""): string | null {
+  const origin = blogOrigin();
+  if (!origin || !isMigratedPath(path)) return null;
+  if (path === "/blog" || path === "/blog/") return `${origin}/${search}`;
+  return `${origin}${path.endsWith("/") ? path : `${path}/`}${search}`;
 }

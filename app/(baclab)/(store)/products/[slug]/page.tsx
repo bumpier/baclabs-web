@@ -164,7 +164,7 @@ export default async function PackPage({ params }: { params: Promise<{ slug: str
     // The date the prices this page prints actually changed. Never a build
     // timestamp — see the note on PRICES_UPDATED.
     dateModified: PRICES_UPDATED,
-    isPartOf: { "@type": "WebSite", url: site, name: brand.name },
+    isPartOf: { "@id": `${site}/#website` },
   };
 
   return (

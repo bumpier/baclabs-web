@@ -16,7 +16,9 @@ import { DAMAGE_REPORT_DAYS } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Delivery",
+  // "bac water next day delivery" is a real buyer search (Search Console,
+  // Sept–Dec 2026). Named only while checkout can sell next day.
+  title: nextDayOffered() ? "BAC water delivery — UK next day and tracked" : "BAC water delivery — UK tracked",
   description:
     "Where BacLab delivers, what delivery costs, when orders are dispatched and how long they take to arrive.",
   path: "/delivery",

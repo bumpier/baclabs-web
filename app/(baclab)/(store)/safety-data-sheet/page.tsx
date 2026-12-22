@@ -15,7 +15,7 @@ import { contentHref } from "@/lib/blog-migration";
 export const dynamic = "force-static";
 
 const DESCRIPTION =
-  "Sixteen-section safety data sheet for bacteriostatic water, sterile water with a bacteriostatic preservative. Hazard classification, composition, handling, storage, disposal and transport.";
+  "Sixteen-section safety data sheet (SDS) for bacteriostatic water: hazard classification, composition, handling, storage, disposal and transport.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Bacteriostatic water safety data sheet (SDS)",

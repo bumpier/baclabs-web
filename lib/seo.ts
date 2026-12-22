@@ -55,6 +55,14 @@ export function pageMetadata(opts: {
 }): Metadata {
   const { name } = siteOf(opts.brandId);
   const fullTitle = `${opts.title} | ${name}`;
+  // A page's own openGraph replaces the layout's whole, so the image that
+  // app/opengraph-image.tsx gives the home page has to be named again here,
+  // or every interior page shares with no preview image. BacLab only: the
+  // other brands' pages carry their own.
+  const images =
+    (opts.brandId ?? DEFAULT_BRAND) === DEFAULT_BRAND
+      ? [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${name}: BAC water (bacteriostatic water), 10ml vial` }]
+      : undefined;
   return {
     title: opts.title,
     description: opts.description,
@@ -66,11 +74,13 @@ export function pageMetadata(opts: {
       title: fullTitle,
       description: opts.description,
       url: opts.path,
+      ...(images ? { images } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: opts.description,
+      ...(images ? { images } : {}),
     },
   };
 }

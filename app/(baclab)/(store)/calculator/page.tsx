@@ -16,10 +16,10 @@ import { contentHref } from "@/lib/blog-migration";
 export const dynamic = "force-static";
 
 const DESCRIPTION =
-  "Work out the concentration when a substance is dissolved in bacteriostatic water, or the volume of diluent to add for a target concentration. Worked examples included.";
+  "Work out a concentration in mg/ml from mass and diluent volume, or the volume of bacteriostatic water to add for a target concentration. Worked examples.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Bacteriostatic water dilution calculator",
+  title: "Dilution calculator (mg/ml) for bacteriostatic water",
   description: DESCRIPTION,
   path: "/calculator",
 });

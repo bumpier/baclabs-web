@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SignJWT, jwtVerify } from "jose";
 import { originFromHeaders } from "@/lib/site-url";
-import { blogOrigin, isMigratedPath } from "@/lib/blog-migration";
+import { blogUrl } from "@/lib/blog-migration";
 import { brandRewrite } from "@/lib/brand/resolve";
 
 // Server-side gatekeeper for /admin/*, and the host router for the brands
@@ -59,9 +59,9 @@ export async function middleware(req: NextRequest) {
   // path and query are preserved, so /guides/how-to-store-... lands on the
   // same slug at the destination rather than on its home page - a redirect
   // to the wrong page is treated as a soft 404 and passes nothing on.
-  const movedTo = blogOrigin();
-  if (movedTo && isMigratedPath(pathname)) {
-    return NextResponse.redirect(new URL(`${pathname}${search}`, movedTo), 301);
+  const movedTo = blogUrl(pathname, search);
+  if (movedTo) {
+    return NextResponse.redirect(movedTo, 301);
   }
 
   // ── Admin protection (everything under /admin except the login page)

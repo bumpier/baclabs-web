@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { brand } from "@/config/brand";
-import { BUNDLES, PRODUCT, formatMinor, perVialMinor } from "@/config/funnel";
+import { BUNDLES, PRODUCT, formatMinor, nextDayOffered, perVialMinor } from "@/config/funnel";
 import { canonicalOrigin } from "@/lib/site-url";
 import { brandCssVariables } from "@/lib/theme";
 import { bodyFont, displayFont } from "@/app/fonts";
@@ -23,15 +23,22 @@ const LOWEST_PER_VIAL = formatMinor(Math.min(...BUNDLES.map(perVialMinor)));
 //
 // Every claim is still verbatim from config/funnel.ts or derived from it, and
 // there is no therapeutic language: the product is described only as a diluent
-// for laboratory/research use. Do NOT add a delivery or dispatch claim here
-// until DELIVERY.dispatchLine in config/funnel.ts holds a real figure.
-const DESCRIPTION = `BAC water (bacteriostatic water) in a sealed multi-dose ${PRODUCT.size}, ${PRICE} — down to ${LOWEST_PER_VIAL} a vial in bulk. UK stock, for laboratory and research use.`;
+// for laboratory/research use. Delivery claims must come from config (as
+// NEXT_DAY below does), never typed here.
+// Next day is named only while checkout can sell it (nextDayOffered), the
+// same switch the delivery page and the buy box read. "bac water next day
+// delivery" ranks ~4 with no title or description mentioning it (Search
+// Console, Sept–Dec 2026).
+const NEXT_DAY = nextDayOffered();
+const DESCRIPTION = `BAC water (bacteriostatic water) in a sealed multi-dose ${PRODUCT.size}, ${PRICE} — down to ${LOWEST_PER_VIAL} a vial in bulk. UK stock${
+  NEXT_DAY ? ", next day delivery" : ""
+}, for laboratory and research use.`;
 
 // "BAC water UK" leads because it is how most buyers type the query (the
 // #1 result for both "bac water uk" and "bacteriostatic water uk" leads with
 // it, Dec 2026); the full name follows for the long form. The price is ours
 // alone, and is the CTR hook.
-const TITLE = `BAC Water UK | ${PRODUCT.name} ${PRODUCT.size}, ${PRICE}`;
+const TITLE = `BAC Water UK | ${PRODUCT.name} ${PRODUCT.size}, ${PRICE}${NEXT_DAY ? ", Next Day" : ""}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -83,12 +90,12 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE}/#organization`,
-  name: brand.company.legalName || brand.name,
-  // Every spelling the brand goes by, plus the trading name when the legal
-  // name differs from it. Deduplicated so a repeated entry never ships.
-  alternateName: Array.from(
-    new Set([...(brand.company.legalName ? [brand.name] : []), ...brand.alternateNames])
-  ),
+  // The trading name is the entity name, because it is what people search
+  // ("baclab" is half the site's clicks) and what answer engines should
+  // call us; the registered company goes in legalName, its proper property.
+  name: brand.name,
+  ...(brand.company.legalName ? { legalName: brand.company.legalName } : {}),
+  alternateName: Array.from(new Set(brand.alternateNames.filter((n) => n !== brand.name))),
   url: SITE,
   ...(brand.company.foundingDate ? { foundingDate: brand.company.foundingDate } : {}),
   ...(brand.company.postalAddress.streetAddress
@@ -117,6 +124,21 @@ const organizationSchema = {
   ...(brand.company.vatNumber ? { vatID: brand.company.vatNumber } : {}),
 };
 
+/**
+ * The site as an entity: what Google reads for the site name shown above a
+ * result, and the node every page's WebPage points at with isPartOf.
+ */
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE}/#website`,
+  url: SITE,
+  name: brand.name,
+  alternateName: Array.from(new Set(brand.alternateNames.filter((n) => n !== brand.name))),
+  inLanguage: "en-GB",
+  publisher: { "@id": `${SITE}/#organization` },
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -131,6 +153,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans">
         <JsonLd data={organizationSchema} />
+        <JsonLd data={websiteSchema} />
         {children}
         <Analytics />
         <CookieBanner />

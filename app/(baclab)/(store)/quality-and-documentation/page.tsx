@@ -80,9 +80,9 @@ const TESTS: readonly { name: string; what: string; limit: string }[] = [
 ];
 
 export const metadata: Metadata = pageMetadata({
-  title: "Quality and documentation",
+  title: "Bacteriostatic water quality, specification and COA",
   description:
-    "The specification for our 10ml bacteriostatic water, what a certificate of analysis records, what each test does and does not demonstrate, and the documentation published for this product.",
+    "The specification for our 10ml BAC water, what a certificate of analysis (COA) records, what each test does and does not show, and the documents we publish.",
   path: "/quality-and-documentation",
 });
 

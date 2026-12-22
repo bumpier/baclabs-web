@@ -164,7 +164,7 @@ export default function FunnelPage() {
     name: `${PRODUCT.name} ${PRODUCT.size}`,
     inLanguage: "en-GB",
     dateModified: PRICES_UPDATED,
-    isPartOf: { "@type": "WebSite", url: SITE, name: brand.name },
+    isPartOf: { "@id": `${SITE}/#website` },
     about: { "@id": `${SITE}/#organization` },
   };
 

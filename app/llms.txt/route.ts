@@ -13,7 +13,8 @@ import {
 } from "@/config/funnel";
 import { LEARN_LINKS, LEGAL_LINKS, SHOP_LINKS } from "@/components/Footer";
 import { publishedGuides, publishedPosts } from "@/lib/articles";
-import { isBlogMigrated, isMigratedPath } from "@/lib/blog-migration";
+import { blogOrigin, blogUrl, isBlogMigrated, isMigratedPath } from "@/lib/blog-migration";
+import { GUIDES } from "@/content/guides";
 import { FACTS } from "@/content/facts";
 import { PACK_PAGES, packByBundleId, packPath } from "@/config/products";
 
@@ -109,9 +110,16 @@ export async function GET(): Promise<Response> {
 
   // Each guide with its quick answer: the paragraph an answer engine should
   // quote, verbatim from the page.
-  const guides = allGuides
-    .map((g) => `### ${g.title}\n/guides/${g.slug}\n${g.quickAnswer}`)
-    .join("\n\n");
+  //
+  // Once the guides have moved, they are listed by their blog URL: the blog
+  // publishes no llms.txt of its own, and an empty Guides section told answer
+  // engines this site had none. The quick answers come from the same guide
+  // files the blog was migrated from.
+  const guides = moved
+    ? [`All guides: ${blogOrigin()}/guides/`]
+        .concat(GUIDES.map((g) => `### ${g.title}\n${blogUrl(`/guides/${g.slug}`)}\n${g.quickAnswer}`))
+        .join("\n\n")
+    : allGuides.map((g) => `### ${g.title}\n/guides/${g.slug}\n${g.quickAnswer}`).join("\n\n");
 
   const postsBlock = allPosts.length
     ? `\n## Blog\n\n${allPosts.map((p) => `### ${p.title}\n/blog/${p.slug}\n${p.excerpt}`).join("\n\n")}\n`
