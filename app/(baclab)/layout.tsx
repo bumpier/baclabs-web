@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { brand } from "@/config/brand";
 import { BUNDLES, PRODUCT, formatMinor, nextDayOffered, perVialMinor } from "@/config/funnel";
 import { canonicalOrigin } from "@/lib/site-url";
+import { returnPolicySchema } from "@/lib/product-schema";
 import { brandCssVariables } from "@/lib/theme";
 import { bodyFont, displayFont } from "@/app/fonts";
 import { Analytics } from "@/components/Analytics";
@@ -88,7 +89,11 @@ export const viewport: Viewport = {
 
 const organizationSchema = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  // OnlineStore, the Organization subtype Google asks online retailers to
+  // use: it is what lets the store-wide returns policy below apply to every
+  // product, in search and in Merchant Center, not only where a page's own
+  // Offer repeats it.
+  "@type": "OnlineStore",
   "@id": `${SITE}/#organization`,
   // The trading name is the entity name, because it is what people search
   // ("baclab" is half the site's clicks) and what answer engines should
@@ -122,6 +127,19 @@ const organizationSchema = {
         }
       : undefined,
   ...(brand.company.vatNumber ? { vatID: brand.company.vatNumber } : {}),
+  // The registered company, by the number anyone can look up. It ties the
+  // trading name to a real entity for a search engine deciding whether to
+  // trust a shop it has not seen before.
+  ...(brand.company.companyNumber
+    ? {
+        identifier: {
+          "@type": "PropertyValue",
+          propertyID: "UK Companies House company number",
+          value: brand.company.companyNumber,
+        },
+      }
+    : {}),
+  hasMerchantReturnPolicy: returnPolicySchema(),
 };
 
 /**

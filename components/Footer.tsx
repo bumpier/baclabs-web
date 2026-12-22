@@ -13,6 +13,9 @@ import { FooterSignup } from "@/components/mailing-list/FooterSignup";
  * from elsewhere.
  */
 export const LEGAL_LINKS = [
+  // Who the shop is. First, because it is the page a new visitor (and a
+  // search engine) checks before trusting the rest of this column.
+  { href: "/about", label: "About BacLab" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/delivery", label: "Delivery" },

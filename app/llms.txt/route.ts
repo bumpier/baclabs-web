@@ -50,6 +50,7 @@ const PAGE_NOTES: Record<string, string> = {
   "/faq": "the full FAQ: product, storage, ordering, delivery, bulk, returns",
   "/calculator": "dilution calculator: concentration from mass and diluent volume",
   "/safety-data-sheet": "sixteen-section safety data sheet",
+  "/about": "who BacLab is: the company behind it, what it sells and how orders are handled",
   "/privacy": "privacy policy",
   "/terms": "terms and conditions of sale",
   "/delivery": "where we deliver, delivery charges, dispatch and delivery times",

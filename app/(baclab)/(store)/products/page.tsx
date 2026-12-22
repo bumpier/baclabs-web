@@ -41,7 +41,9 @@ const CHEAPEST = cheapestPerVialBundle();
 const SINGLE = BUNDLES.reduce((a, b) => (b.vials < a.vials ? b : a));
 
 export const metadata: Metadata = pageMetadata({
-  title: "BAC water pack sizes — bacteriostatic water 10ml",
+  // "bacteriostatic water price uk" already finds this page at about ninth
+  // with no mention of price in the title (Search Console, Nov to Dec 2026).
+  title: "BAC water prices UK — bacteriostatic water 10ml pack sizes",
   description: `Every pack size of ${PRODUCT.size} bacteriostatic water, from a single vial at ${formatMinor(
     SINGLE.priceMinor
   )} to ${CHEAPEST.vials} vials at ${formatMinor(
@@ -106,7 +108,7 @@ export default function ProductsIndexPage() {
         <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="min-w-0 lg:col-span-7">
             <h1 id="packs-heading" className="text-4xl sm:text-5xl">
-              Bacteriostatic water pack sizes
+              Bacteriostatic water prices and pack sizes
             </h1>
             <p className="measure mt-5 text-lg text-ink-soft">
               One product, {PRODUCT.size}s, sold in {PACK_PAGES.length} quantities.

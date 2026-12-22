@@ -108,8 +108,10 @@ export function feedItemFor(pack: PackPage, origin: string): FeedItem {
   const image = PRODUCT_IMAGES[0];
   return {
     id: bundle.sku,
-    // The landing page's own product name, with the brand in front.
-    title: `${brand.name} ${PRODUCT.name}, ${packLabel(bundle)}`,
+    // The landing page's own product name, with the brand in front. Both
+    // names, because Shopping matches the title against the search and most
+    // buyers type "bac water" (Search Console, 2026).
+    title: `${brand.name} ${PRODUCT.name} (BAC Water), ${packLabel(bundle)}`,
     description: pack.metaDescription,
     link: `${origin}${packPath(pack)}`,
     imageLink: image ? `${origin}${image.src}` : null,
