@@ -150,7 +150,7 @@ export function BuyCard({ children }: { children?: ReactNode }) {
       </p>
       <p className="mt-5">
         <Link href="/#buy" className="btn-cta sm:w-auto">
-          See prices
+          See BAC water prices
         </Link>
       </p>
     </aside>

@@ -45,9 +45,13 @@ export function PackCrumbs({ pack }: { pack: PackPage }) {
   return (
     <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {/* "BAC water UK", not "Home": the home page is the page for that
+            search, and for three months Google showed a pack page for it
+            instead (Search Console, Sept to Dec 2026). Every pack page now
+            names the home page by the words it should rank for. */}
         <li>
           <Link href="/" className="link">
-            Home
+            BAC water UK
           </Link>
         </li>
         <li aria-hidden="true">&rsaquo;</li>

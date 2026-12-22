@@ -646,6 +646,12 @@ function RelatedSection({ pack }: { pack: PackPage }) {
           Other pack sizes
         </h2>
         <p className="text-sm text-ink-soft">
+          <Link href="/" className="link">
+            BAC water UK
+          </Link>
+          <span aria-hidden="true" className="mx-2">
+            &middot;
+          </span>
           <Link href="/products" className="link">
             All pack sizes
           </Link>

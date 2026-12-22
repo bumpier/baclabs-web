@@ -72,7 +72,7 @@ export function Footer() {
             </p>
             <p className="mt-5">
               <a href="/#buy" className="btn-onDark">
-                Choose your pack &mdash; from {formatMinor(PRODUCT.unitPriceMinor)}
+                Buy BAC water &mdash; from {formatMinor(PRODUCT.unitPriceMinor)}
               </a>
             </p>
           </div>
@@ -80,6 +80,17 @@ export function Footer() {
           <nav aria-label="Buying" className="lg:col-span-2">
             <h2 className="text-sm font-semibold text-white">Buying</h2>
             <ul className="mt-4 space-y-2.5">
+              {/* The home page, by the search it answers. Written here and
+                  not in SHOP_LINKS: that list feeds the sitemap and llms.txt,
+                  which already carry "/" once. */}
+              <li>
+                <Link
+                  href="/"
+                  className="text-sm text-white/65 underline decoration-white/25 underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white/60"
+                >
+                  BAC water UK
+                </Link>
+              </li>
               {SHOP_LINKS.map((l) => (
                 <li key={l.href}>
                   <Link

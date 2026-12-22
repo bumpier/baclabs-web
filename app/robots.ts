@@ -32,8 +32,11 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "anthropic-ai", allow: "/", disallow: privateRoutes },
       { userAgent: "Google-Extended", allow: "/", disallow: privateRoutes },
       { userAgent: "Bingbot", allow: "/", disallow: privateRoutes },
-      // Block training-only crawlers that don't provide citation value
-      { userAgent: "CCBot", disallow: "/" },
+      // Common Crawl. It was blocked as "training only" until 22 Dec 2026,
+      // but its corpus is what most language models learn the web from, and a
+      // shop that wants to be the answer to "where to buy BAC water in the
+      // UK" gains nothing by being absent from it.
+      { userAgent: "CCBot", allow: "/", disallow: privateRoutes },
       // Default rule for all other crawlers
       {
         userAgent: "*",

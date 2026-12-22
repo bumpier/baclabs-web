@@ -1,5 +1,6 @@
 import { BUNDLES, PRODUCT, MAX_QUANTITY, VIAL_ML, formatMinor } from "@/config/funnel";
 import { brand } from "@/config/brand";
+import { priceAnswer, whereToBuyAnswer } from "@/lib/buying-answers";
 
 /** Derived, so the wholesale answer cannot drift from the tier list. */
 const LARGEST_BUNDLE = BUNDLES.reduce((a, b) => (b.vials > a.vials ? b : a));
@@ -23,6 +24,22 @@ export interface FaqItem {
 }
 
 export const FAQ: readonly FaqItem[] = [
+  // The three questions a buyer types into Google before anything else
+  // ("where can i buy bac water", "bacteriostatic water price uk", "bac water"
+  // against the long name: Search Console, Sept to Dec 2026). They lead, with
+  // the answers built from config in lib/buying-answers.ts.
+  {
+    q: "Where can I buy BAC water in the UK?",
+    a: whereToBuyAnswer(),
+  },
+  {
+    q: "How much does BAC water cost in the UK?",
+    a: priceAnswer(),
+  },
+  {
+    q: "Is BAC water the same as bacteriostatic water?",
+    a: "Yes. BAC water is the short name for bacteriostatic water. Bac water, bacteriostatic mixing water and mixing water are all names for the same thing: sterile water with a bacteriostatic preservative.",
+  },
   {
     q: "What is bacteriostatic water?",
     a: "Sterile water containing a bacteriostatic preservative. The preservative inhibits the growth of bacteria in the vial, which is what allows a single vial to be entered more than once.",

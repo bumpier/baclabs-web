@@ -25,7 +25,7 @@ import { TrustBar } from "@/components/funnel/TrustBar";
 import { BuyBoxPills } from "@/components/funnel/buy/BuyBoxPills";
 import { ProductMedia } from "@/components/funnel/ProductMedia";
 import { ProductSpecs } from "@/components/funnel/ProductSpecs";
-import { AboutProduct } from "@/components/funnel/AboutProduct";
+import { AboutProduct, WhereToBuy } from "@/components/funnel/AboutProduct";
 import { PackGrid } from "@/components/products/PackGrid";
 import { StickyBuyBar } from "@/components/funnel/StickyBuyBar";
 import { Faq } from "@/components/funnel/Faq";
@@ -218,6 +218,10 @@ export default function FunnelPage() {
             click from arrival. */}
         <TrustBar />
 
+      {/* ── Where to buy: the buyer's first question, answered in sentences
+          a search engine or an assistant can quote. ── */}
+      <WhereToBuy />
+
       {/* ══ 2b. THE PACK PAGES ════════════════════════════════════
           Not a second buy step — the panel above already sells. This is the
           link surface for the pages under /products, which exist to be
@@ -230,7 +234,7 @@ export default function FunnelPage() {
       <section className="section pt-0" aria-labelledby="packs-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
           <h2 id="packs-heading" className="text-3xl sm:text-4xl">
-            Every pack size in detail
+            BAC water prices and pack sizes
           </h2>
           <p className="text-sm text-ink-soft">
             <Link href="/products" className="link">
@@ -300,7 +304,7 @@ export default function FunnelPage() {
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <h2 id="compare-heading" className="text-3xl sm:text-4xl">
-                How it compares
+                How our BAC water compares
               </h2>
             </div>
             <div className="min-w-0 lg:col-span-8">
@@ -313,7 +317,7 @@ export default function FunnelPage() {
         {whyBuy.length > 0 ? (
           <section className="section pt-0" aria-labelledby="why-heading">
             <h2 id="why-heading" className="text-3xl sm:text-4xl">
-              Why buy from us
+              Why buy BAC water from us
             </h2>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {whyBuy.map((w) => (
@@ -342,7 +346,7 @@ export default function FunnelPage() {
               width below it, split into two columns on wider screens. */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
             <h2 id="faq-heading" className="text-3xl sm:text-4xl">
-              Questions
+              BAC water questions
             </h2>
             <p className="text-sm text-ink-soft">
               <Link href="/faq" className="link">
@@ -365,7 +369,7 @@ export default function FunnelPage() {
         <section className="section pt-4" aria-labelledby="final-heading">
           <div className="surface-card px-6 py-12 text-center sm:px-12 sm:py-16">
             <h2 id="final-heading" className="text-3xl sm:text-4xl">
-              Ready to order?
+              Ready to order BAC water?
             </h2>
             <p className="measure mx-auto mt-4 text-lg text-ink-soft">
               {PRODUCT.name}, {PRODUCT.size}, from{" "}

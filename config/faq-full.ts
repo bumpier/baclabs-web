@@ -71,10 +71,6 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
     title: "The product",
     items: [
       ...FAQ,
-      {
-        q: "Is bac water the same thing as bacteriostatic water?",
-        a: "Yes. Bac water, bacteriostatic mixing water and mixing water are all names for the same thing: sterile water with a bacteriostatic preservative.",
-      },
       // The two "People also ask" questions Google shows for "bac water uk"
       // and "bacteriostatic water uk" (22 Dec 2026) that this page did not
       // already answer. Buyer questions only: no usage or clinical framing.
