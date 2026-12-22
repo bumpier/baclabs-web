@@ -2,15 +2,14 @@
 
 ## Deploy day, 22 December 2026
 
-Done: deployed, checked on the live site, and Bing told about the 14 changed pages.
+Done: deployed, checked on the live site, Bing told about the 14 changed pages, and Cloudflare Email Address Obfuscation turned off.
 
 Still to do:
 
-1. In Cloudflare, open Security, then Settings, and turn Email Address Obfuscation off. This stops the FAQ page error and the 404 link. It hides very little today, because the address is still readable elsewhere in the page code.
-2. In Search Console, request indexing for the home page, /calculator, /about and the pack pages.
-3. In Search Console, press "Validate fix" on the two Merchant listing warnings.
+1. In Search Console, request indexing for the home page, /calculator, /about and the pack pages.
+2. In Search Console, press "Validate fix" on the two Merchant listing warnings.
 
-After any later deploy, run `npm run seo:audit -- --url https://baclab.co.uk`, then `npm run indexnow` for the pages that changed. Until step 1 is done, the live audit reports one broken link, /cdn-cgi/l/email-protection.
+After any later deploy, run `npm run seo:audit -- --url https://baclab.co.uk`, then `npm run indexnow` for the pages that changed.
 
 ## First 30 days
 

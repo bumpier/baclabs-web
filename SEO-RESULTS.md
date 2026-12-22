@@ -37,7 +37,7 @@ Only the home page gain has a clear cause, the photo change. The others are with
 | Nine test and content scripts, including feed, pricing, sale and upsell | Pass |
 | Layout of ten pages at 320, 390, 768 and 1280px | No page errors. Only the home page overflowed; it no longer scrolls sideways at 390px in the final build |
 | Checkout from the home and 10-vial pages | Sends the correct order; stopped before payment |
-| Live site after the deploy | No sideways scroll on the five pages checked at 390px. Checkout sends the correct order (stopped before payment). New titles, redirects, price dates and returns data are being served. The audit reports 1 error, caused by the Cloudflare email setting, and the FAQ page shows the related React error |
+| Live site after the deploy | No sideways scroll on the five pages checked at 390px. Checkout sends the correct order (stopped before payment). New titles, redirects, price dates and returns data are being served. The audit reports 0 errors. The FAQ page error stopped once the Cloudflare email setting was turned off: 12 of 12 loads failed before, 0 of 12 after |
 | Lint | Not run: the project has no lint setup |
 
 ## Second review

@@ -42,7 +42,7 @@ Google Search Console, 19 September to 19 December 2026, shop pages only.
 | Medium | Generic headings on the delivery, FAQ, SDS, quality and contact pages. | Fixed |
 | Medium | The calculator was only linked from the footer. | Fixed |
 | Low | /favicon.ico returned 404; /shipping went to the home page; the About description was too long; the home page had no sitemap date. | Fixed |
-| Medium | Cloudflare rewrites our email address inside pages. The FAQ page throws a React error on every load because of it, crawlers that do not run scripts see "[email protected]" where the address should be, and pages gain a link that returns 404. This was there before these changes and only shows on the live site. | Open: Cloudflare setting, see SEO-ROADMAP.md |
+| Medium | Cloudflare rewrote our email address inside pages. The FAQ page threw a React error on every load because of it, crawlers that do not run scripts saw "[email protected]" where the address should be, and pages gained a link that returned 404. | Fixed: Cloudflare setting turned off, 22 December |
 | Medium | Each page carries its CSS twice, a side effect of a Next.js setting. | Tested and kept, see SEO-RESULTS.md |
 | Medium | On the FAQ page the cookie banner is the largest item and paints late. | Open |
 | Medium | Google Tag Manager is the heaviest third-party script (161 KB). | Kept: ad tracking needs it |
