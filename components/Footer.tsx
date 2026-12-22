@@ -16,6 +16,7 @@ export const LEGAL_LINKS = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/delivery", label: "Delivery" },
+  { href: "/track", label: "Track your order" },
   { href: "/returns", label: "Returns & refunds" },
   { href: "/disclaimer", label: "Product disclaimer" },
   { href: "/contact", label: "Contact" },
