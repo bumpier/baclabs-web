@@ -3,13 +3,16 @@ import { TrustBox } from "@/components/funnel/TrustBox";
 import { TrustpilotLogoLink } from "@/components/funnel/TrustpilotLogoLink";
 
 /**
- * The home page's Trustpilot block. Until brand.trustpilot.showRating is
- * switched on it shows only the Review Collector, a button with no score, so a
- * new profile's 0.0 TrustScore is never put in front of shoppers.
+ * Trustpilot's own widget as a home page section. The home page renders it
+ * only once brand.trustpilot.showRating is on, when it shows the score; until
+ * then the request for a review is the line under the review cards
+ * (TrustpilotReviewCards), so a new profile's 0.0 TrustScore is never put in
+ * front of shoppers and the request does not take a section of its own.
  *
- * The copy asks neutrally and offers nothing: Trustpilot removes incentivised
- * reviews, and an incentivised review that does not say so is a fake review
- * under the DMCC Act 2024.
+ * The Review Collector branch is kept for any page that wants the button
+ * before the score is shown. Its copy asks neutrally and offers nothing:
+ * Trustpilot removes incentivised reviews, and an incentivised review that
+ * does not say so is a fake review under the DMCC Act 2024.
  */
 export function TrustpilotReviews() {
   const { businessUnitId, showRating } = brand.trustpilot;

@@ -25,23 +25,34 @@ import { SaleTag } from "@/components/funnel/SaleTag";
 export function PackGrid({
   heading,
   columns = 4,
+  compact = false,
 }: {
   /** Call-to-action wording on each card. */
   heading?: string;
   /** Columns at `lg`. The hub gives the cards more room than the home page. */
   columns?: 3 | 4;
+  /**
+   * The home page's version: one row of small tiles with the label, the
+   * price and the per-vial figure, and nothing else. The buy box above it
+   * already sells, so here the grid only has to link to the pack pages.
+   */
+  compact?: boolean;
 }) {
   const cheapest = cheapestPerVialBundle();
   const sale = saleVisible();
 
   return (
     <ul
-      className={[
-        "grid gap-4 sm:grid-cols-2",
-        // Written out rather than interpolated: Tailwind scans source text
-        // for whole class names, so `lg:grid-cols-${n}` would never be built.
-        columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
-      ].join(" ")}
+      className={
+        compact
+          ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+          : [
+              "grid gap-4 sm:grid-cols-2",
+              // Written out rather than interpolated: Tailwind scans source text
+              // for whole class names, so `lg:grid-cols-${n}` would never be built.
+              columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+            ].join(" ")
+      }
     >
       {PACK_PAGES.map((p) => {
         const b = bundleForPack(p);
@@ -52,7 +63,9 @@ export function PackGrid({
           <li key={p.slug}>
             <Link
               href={packPath(p)}
-              className="flex h-full flex-col rounded-panel border border-line bg-surface p-5 transition-colors duration-150 hover:border-brand/40"
+              className={`flex h-full flex-col rounded-panel border border-line bg-surface transition-colors duration-150 hover:border-brand/40 ${
+                compact ? "p-4" : "p-5"
+              }`}
               style={{ transitionTimingFunction: "var(--ease-out)" }}
               // The label replaces the card's text for screen readers, so it
               // carries the sale too, or they would hear none of it.
@@ -61,10 +74,12 @@ export function PackGrid({
               }`}
             >
               <p className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-display text-lg font-bold text-ink">
+                <span
+                  className={`font-display font-bold text-ink ${compact ? "text-base" : "text-lg"}`}
+                >
                   {p.shortLabel}
                 </span>
-                {isCheapest ? (
+                {compact ? null : isCheapest ? (
                   <span className="text-xs font-semibold text-brand-deep">
                     Best per vial
                   </span>
@@ -72,27 +87,37 @@ export function PackGrid({
                   <span className="text-xs font-semibold text-ink-soft">{b.label}</span>
                 ) : null}
               </p>
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="tabular text-xl font-semibold text-ink">
+              <p
+                className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 ${compact ? "mt-1" : "mt-2"}`}
+              >
+                <span
+                  className={`tabular font-semibold text-ink ${compact ? "text-base" : "text-xl"}`}
+                >
                   {formatMinor(b.priceMinor)}
                 </span>
                 {sale ? (
                   <>
-                    <span className="tabular text-sm text-ink-soft line-through">
+                    <span
+                      className={`tabular text-ink-soft line-through ${compact ? "text-xs" : "text-sm"}`}
+                    >
                       {formatMinor(referencePriceMinor(b))}
                     </span>
-                    <SaleTag />
+                    {compact ? null : <SaleTag />}
                   </>
                 ) : null}
               </p>
               <p className="tabular mt-0.5 text-sm text-ink-soft">
                 {formatMinor(perVialMinor(b))} per vial
-                {saving > 0 ? ` · saves ${saving}%` : ""}
+                {!compact && saving > 0 ? ` · saves ${saving}%` : ""}
               </p>
-              <p className="mt-3 flex-1 text-sm text-ink-soft">{p.audience}</p>
-              <p className="mt-4 text-sm font-medium text-brand-deep">
-                {heading ?? "View pack"} &rarr;
-              </p>
+              {compact ? null : (
+                <>
+                  <p className="mt-3 flex-1 text-sm text-ink-soft">{p.audience}</p>
+                  <p className="mt-4 text-sm font-medium text-brand-deep">
+                    {heading ?? "View pack"} &rarr;
+                  </p>
+                </>
+              )}
             </Link>
           </li>
         );

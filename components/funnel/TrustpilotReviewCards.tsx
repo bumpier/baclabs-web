@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import { reviewCards } from "@/lib/trustpilot-reviews";
 import { TrustpilotLogoLink } from "@/components/funnel/TrustpilotLogoLink";
 
@@ -12,6 +13,18 @@ import { TrustpilotLogoLink } from "@/components/funnel/TrustpilotLogoLink";
  * removed at the owner's request (22 Dec 2026). The Trustpilot logo beside
  * the heading and each card's "On Trustpilot" link still lead to the full
  * profile.
+ *
+ * On the home page the cards sit inside the buy section, straight after the
+ * buy box (22 Dec 2026): reviews are what a buyer checks before paying, and
+ * they used to start five screens down. `className` replaces the `.section`
+ * wrapper there, so the block takes its spacing from the grid it is in.
+ *
+ * The line under the cards asks buyers for a review. It replaced a separate
+ * "Bought from us?" section with Trustpilot's collector widget, which took a
+ * screen of its own to say the same thing. The wording asks neutrally and
+ * offers nothing: Trustpilot removes incentivised reviews, and an
+ * incentivised review that does not say so is a fake review under the DMCC
+ * Act 2024.
  */
 
 /** Trustpilot's own star colours: 5 stars dark green, 4 light green. */
@@ -39,12 +52,17 @@ function Stars({ count }: { count: number }) {
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-export function TrustpilotReviewCards() {
+export function TrustpilotReviewCards({
+  className = "section",
+}: {
+  /** Wrapper classes. Defaults to a full page section. */
+  className?: string;
+}) {
   const reviews = reviewCards();
   if (reviews.length === 0) return null;
 
   return (
-    <section className="section" aria-labelledby="tp-cards-heading">
+    <section id="reviews" className={`scroll-mt-24 ${className}`} aria-labelledby="tp-cards-heading">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h2 id="tp-cards-heading" className="text-2xl">
           What buyers say on Trustpilot
@@ -52,7 +70,7 @@ export function TrustpilotReviewCards() {
         <TrustpilotLogoLink />
       </div>
 
-      <ul className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+      <ul className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {reviews.map((r) => (
           <li
             key={r.id}
@@ -74,6 +92,16 @@ export function TrustpilotReviewCards() {
           </li>
         ))}
       </ul>
+
+      {brand.reviews.url ? (
+        <p className="mt-4 text-sm text-ink-soft">
+          Bought from us? Tell other buyers how it went, good or bad.{" "}
+          <a href={brand.reviews.url} target="_blank" rel="noopener noreferrer" className="link">
+            Leave a review on Trustpilot
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      ) : null}
     </section>
   );
 }

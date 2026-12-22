@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { brand } from "@/config/brand";
 import {
   BUNDLES,
-  DELIVERY,
   PRICE_MATCH_BADGE,
   PRICES_UPDATED,
   PRODUCT,
@@ -15,7 +14,6 @@ import {
   nextDayBadge,
 } from "@/config/funnel";
 import { FAQ_PUBLISHABLE } from "@/config/faq";
-import { FACTS } from "@/content/facts";
 import { REVIEWS, HAS_REVIEWS, averageRating } from "@/lib/reviews";
 import { canonicalOrigin } from "@/lib/site-url";
 import { getPaymentConfig } from "@/lib/payments/config";
@@ -25,14 +23,13 @@ import { TrustBar } from "@/components/funnel/TrustBar";
 import { BuyBoxPills } from "@/components/funnel/buy/BuyBoxPills";
 import { ProductMedia } from "@/components/funnel/ProductMedia";
 import { ProductSpecs } from "@/components/funnel/ProductSpecs";
-import { AboutProduct, WhereToBuy } from "@/components/funnel/AboutProduct";
+import { AboutBand } from "@/components/funnel/AboutProduct";
 import { PackGrid } from "@/components/products/PackGrid";
 import { StickyBuyBar } from "@/components/funnel/StickyBuyBar";
 import { Faq } from "@/components/funnel/Faq";
 import { Reviews } from "@/components/funnel/Reviews";
 import { TrustpilotReviews } from "@/components/funnel/TrustpilotReviews";
 import { TrustpilotReviewCards } from "@/components/funnel/TrustpilotReviewCards";
-import { ComparisonTable } from "@/components/funnel/ComparisonTable";
 import { PACK_PAGES } from "@/config/products";
 import {
   priceValidUntil,
@@ -49,6 +46,14 @@ export const dynamic = "force-static";
 
 const SITE = canonicalOrigin();
 const PRICE = formatMinor(PRODUCT.unitPriceMinor);
+
+/**
+ * The home page's section spacing. `.section` gives every block 80px (112px
+ * from `sm`) above and below, which on a page of ten blocks was a third of
+ * its length. The page was shortened on 22 Dec 2026: half the padding here,
+ * and the reviews moved up into the buy section.
+ */
+const TIGHT = "section !py-10 sm:!py-14";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -193,7 +198,7 @@ export default function FunnelPage() {
             box spans both rows beside them. */}
         <section
           id="product"
-          className="section scroll-mt-24 !pt-6 sm:!pt-10"
+          className="section scroll-mt-24 !pb-10 !pt-6 sm:!pb-14 sm:!pt-10"
           aria-labelledby="buy-heading"
         >
           <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-12">
@@ -206,120 +211,78 @@ export default function FunnelPage() {
             >
               <BuyBoxPills cryptoEnabled={cryptoEnabled} />
             </div>
+            {/* Selected 4 and 5-star Trustpilot reviews, copied into
+                lib/trustpilot-reviews.ts. They sit in the buy section
+                because they are what a buyer reads before paying: on a
+                phone straight after the buy box, ahead of the
+                specification; from lg up in a full-width row under the
+                photo, the specification and the buy box. */}
+            <TrustpilotReviewCards className="min-w-0 lg:col-span-12 lg:row-start-3" />
             <div className="min-w-0 lg:col-span-6 lg:col-start-1 lg:row-start-2">
               <ProductSpecs />
             </div>
           </div>
         </section>
 
-        {/* The reasons to buy here, straight under the buy box. The hero that
-            used to stand above it was removed on 21 Dec 2026: the photo and
-            the pack chooser are now the landing view, so checkout is one
+        {/* The reasons to buy here, straight under the buy section. The hero
+            that used to stand above it was removed on 21 Dec 2026: the photo
+            and the pack chooser are now the landing view, so checkout is one
             click from arrival. */}
         <TrustBar />
 
-      {/* ── Where to buy: the buyer's first question, answered in sentences
-          a search engine or an assistant can quote. ── */}
-      <WhereToBuy />
+        {/* ── Reviews from config/reviews.json: renders nothing until it is
+            filled ── */}
+        <Reviews />
+        {/* Trustpilot's own score widget, once the profile is ready to show
+            one. Until then the request for a review is the line under the
+            review cards. */}
+        {brand.trustpilot.showRating ? <TrustpilotReviews /> : null}
 
-      {/* ══ 2b. THE PACK PAGES ════════════════════════════════════
-          Not a second buy step — the panel above already sells. This is the
-          link surface for the pages under /products, which exist to be
-          indexed for the different searches the home page cannot rank for on
-          its own ("bacteriostatic water 100 vials wholesale" is not
-          the same query as "bacteriostatic water 10ml").
+        {/* ══ 2. THE PACK PAGES ═════════════════════════════════════
+            Not a second buy step: the panel above already sells. This is the
+            link surface for the pages under /products, which exist to be
+            indexed for the different searches the home page cannot rank for on
+            its own ("bacteriostatic water 100 vials wholesale" is not
+            the same query as "bacteriostatic water 10ml").
 
-          It has to stay on the page for those URLs to be crawled at all: a
-          sitemap entry is a hint, an internal link is the path. */}
-      <section className="section pt-0" aria-labelledby="packs-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
-          <h2 id="packs-heading" className="text-3xl sm:text-4xl">
-            BAC water prices and pack sizes
-          </h2>
-          <p className="text-sm text-ink-soft">
-            <Link href="/products" className="link">
-              Compare every size
-            </Link>
+            It has to stay on the page for those URLs to be crawled at all: a
+            sitemap entry is a hint, an internal link is the path. One row of
+            small tiles is enough for that. */}
+        <section className={TIGHT} aria-labelledby="packs-heading">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+            <h2 id="packs-heading" className="text-2xl sm:text-3xl">
+              BAC water prices and pack sizes
+            </h2>
+            <p className="text-sm text-ink-soft">
+              <Link href="/products" className="link">
+                Compare every size
+              </Link>
+            </p>
+          </div>
+          <p className="mt-2 text-base text-ink-soft">
+            The same sealed {PRODUCT.size} in every pack. Only the quantity
+            and the price per vial change.
           </p>
-        </div>
-        <p className="measure mt-4 text-lg text-ink-soft">
-          The same sealed {PRODUCT.size} in every pack &mdash; only the
-          quantity and the price per vial change. Each size has a page of its
-          own with its per-vial and per-millilitre figures, or pick one in the
-          panel above to buy straight away.
-        </p>
-        <div className="mt-8">
-          <PackGrid heading="Read more" />
-        </div>
-      </section>
-
-      {/* ── What it is: the definition, after the buy section and the
-          pack grid rather than in front of the price. ── */}
-      <AboutProduct />
-
-      {/* ══ 3. INFORMATION ════════════════════════════════════════
-            The dark band. One big-number moment, on the fact that
-            actually distinguishes this product from sterile water. */}
-        <section className="bg-abyss" aria-labelledby="preservative-heading">
-          <div className="shell-wide py-16 sm:py-24">
-            <div className="grid items-center gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <p className="font-display text-7xl font-bold leading-none text-cyan sm:text-8xl">
-                  {FACTS.openedLimitDays}
-                </p>
-                <p className="mt-4 text-lg text-white/60">
-                  days in use after the first puncture
-                </p>
-              </div>
-              <div className="lg:col-span-7">
-                <h2
-                  id="preservative-heading"
-                  className="text-3xl text-white sm:text-4xl"
-                >
-                  The preservative is the whole difference
-                </h2>
-                <p className="measure mt-5 text-lg text-white/75">
-                  Sterile water contains no preservative, so once its container
-                  is opened it is single-use. Bacteriostatic water contains a
-                  bacteriostatic preservative, which inhibits bacterial growth
-                  inside the vial after it has been entered. That is what makes
-                  this a multi-dose vial rather than a single-use one.
-                </p>
-                <ul className="mt-8 flex flex-wrap gap-2">
-                  <li className="chip-onDark">
-                    Inhibits bacterial growth in the vial
-                  </li>
-                  <li className="chip-onDark">Multi-dose, not single-use</li>
-                  <li className="chip-onDark">
-                    Laboratory and research diluent
-                  </li>
-                </ul>
-              </div>
-            </div>
+          <div className="mt-6">
+            <PackGrid compact />
           </div>
         </section>
 
-        {/* ── How it compares ── */}
-        <section className="section" aria-labelledby="compare-heading">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <h2 id="compare-heading" className="text-3xl sm:text-4xl">
-                How our BAC water compares
-              </h2>
-            </div>
-            <div className="min-w-0 lg:col-span-8">
-              <ComparisonTable />
-            </div>
-          </div>
-        </section>
+        {/* ══ 3. INFORMATION ════════════════════════════════════════
+            Where to buy it and what it is, in sentences a search engine or
+            an assistant can quote, side by side. The dark "28 days" band and
+            the comparison table that followed were removed when the page was
+            shortened: both restated what these two passages and the
+            specification already say. */}
+        <AboutBand className={`${TIGHT} !pt-0 sm:!pt-0`} />
 
         {/* ── Why buy from us — renders nothing until populated ── */}
         {whyBuy.length > 0 ? (
-          <section className="section pt-0" aria-labelledby="why-heading">
-            <h2 id="why-heading" className="text-3xl sm:text-4xl">
+          <section className={`${TIGHT} !pt-0 sm:!pt-0`} aria-labelledby="why-heading">
+            <h2 id="why-heading" className="text-2xl sm:text-3xl">
               Why buy BAC water from us
             </h2>
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {whyBuy.map((w) => (
                 <li
                   key={w.title}
@@ -333,19 +296,12 @@ export default function FunnelPage() {
           </section>
         ) : null}
 
-        {/* ── Reviews — renders nothing until reviews.json is filled ── */}
-        <Reviews />
-        {/* Selected 4 and 5-star Trustpilot reviews, copied into
-            lib/trustpilot-reviews.ts. */}
-        <TrustpilotReviewCards />
-        <TrustpilotReviews />
-
         {/* ══ 4. FAQ ════════════════════════════════════════════════ */}
-        <section className="section" aria-labelledby="faq-heading">
+        <section id="faq" className={`${TIGHT} scroll-mt-24 !pt-0 sm:!pt-0`} aria-labelledby="faq-heading">
           {/* Heading and links share one row so the list can take the full
               width below it, split into two columns on wider screens. */}
-          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
-            <h2 id="faq-heading" className="text-3xl sm:text-4xl">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+            <h2 id="faq-heading" className="text-2xl sm:text-3xl">
               BAC water questions
             </h2>
             <p className="text-sm text-ink-soft">
@@ -360,53 +316,55 @@ export default function FunnelPage() {
               </Link>
             </p>
           </div>
-          <div className="mt-8">
+          <div className="mt-6">
             <Faq />
           </div>
         </section>
 
-        {/* ── Final CTA ────────────────────────────────────────── */}
-        <section className="section pt-4" aria-labelledby="final-heading">
-          <div className="surface-card px-6 py-12 text-center sm:px-12 sm:py-16">
-            <h2 id="final-heading" className="text-3xl sm:text-4xl">
-              Ready to order BAC water?
-            </h2>
-            <p className="measure mx-auto mt-4 text-lg text-ink-soft">
-              {PRODUCT.name}, {PRODUCT.size}, from{" "}
-              <span className="tabular">{PRICE}</span> a vial. Your delivery
-              address is collected by Stripe at checkout.
-            </p>
-            <div className="mx-auto mt-8 max-w-xs">
-              {/* The paragraph above already states "from £5.99 a vial", so
-                  the button only has to say what it does. Same reason as the
-                  hero CTA: #buy opens a selector, it does not buy. */}
+        {/* ── Final CTA ──────────────────────────────────────────
+            One slim card: the offer on the left, the button on the right.
+            It was a centred block a full screen tall. */}
+        <section className={`${TIGHT} !pt-0 sm:!pt-0`} aria-labelledby="final-heading">
+          <div className="surface-card px-6 py-8 sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-12">
+            <div className="min-w-0">
+              <h2 id="final-heading" className="text-2xl sm:text-3xl">
+                Ready to order BAC water?
+              </h2>
+              <p className="mt-2 text-base text-ink-soft">
+                {PRODUCT.name}, {PRODUCT.size}, from{" "}
+                <span className="tabular">{PRICE}</span> a vial. Your delivery
+                address is collected by Stripe at checkout.
+              </p>
+              {/* The same claims as the buy box, restated where the decision
+                  is actually made. Both price and delivery lines come from
+                  config, so this row can never outlive the policy behind
+                  it. */}
+              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
+                {PRICE_MATCH_BADGE ? (
+                  <li>
+                    <a href="#guarantee" className="link">
+                      {PRICE_MATCH_BADGE}
+                    </a>
+                  </li>
+                ) : null}
+                {freeDeliveryBadge() ? <li>{freeDeliveryBadge()}</li> : null}
+                {nextDayBadge() ? <li>{nextDayBadge()}</li> : null}
+                <li>Secure checkout by Stripe</li>
+                <li>
+                  <Link href="/returns" className="link">
+                    Returns &amp; refunds
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div className="mt-6 w-full max-w-xs shrink-0 lg:mt-0">
+              {/* The paragraph beside it already states the price, so the
+                  button only has to say what it does: #buy opens a selector,
+                  it does not buy. */}
               <a href="#buy" className="btn-cta">
                 Choose your pack
               </a>
             </div>
-            {/* The same claims as the hero, restated where the decision is
-                actually made. Both price and delivery lines come from config,
-                so this row can never outlive the policy behind it. */}
-            <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-soft">
-              {PRICE_MATCH_BADGE ? (
-                <li>
-                  <a href="#guarantee" className="link">
-                    {PRICE_MATCH_BADGE}
-                  </a>
-                </li>
-              ) : null}
-              {freeDeliveryBadge() ? <li>{freeDeliveryBadge()}</li> : null}
-              {nextDayBadge() ? <li>{nextDayBadge()}</li> : null}
-              <li>Secure checkout by Stripe</li>
-              <li>
-                <Link href="/returns" className="link">
-                  Returns &amp; refunds
-                </Link>
-              </li>
-            </ul>
-            {DELIVERY.dispatchLine ? (
-              <p className="mt-4">{DELIVERY.dispatchLine}</p>
-            ) : null}
           </div>
         </section>
 

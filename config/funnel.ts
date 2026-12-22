@@ -891,7 +891,7 @@ export const GUARANTEE: { title: string; body: string } = {
 
 /**
  * THE price claim, on every surface that makes one: the hero strip, the
- * trust bar, the buy box, the closing CTA, the comparison table, the footer
+ * trust bar, the buy box, the closing CTA, the footer
  * and the sticky bar. The full terms live in GUARANTEE.body — every use of
  * this string should link to the trust-bar price card (id="guarantee" on the
  * home page) rather than restate the terms.

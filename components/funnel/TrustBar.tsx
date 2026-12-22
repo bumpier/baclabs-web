@@ -15,7 +15,7 @@ import { trustBadges, type TrustIcon } from "@/config/funnel";
  * what keeps the price match attached to the undertaking that backs it.
  *
  * The price card is also the `#guarantee` target that the hero, sticky bar,
- * comparison table, footer and final CTA link to: the full price-match
+ * footer and final CTA link to: the full price-match
  * terms are its detail line, so there is no separate guarantee section. A
  * card that is the anchor renders its label as plain text, not a self-link.
  */

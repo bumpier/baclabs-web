@@ -55,9 +55,10 @@ export const brand = {
    * address is a runtime secret (TRUSTPILOT_BCC_EMAIL), not config.
    *
    * showRating stays false until the profile holds enough real reviews to be
-   * worth displaying. While false, only the Review Collector renders (a
-   * "Review us" button with no score), so a 0-review TrustScore never shows.
-   * Flip it to true and the footer and home page switch to rating widgets.
+   * worth displaying. While false, no score widget renders anywhere, so a
+   * 0-review TrustScore never shows; the home page asks for reviews with a
+   * plain link under its review cards. Flip it to true and the footer and
+   * home page gain the rating widgets.
    */
   trustpilot: {
     businessUnitId: "6aabc9e983f88c4cc3520262",
