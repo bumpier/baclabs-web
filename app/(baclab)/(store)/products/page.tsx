@@ -41,7 +41,7 @@ const CHEAPEST = cheapestPerVialBundle();
 const SINGLE = BUNDLES.reduce((a, b) => (b.vials < a.vials ? b : a));
 
 export const metadata: Metadata = pageMetadata({
-  title: "Bacteriostatic water pack sizes",
+  title: "BAC water pack sizes — bacteriostatic water 10ml",
   description: `Every pack size of ${PRODUCT.size} bacteriostatic water, from a single vial at ${formatMinor(
     SINGLE.priceMinor
   )} to ${CHEAPEST.vials} vials at ${formatMinor(

@@ -25,11 +25,13 @@ const LOWEST_PER_VIAL = formatMinor(Math.min(...BUNDLES.map(perVialMinor)));
 // there is no therapeutic language: the product is described only as a diluent
 // for laboratory/research use. Do NOT add a delivery or dispatch claim here
 // until DELIVERY.dispatchLine in config/funnel.ts holds a real figure.
-const DESCRIPTION = `Sealed multi-dose ${PRODUCT.size} with a bacteriostatic preservative, ${PRICE} — down to ${LOWEST_PER_VIAL} a vial in bulk. Sold as a laboratory and research diluent.`;
+const DESCRIPTION = `BAC water (bacteriostatic water) in a sealed multi-dose ${PRODUCT.size}, ${PRICE} — down to ${LOWEST_PER_VIAL} a vial in bulk. UK stock, for laboratory and research use.`;
 
-// "Buy" and "UK" are the two commercial modifiers every competing UK seller
-// carries in its title tag; the price is ours alone, and is the CTR hook.
-const TITLE = `Buy ${PRODUCT.name} UK — ${PRODUCT.size}, ${PRICE}`;
+// "BAC water UK" leads because it is how most buyers type the query (the
+// #1 result for both "bac water uk" and "bacteriostatic water uk" leads with
+// it, Dec 2026); the full name follows for the long form. The price is ours
+// alone, and is the CTR hook.
+const TITLE = `BAC Water UK | ${PRODUCT.name} ${PRODUCT.size}, ${PRICE}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

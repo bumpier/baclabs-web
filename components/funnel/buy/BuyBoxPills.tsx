@@ -93,7 +93,7 @@ export function BuyBoxPills({ cryptoEnabled }: { cryptoEnabled: boolean }) {
           view (Liam: "landing to buying in 2-3 clicks"), so it carries the
           keyword line the hero used to. */}
       <h1 id="buy-heading" className="text-3xl sm:text-4xl">
-        {PRODUCT.name} {VIAL_ML}ml, UK stock
+        {PRODUCT.name} (BAC Water) {VIAL_ML}ml, UK stock
       </h1>
       <div className="mt-4">{once ? <PriceLine /> : <PlanPriceLine plan={plan} />}</div>
       <p className="mt-4 text-base text-ink-soft">
