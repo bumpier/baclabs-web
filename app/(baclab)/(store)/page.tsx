@@ -331,8 +331,8 @@ export default function FunnelPage() {
 
         {/* ── Reviews — renders nothing until reviews.json is filled ── */}
         <Reviews />
-        {/* 4 and 5-star Trustpilot reviews, loaded in the browser; nothing
-            until TRUSTPILOT_API_KEY is set and such a review exists. */}
+        {/* Selected 4 and 5-star Trustpilot reviews, copied into
+            lib/trustpilot-reviews.ts. */}
         <TrustpilotReviewCards />
         <TrustpilotReviews />
 

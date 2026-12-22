@@ -1,21 +1,16 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import type { TrustpilotReviewSet } from "@/lib/trustpilot-reviews";
+import { reviewCards, TRUSTPILOT_PROFILE_URL } from "@/lib/trustpilot-reviews";
 import { TrustpilotLogoLink } from "@/components/funnel/TrustpilotLogoLink";
 
 /**
- * Review cards for the home page, filled from Trustpilot by
- * /api/trustpilot/reviews (lib/trustpilot-reviews.ts). 4 and 5-star reviews
- * only.
+ * Review cards for the home page: a chosen set of BacLab's 4 and 5-star
+ * Trustpilot reviews, copied into lib/trustpilot-reviews.ts. Rendered on the
+ * server, so they are in the static home page with no fetch.
  *
- * Renders NOTHING until there is at least one such review: no skeleton, no
- * empty state, because the home page is static and an empty frame would show
- * on every visit before the API key is set.
+ * Renders NOTHING when the list is empty.
  *
- * The heading line says plainly that these are the 4 and 5-star reviews and
- * links to all of them on Trustpilot, so the selection is never presented as
- * the overall picture.
+ * The heading line says plainly that these are selected 4 and 5-star reviews
+ * and links to all of them on Trustpilot, so the selection is never presented
+ * as the overall picture.
  */
 
 /** Trustpilot's own star colours: 5 stars dark green, 4 light green. */
@@ -44,22 +39,8 @@ function Stars({ count }: { count: number }) {
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 export function TrustpilotReviewCards() {
-  const [set, setSet] = useState<TrustpilotReviewSet | null>(null);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch("/api/trustpilot/reviews", { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: TrustpilotReviewSet | null) => {
-        if (data && Array.isArray(data.reviews) && data.reviews.length > 0) setSet(data);
-      })
-      .catch(() => {
-        // Offline or blocked: the section simply stays away.
-      });
-    return () => ctrl.abort();
-  }, []);
-
-  if (!set) return null;
+  const reviews = reviewCards();
+  if (reviews.length === 0) return null;
 
   return (
     <section className="section" aria-labelledby="tp-cards-heading">
@@ -69,16 +50,9 @@ export function TrustpilotReviewCards() {
             What buyers say on Trustpilot
           </h2>
           <p className="mt-2 text-sm text-ink-soft">
-            Our latest 4 and 5-star reviews.{" "}
-            <a href={set.profileUrl} target="_blank" rel="noopener noreferrer" className="link">
-              {set.totalReviews ? (
-                <>
-                  Read all <span className="tabular">{set.totalReviews}</span>{" "}
-                  {set.totalReviews === 1 ? "review" : "reviews"}
-                </>
-              ) : (
-                "Read every review"
-              )}
+            A selection of our 4 and 5-star reviews.{" "}
+            <a href={TRUSTPILOT_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="link">
+              Read every review on Trustpilot
             </a>
           </p>
         </div>
@@ -86,7 +60,7 @@ export function TrustpilotReviewCards() {
       </div>
 
       <ul className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-        {set.reviews.map((r) => (
+        {reviews.map((r) => (
           <li
             key={r.id}
             className="flex w-[85%] shrink-0 snap-start flex-col rounded-panel border border-line bg-surface p-5 sm:w-auto"
@@ -97,10 +71,10 @@ export function TrustpilotReviewCards() {
             <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-4 text-xs text-ink-soft">
               <span>
                 <span className="font-medium text-ink">{r.author}</span> ·{" "}
-                <time dateTime={r.createdAt}>{DATE.format(new Date(r.createdAt))}</time>
+                <time dateTime={r.publishedAt}>{DATE.format(new Date(`${r.publishedAt}T12:00:00Z`))}</time>
               </span>
               <a href={r.url} target="_blank" rel="noopener noreferrer" className="link">
-                {r.truncated ? "Read more" : "On Trustpilot"}
+                On Trustpilot
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </p>

@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { buildTrackingView, extractOrderId, looksLikePartialRef } from "@/lib/order-tracking";
-import { parseBusinessUnit, parseReviews } from "@/lib/trustpilot-reviews";
+import { MAX_REVIEWS, MIN_STARS, reviewCards, TRUSTPILOT_REVIEWS, type TrustpilotReview } from "@/lib/trustpilot-reviews";
 
 let passed = 0;
 function test(name: string, fn: () => void) {
@@ -96,47 +96,53 @@ test("a carrier problem is flagged until delivered", () => {
   assert.equal(delivered.kind === "tracking" && delivered.problem, false);
 });
 
-const PROFILE = "https://uk.trustpilot.com/review/baclab.co.uk";
-const review = (over: Record<string, unknown>) => ({
-  id: "6762f1a2b3c4d5e6f7a8b9c0",
-  stars: 5,
-  title: "Fast delivery",
-  text: "Arrived next day, well packed.",
-  createdAt: "2026-12-01T10:00:00Z",
-  consumer: { displayName: "Sam" },
-  ...over,
+const review = (over: Partial<TrustpilotReview> & Record<string, unknown>) =>
+  ({
+    id: "6762f1a2b3c4d5e6f7a8b9c0",
+    stars: 5,
+    author: "Sam",
+    title: "Fast delivery",
+    text: "Arrived next day, well packed.",
+    publishedAt: "2026-12-01",
+    ...over,
+  }) as TrustpilotReview;
+
+test("the copied list holds only real-looking 4 and 5-star reviews", () => {
+  assert.ok(TRUSTPILOT_REVIEWS.length > 0);
+  const ids = new Set<string>();
+  for (const r of TRUSTPILOT_REVIEWS) {
+    assert.ok(r.stars >= MIN_STARS && r.stars <= 5, `${r.id} has ${r.stars} stars`);
+    assert.match(r.id, /^[a-f0-9]{24}$/, `${r.author}'s id`);
+    assert.match(r.publishedAt, /^\d{4}-\d{2}-\d{2}$/, `${r.id} date`);
+    assert.ok(!ids.has(r.id), `${r.id} listed twice`);
+    ids.add(r.id);
+  }
+  assert.equal(reviewCards().length, Math.min(TRUSTPILOT_REVIEWS.length, MAX_REVIEWS));
 });
 
-test("only 4 and 5-star reviews survive, whatever the API sends", () => {
-  const out = parseReviews(
-    { reviews: [review({}), review({ id: "a".repeat(24), stars: 4 }), review({ id: "b".repeat(24), stars: 3 }), review({ id: "c".repeat(24), stars: 1 })] },
-    PROFILE
-  );
-  assert.deepEqual(out.map((r) => r.stars), [5, 4]);
+test("anything under 4 stars or malformed never becomes a card", () => {
+  const out = reviewCards([
+    review({}),
+    review({ id: "a".repeat(24), stars: 3 as 4 }),
+    review({ id: "b".repeat(24), author: " " }),
+    review({ id: "c".repeat(24), title: "", text: "" }),
+    review({ id: "d".repeat(24), publishedAt: "soon" }),
+  ]);
+  assert.deepEqual(out.map((r) => r.id), ["6762f1a2b3c4d5e6f7a8b9c0"]);
   assert.equal(out[0]!.url, "https://uk.trustpilot.com/reviews/6762f1a2b3c4d5e6f7a8b9c0");
 });
 
-test("malformed reviews are dropped, long ones clipped", () => {
-  assert.deepEqual(parseReviews(null, PROFILE), []);
-  assert.deepEqual(parseReviews({ reviews: "nope" }, PROFILE), []);
-  assert.equal(parseReviews({ reviews: [review({ consumer: {} })] }, PROFILE).length, 0);
-  assert.equal(parseReviews({ reviews: [review({ stars: "5" })] }, PROFILE).length, 0);
-  assert.equal(parseReviews({ reviews: [review({ title: "", text: "" })] }, PROFILE).length, 0);
-  const long = parseReviews({ reviews: [review({ text: "word ".repeat(200) })] }, PROFILE)[0]!;
-  assert.ok(long.truncated && long.text.length <= 321 && long.text.endsWith("…"));
-});
-
-test("at most six cards", () => {
-  const many = Array.from({ length: 10 }, (_, i) => review({ id: String(i).padStart(24, "0") }));
-  assert.equal(parseReviews({ reviews: many }, PROFILE).length, 6);
-});
-
-test("business unit totals read defensively", () => {
-  assert.deepEqual(parseBusinessUnit({ numberOfReviews: { total: 12 }, score: { trustScore: 4.6 } }), {
-    totalReviews: 12,
-    trustScore: 4.6,
-  });
-  assert.deepEqual(parseBusinessUnit(null), { totalReviews: null, trustScore: null });
+test("newest first, at most six, Trustpilot's echo titles dropped", () => {
+  const many = Array.from({ length: 10 }, (_, i) =>
+    review({ id: String(i).padStart(24, "0"), publishedAt: `2026-10-${String(i + 10)}` })
+  );
+  const out = reviewCards(many);
+  assert.equal(out.length, 6);
+  assert.equal(out[0]!.publishedAt, "2026-10-19");
+  const echo = reviewCards([review({ title: "Super speedy delivery and…", text: "Super speedy delivery and well packed" })])[0]!;
+  assert.equal(echo.title, "");
+  const kept = reviewCards([review({ title: "Easy ordering and fast  delivery " })])[0]!;
+  assert.equal(kept.title, "Easy ordering and fast delivery");
 });
 
 console.log(`\n${passed} passed`);
