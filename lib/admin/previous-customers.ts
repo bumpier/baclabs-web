@@ -17,7 +17,9 @@ interface CustomerOrder {
  * within one brand (customerKey), counting sold sales only, so an unpaid,
  * cancelled or later order never makes anyone a previous customer.
  *
- * `sold` is every sold sale (SOLD_STATUSES, kind "sale"). Plan boxes and
+ * `sold` is every sold sale (SOLD_STATUSES, kind "sale"), and the
+ * PastSale rows from before the database began, which finance does not have.
+ * Plan boxes and
  * upgrade payments are not marked: they follow from an order already made.
  */
 export function earlierOrderCounts(

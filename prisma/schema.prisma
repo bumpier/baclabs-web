@@ -793,3 +793,16 @@ model ContactMessage {
 
   @@index([status, createdAt])
 }
+
+// A sale from before this database was started (6 Nov 2026), read from Stripe
+// by scripts/import-past-sales.ts. Only for telling a previous customer on
+// /admin/orders: never counted in finance, stock or fulfilment, and never
+// permission to email anyone.
+model PastSale {
+  id     String   @id // the order id Stripe was given at checkout
+  brand  String   @default("baclab")
+  email  String // lower-cased
+  paidAt DateTime @map("paid_at")
+
+  @@index([email])
+}

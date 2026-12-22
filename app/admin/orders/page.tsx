@@ -49,7 +49,7 @@ export default async function AdminOrdersPage({
   const q = ((Array.isArray(rawQuery) ? rawQuery[0] : rawQuery) ?? "").trim().slice(0, 500);
   const search = q ? orderSearchWhere(q) : null;
 
-  const [orders, inventoryMode, sold] = await Promise.all([
+  const [orders, inventoryMode, sold, pastSales] = await Promise.all([
     prisma.order.findMany({
       // A search (order number, email, name or postcode) looks past the tab
       // and the brand scope, so it finds a customer's orders on every brand,
@@ -82,9 +82,17 @@ export default async function AdminOrdersPage({
       }),
       select: { id: true, brand: true, customerEmail: true, paidAt: true, createdAt: true },
     }),
+    // Sales from before this database (scripts/import-past-sales.ts).
+    prisma.pastSale.findMany({ orderBy: { paidAt: "asc" } }),
   ]);
-  if (q && orders.length === 1) redirect(`/admin/orders/${orders[0]!.id}`);
-  const earlierOrders = earlierOrderCounts(orders, sold);
+  // Searching a whole email, as the "Previous customer" tag does, also says
+  // when they bought before the orders listed here began.
+  const pastForSearch = q ? pastSales.filter((p) => p.email === q.toLowerCase()) : [];
+  if (q && orders.length === 1 && pastForSearch.length === 0) redirect(`/admin/orders/${orders[0]!.id}`);
+  const earlierOrders = earlierOrderCounts(orders, [
+    ...sold,
+    ...pastSales.map((p) => ({ id: p.id, brand: p.brand, customerEmail: p.email, paidAt: p.paidAt, createdAt: p.paidAt })),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -141,10 +149,18 @@ export default async function AdminOrdersPage({
 
       {q && (
         <p className="mt-4 text-sm text-ink-soft">
-          {orders.length > 0 ? `${orders.length === 200 ? "First 200 orders" : `${orders.length} orders`} matching “${q}”, all brands and statuses. ` : null}
+          {orders.length > 0 ? `${orders.length === 200 ? "First 200 orders" : `${orders.length} ${orders.length === 1 ? "order" : "orders"}`} matching “${q}”, all brands and statuses. ` : null}
           <Link href={keep("/admin/orders")} className="link">
             Clear search
           </Link>
+        </p>
+      )}
+
+      {pastForSearch.length > 0 && (
+        <p className="mt-2 text-sm text-ink-soft">
+          This customer also bought on{" "}
+          <span className="font-semibold text-ink">{pastForSearch.map((p) => formatSaleDate(p.paidAt)).join(", ")}</span>, before
+          order records here began. Those payments are in Stripe.
         </p>
       )}
 
